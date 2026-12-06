@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tee Time Trivia</title>
+<meta name="description" content="Three holes of trivia every day, scored like golf. Every guess is a stroke. Can you break par?">
+<meta name="theme-color" content="#0e2a1b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tee Time Trivia">
+<meta property="og:description" content="Three holes of trivia every day, scored like golf. Can you break par?">
+<meta property="og:image" content="/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script defer src="/_vercel/insights/script.js"></script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Figtree:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: single play column on a faintly mowed fairway; scorecard details (condensed caps, green header row, pin at par) carry the golf feel */
+:root{
+  --bg:#f1f5ef; --bg2:#ebf1e8; --surface:#ffffff; --ink:#17271d; --muted:#5d6e62; --line:#d4ded3;
+  --accent:#23613a; --on-accent:#f4f8f2; --tile:#e3ebe0; --flag:#c8433a; --ball:#ffffff;
+  --hit:#2f7d47; --hit-ink:#ffffff; --near:#e9d48f; --near-ink:#3a2f0c; --miss:#e3ebe0; --miss-ink:#3f5145;
+  --bad:#b8433a; --good:#23613a;
+  --display:"Barlow Semi Condensed","Arial Narrow",ui-sans-serif,sans-serif;
+  --body:"Figtree",ui-sans-serif,system-ui,sans-serif;
+  --mono:"Barlow Condensed","Arial Narrow",ui-sans-serif,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1a13; --bg2:#122018; --surface:#16261c; --ink:#e3ede4; --muted:#93a897; --line:#29402f;
+  --accent:#5fb47a; --on-accent:#0b150e; --tile:#1f3326; --flag:#e0675c; --ball:#e9efe9;
+  --hit:#3f9a5c; --hit-ink:#07130b; --near:#cdb46a; --near-ink:#1d1806; --miss:#1f3326; --miss-ink:#a9bcad;
+  --bad:#ec7b70; --good:#5fb47a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a13; --bg2:#122018; --surface:#16261c; --ink:#e3ede4; --muted:#93a897; --line:#29402f;
+  --accent:#5fb47a; --on-accent:#0b150e; --tile:#1f3326; --flag:#e0675c; --ball:#e9efe9;
+  --hit:#3f9a5c; --hit-ink:#07130b; --near:#cdb46a; --near-ink:#1d1806; --miss:#1f3326; --miss-ink:#a9bcad;
+  --bad:#ec7b70; --good:#5fb47a; color-scheme:dark}
+
+body{margin:0;background-color:var(--bg);background-image:repeating-linear-gradient(180deg,var(--bg) 0 110px,var(--bg2) 110px 220px);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:600;font-size:2.25rem;letter-spacing:-.01em;margin:0;line-height:1}
+.date{font-family:var(--mono);font-size:1rem;font-weight:500;color:var(--muted)}
+.flight{display:block;width:100%;height:auto;color:var(--accent)}
+.tagline{margin:6px 0 0;color:var(--muted);font-size:.9rem}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--tile);padding:4px;border-radius:14px}
+.tab{font:500 1rem var(--body);border:0;background:transparent;color:var(--muted);padding:8px 4px;border-radius:10px;transition:background-color .15s,color .15s;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab small{font-family:var(--mono);font-size:.875rem;font-weight:500}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{display:flex;flex-direction:column;gap:16px}
+.intro{color:var(--muted);margin:0;font-size:.95rem}
+.label{font-size:.875rem;color:var(--muted)}
+.score-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pips{display:flex;gap:4px;align-items:center}
+.pip{width:14px;height:14px;border-radius:50%;background:var(--ball);border:1.5px solid var(--ink);box-shadow:inset -2px -2px 0 rgba(0,0,0,.08)}
+.pip.off{background:transparent;border-color:var(--line);box-shadow:none}
+.pip.parline{margin-right:16px;position:relative}
+.pip.parline::after{content:"";position:absolute;right:-10px;top:-7px;width:2px;height:24px;background:var(--flag);border-radius:1px}
+.pip.over{background:var(--near);border-color:var(--near-ink)}
+.clues{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.clue{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:baseline;animation:rise .35s ease}
+.clue .n{font-family:var(--mono);font-size:.9rem;font-weight:600;color:var(--accent);flex:none}
+.clue.caddie .n{color:var(--muted)}
+@keyframes rise{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
+.guess-form{display:flex;gap:8px;position:relative}
+.guess-wrap{flex:1;min-width:0;position:relative;display:flex}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;list-style:none;margin:0;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:264px;overflow-y:auto}
+.sugg button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:400 1rem var(--body);text-align:left;cursor:pointer}
+.sugg button mark{background:none;color:var(--ink);font-weight:600}
+.sugg button[aria-selected="true"],.sugg button:hover{background:var(--tile)}
+.sugg button:disabled{color:var(--muted);cursor:default}
+.sugg button small{font-size:.75rem;color:var(--muted)}
+.sugg .none{padding:12px;color:var(--muted);font-size:.9rem}
+.hint{margin:-8px 0 0;font-size:.875rem;color:var(--muted)}
+.sugg .sugg-head{padding:8px 12px 4px;font-size:.8rem;color:var(--muted)}
+body.typing{padding-bottom:60vh}
+.gcard.win{background:var(--hit);color:var(--hit-ink);border-color:var(--hit);flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.gcard.win .gname::before{content:"";display:inline-block;width:8px;height:12px;margin-right:12px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}
+.winword{font-weight:500}
+#msg:empty{display:none}
+.guess-form input{flex:1;width:100%;min-width:0;font:500 1rem var(--body);padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn{font:500 1rem var(--body);padding:12px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.small{padding:9px 14px;font-size:.88rem}
+.btn{transition:background-color .15s,color .15s,transform .1s}
+.btn:not(:disabled):hover{background:color-mix(in srgb,var(--ink) 88%,var(--bg))}
+.btn.ghost:not(:disabled):hover{background:var(--tile)}
+.btn:not(:disabled):active{transform:scale(.98)}
+.btn:disabled{opacity:.35;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.msg{min-height:1.4em;text-align:center;font-weight:600;margin:0}
+.msg.bad{color:var(--bad)} .msg.good{color:var(--good)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{border:1px solid var(--line);display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.guesses{display:flex;flex-direction:column;gap:10px}
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;animation:rise .35s ease}
+.gname{font-family:var(--display);font-weight:600;font-size:1.25rem}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chip{border-radius:9px;padding:6px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.chip small{font-size:.75rem;opacity:.8}
+.chip span{font-weight:600;font-size:.875rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.hit{background:var(--hit);color:var(--hit-ink)} .near{background:var(--near);color:var(--near-ink)} .miss{background:var(--miss);color:var(--miss-ink)}
+.reveal{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.reveal h3{font-family:var(--display);font-weight:600;font-size:1.75rem;margin:0}
+.reveal p{margin:0}
+.reveal .fact{border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:.92rem}
+.course{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.course b{font-family:var(--display);font-weight:600;font-size:1.25rem}
+.strokes{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.strokes .big{font-family:var(--display);font-weight:600;font-size:1.75rem;line-height:1;font-variant-numeric:tabular-nums}
+.tag{font-size:.75rem;font-weight:500;padding:2px 8px;border-radius:99px;background:var(--tile);color:var(--muted);margin-left:8px;vertical-align:2px}
+.celebrate{position:fixed;inset:0;z-index:50;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.celebrate .banner{background:var(--surface);border:3px solid var(--near);border-radius:20px;padding:20px 28px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:pop .5s cubic-bezier(.2,1.6,.4,1) both, fade .4s ease 2.6s forwards}
+.celebrate .banner b{display:block;font-family:var(--display);font-weight:600;font-size:clamp(2rem,9vw,3rem);line-height:1;color:var(--accent)}
+.celebrate .banner span{display:block;margin-top:6px;font-size:1rem;color:var(--muted)}
+.celebrate .bit{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{to{opacity:0;transform:translateY(-10px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.ace-msg{font-size:1.15rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(23,39,29,.08);animation:rise .35s ease}
+.card-head{background:var(--accent);color:var(--on-accent);padding:16px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.card-head b{font-family:var(--display);font-size:1.25rem;font-weight:600}
+.card-head span{font-family:var(--mono);font-size:1rem;font-weight:500;opacity:.85}
+.card-cols,.card-row,.card-total{display:grid;grid-template-columns:32px minmax(0,1fr) 40px 52px;align-items:center;gap:12px;padding-inline:20px}
+.card-cols{padding-block:8px;font-size:.8rem;color:var(--muted);border-bottom:1px solid var(--line)}
+.card-cols span:nth-child(3),.card-cols span:nth-child(4){text-align:center}
+.card-row{padding-block:12px;border-bottom:1px solid var(--line)}
+.card-row:nth-child(odd){background:color-mix(in srgb,var(--tile) 45%,transparent)}
+.card-row .h{font-family:var(--mono);font-size:1.1rem;font-weight:600;color:var(--muted)}
+.card-row .cat{display:flex;flex-direction:column;gap:4px;min-width:0}
+.card-row .cat b{font-weight:600}
+.card-row .cat small{font-size:.85rem;color:var(--muted)}
+.trail{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.trail i{width:10px;height:10px;border-radius:50%;background:var(--miss);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+.trail i.w{background:var(--near)} .trail i.h{background:var(--hit)} .trail i.in{background:var(--ink);border-color:var(--ink)}
+.trail i.c{background:transparent;border:1.5px dashed var(--muted)} .trail i.m{opacity:.35} .trail i.x{background:transparent;border:1.5px solid var(--bad)}
+.card-row .par{font-family:var(--mono);font-size:1.1rem;color:var(--muted);text-align:center}
+.pencil{position:relative;width:44px;height:44px;display:grid;place-items:center;justify-self:center;font-family:var(--mono);font-size:1.375rem;font-weight:600}
+.pencil svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pencil.under svg{stroke:var(--accent)} .pencil.over svg{stroke:var(--ink);opacity:.7}
+.card-total{padding-block:16px}
+.card-total .lbl{grid-column:1/3;font-weight:600}
+.card-total .par{font-family:var(--mono);font-size:1.1rem;color:var(--muted);text-align:center}
+.card-total .tot{font-family:var(--display);font-size:1.75rem;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.card-verdict{padding:0 20px 16px;color:var(--muted);font-size:.95rem}
+.card-verdict b{color:var(--ink);font-weight:600}
+.card-key{display:flex;flex-wrap:wrap;gap:12px;padding:0 20px 16px;font-size:.8rem;color:var(--muted)}
+.card-key span{display:inline-flex;align-items:center;gap:6px}
+.trail-k{width:10px;height:10px;border-radius:50%;background:var(--miss);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+.trail-k.h{background:var(--hit)} .trail-k.w{background:var(--near)} .trail-k.in{background:var(--ink)} .trail-k.c{background:transparent;border:1.5px dashed var(--muted)}
+.send{display:flex;flex-direction:column;gap:8px;padding:16px 20px 20px;border-top:1px solid var(--line)}
+.send small{font-size:.85rem;color:var(--muted)}
+.bubble{align-self:flex-end;max-width:100%;background:#2f7bf6;color:#fff;border-radius:18px 18px 4px 18px;padding:10px 14px;white-space:pre-wrap;font:15px/1.4 var(--body);user-select:all}
+.send .btn{align-self:stretch}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+
+:root{--bg:#0e2a1b;--bg2:#10301f;--surface:#fbfaf4;--ink:#14231a;--muted:#a9bfb0;--line:#d8ddd4;--accent:#0f5132;--on-accent:#ffffff;--tile:#eef1ea;--flag:#d21f2e;--near:#f2c94c;--near-ink:#2a2105;--hit:#1f7a45;--miss:#e6eae3;--miss-ink:#3f5145;--good:#8fe0a8;--bad:#ff8f86;--ball:#ffffff}
+body{background-color:var(--bg);color:#e9f0ea}
+h1{font-family:"Libre Baskerville",Georgia,serif;font-weight:700;font-size:2rem;color:#fff}
+.date,.tagline,.intro,.legend,.label,footer,.course span{color:#a9bfb0}
+.course b{color:#fff}
+.flight{color:#f2c94c}
+.flight ellipse,.flight line{fill:#e9f0ea;stroke:#e9f0ea}
+.tabs{background:#0a1f14;border:1px solid #23452f}
+.tab{color:#a9bfb0}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink)}
+.strokes .big{color:#fff}
+.pip{border-color:#e9f0ea}.pip.off{border-color:#2f4b3a}
+.clue,.gcard,.reveal,.guess-form input{color:var(--ink)}
+.clue .n{color:var(--flag)}
+.reveal .fact,.reveal .label{color:#5d6e62}
+.btn{background:#f2c94c;border-color:#f2c94c;color:#14231a}
+.btn:not(:disabled):hover{background:#ffd866}
+.btn.ghost{background:transparent;color:#e9f0ea;border-color:#5b7a66}
+.btn.ghost:not(:disabled):hover{background:#163a26}
+.hint{color:#a9bfb0}
+.card{color:var(--ink)}
+.card-head{background:#0f5132}
+.card-key,.card-verdict,.card-cols,.send small{color:#5d6e62}
+.card-verdict b{color:var(--ink)}
+.card-row .h,.card-row .par,.card-total .par,.card-row .cat small{color:#5d6e62}
+.pencil.under svg{stroke:#d21f2e}.pencil.under span{color:#d21f2e}
+.card-total .tot{color:#d21f2e}
+
+
+.hole{position:relative;border-radius:16px;overflow:hidden;background:#123321;border:1px solid #23452f;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hole svg{display:block;width:100%;height:auto}
+.hole-meta{position:absolute;top:8px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:.95rem;font-weight:500;color:#e9f0ea;pointer-events:none}
+.hole-meta .lie{color:#f2c94c}
+.hole-badge{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#fbfaf5;color:#14231a;border-radius:999px;padding:6px 16px;font-family:var(--display);font-weight:600;font-size:1.25rem;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:badge .5s cubic-bezier(.2,1.6,.4,1) both}
+.hole-badge b{color:#d21f2e;font-weight:600}
+.hole-bubble{position:absolute;background:#fbfaf5;color:#14231a;border-radius:10px;padding:4px 10px;font-size:.85rem;font-weight:500;white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none;animation:fadeup 1.6s ease forwards}
+.hole-skip{position:absolute;bottom:6px;right:10px;font-size:.75rem;color:#a9bfb0;pointer-events:none;opacity:0;transition:opacity .2s}
+.hole.playing .hole-skip{opacity:1}
+@keyframes badge{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+@keyframes fadeup{0%{opacity:0;margin-top:6px}15%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0}}
+.guess-form.busy{opacity:.5;pointer-events:none}
+.snum{font-family:var(--mono);font-weight:600}
+</style>
+</head><body>
+
+<div class="wrap">
+  <header>
+    <h1>Tee Time Trivia</h1>
+    <div class="date" id="date"></div>
+  </header>
+  <p class="tagline">Three holes, every day. Under par posts in red</p>
+  <svg class="flight" viewBox="0 0 560 44" aria-hidden="true">
+    <path d="M24 37Q270 -14 514 33" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <line x1="0" y1="40" x2="560" y2="40" stroke="var(--line)" stroke-width="1.5"/>
+    <circle cx="20" cy="37" r="3.5" fill="var(--ball)" stroke="var(--ink)" stroke-width="1.3"/>
+    <ellipse cx="524" cy="38" rx="12" ry="3.5" fill="var(--ink)" opacity=".75"/>
+    <line x1="524" y1="38" x2="524" y2="5" stroke="var(--ink)" stroke-width="1.8"/>
+    <path d="M525 5l20 6-20 6z" fill="var(--flag)"/>
+  </svg>
+  <div class="course"><b id="holes">Today's course</b><span class="label" id="coursepar"></span></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="panel" id="panel"></section>
+  <div id="summary" hidden></div>
+  <footer>A new course every day</footer>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const pairs = list => { const m={}; list.forEach(([a,b])=>{(m[a]=m[a]||new Set()).add(b);(m[b]=m[b]||new Set()).add(a);}); return (a,b)=>!!(m[a]&&m[a].has(b)); };
+const ratio = (g,a) => Math.max(g,a)/Math.min(g,a);
+const near2g = {hit:(g,a)=>Math.abs(a-g)<0.5, near:(g,a)=>Math.abs(a-g)<=2, fmt:v=>v+'g'};
+
+/* ================= FOOD ================= */
+const FOODS = [
+ ['Banana','Fruit','Yellow','Plant',1.1,2.6,'Potassium'],['Apple','Fruit','Red','Tree',0.3,2.4,'Fiber'],
+ ['Orange','Fruit','Orange','Tree',0.9,2.4,'Vitamin C'],['Blueberries','Fruit','Blue','Plant',0.7,2.4,'Antioxidants'],
+ ['Strawberries','Fruit','Red','Plant',0.7,2.0,'Vitamin C'],['Avocado','Fruit','Green','Tree',2.0,6.7,'Healthy fats'],
+ ['Kiwi','Fruit','Green','Plant',1.1,3.0,'Vitamin C'],['Watermelon','Fruit','Red','Plant',0.6,0.4,'Hydration'],
+ ['Tomato','Fruit','Red','Plant',0.9,1.2,'Vitamin C'],['Spinach','Vegetable','Green','Plant',2.9,2.2,'Iron'],
+ ['Broccoli','Vegetable','Green','Plant',2.8,2.6,'Vitamin C'],['Kale','Vegetable','Green','Plant',4.3,4.1,'Vitamin K'],
+ ['Carrot','Vegetable','Orange','Underground',0.9,2.8,'Vitamin A'],['Sweet potato','Vegetable','Orange','Underground',1.6,3.0,'Vitamin A'],
+ ['Potato','Vegetable','Brown','Underground',2.0,2.2,'Potassium'],['Cucumber','Vegetable','Green','Plant',0.7,0.5,'Hydration'],
+ ['Garlic','Vegetable','White','Underground',6.4,2.1,'Antioxidants'],['Mushrooms','Fungus','Brown','Fungus',3.1,1.0,'Vitamin D'],
+ ['Oats','Grain','Tan','Plant',13,10,'Fiber'],['Brown rice','Grain','Brown','Plant',2.6,1.8,'Magnesium'],
+ ['Quinoa','Grain','Tan','Plant',4.4,2.8,'Magnesium'],['Whole wheat bread','Grain','Brown','Plant',13,7,'Fiber'],
+ ['Popcorn','Grain','Yellow','Plant',13,15,'Fiber'],['Lentils','Legume','Brown','Plant',9.0,7.9,'Iron'],
+ ['Chickpeas','Legume','Tan','Plant',8.9,7.6,'Fiber'],['Black beans','Legume','Black','Plant',8.9,8.7,'Fiber'],
+ ['Edamame','Legume','Green','Plant',11,5.2,'Protein'],['Tofu','Legume','White','Plant',8,0.3,'Calcium'],
+ ['Peanut butter','Legume','Brown','Plant',25,6,'Healthy fats'],['Almonds','Nut & seed','Brown','Tree',21,12.5,'Vitamin E'],
+ ['Walnuts','Nut & seed','Brown','Tree',15,6.7,'Omega-3'],['Chia seeds','Nut & seed','Black','Plant',17,34,'Fiber'],
+ ['Pumpkin seeds','Nut & seed','Green','Plant',30,6,'Magnesium'],['Dark chocolate','Treat','Brown','Tree',7.8,11,'Magnesium'],
+ ['Eggs','Animal protein','White','Animal',13,0,'Choline'],['Chicken breast','Animal protein','White','Animal',31,0,'Protein'],
+ ['Salmon','Animal protein','Pink','Animal',25,0,'Omega-3'],['Tuna','Animal protein','Pink','Animal',29,0,'Protein'],
+ ['Greek yogurt','Dairy','White','Animal',10,0,'Probiotics'],['Milk','Dairy','White','Animal',3.4,0,'Calcium'],
+ ['Cheddar cheese','Dairy','Yellow','Animal',25,0,'Calcium'],
+ ['Grapes','Fruit','Green','Plant',0.7,0.9,'Antioxidants'],['Pineapple','Fruit','Yellow','Plant',0.5,1.4,'Vitamin C'],
+ ['Mango','Fruit','Orange','Tree',0.8,1.6,'Vitamin C'],['Peach','Fruit','Orange','Tree',0.9,1.5,'Vitamin C'],
+ ['Pear','Fruit','Green','Tree',0.4,3.1,'Fiber'],['Cherries','Fruit','Red','Tree',1.1,2.1,'Antioxidants'],
+ ['Raspberries','Fruit','Red','Plant',1.2,6.5,'Fiber'],['Lemon','Fruit','Yellow','Tree',1.1,2.8,'Vitamin C'],
+ ['Grapefruit','Fruit','Pink','Tree',0.8,1.6,'Vitamin C'],['Cantaloupe','Fruit','Orange','Plant',0.8,0.9,'Vitamin A'],
+ ['Pomegranate','Fruit','Red','Tree',1.7,4.0,'Antioxidants'],['Papaya','Fruit','Orange','Tree',0.5,1.7,'Vitamin C'],
+ ['Dates','Fruit','Brown','Tree',1.8,6.7,'Potassium'],['Raisins','Fruit','Brown','Plant',3.1,3.7,'Potassium'],
+ ['Coconut','Fruit','White','Tree',3.3,9.0,'Healthy fats'],['Plum','Fruit','Purple','Tree',0.7,1.4,'Antioxidants'],
+ ['Cranberries','Fruit','Red','Plant',0.5,3.6,'Antioxidants'],['Fig','Fruit','Purple','Tree',0.8,2.9,'Fiber'],
+ ['Olives','Fruit','Black','Tree',0.8,3.2,'Healthy fats'],['Cauliflower','Vegetable','White','Plant',1.9,2.0,'Vitamin C'],
+ ['Brussels sprouts','Vegetable','Green','Plant',3.4,3.8,'Vitamin K'],['Green beans','Vegetable','Green','Plant',1.8,3.2,'Fiber'],
+ ['Peas','Legume','Green','Plant',5.4,5.5,'Protein'],['Asparagus','Vegetable','Green','Plant',2.4,2.0,'Vitamin K'],
+ ['Bell pepper','Vegetable','Red','Plant',1.0,2.1,'Vitamin C'],['Zucchini','Vegetable','Green','Plant',1.2,1.0,'Hydration'],
+ ['Celery','Vegetable','Green','Plant',0.7,1.6,'Hydration'],['Lettuce','Vegetable','Green','Plant',1.4,1.3,'Hydration'],
+ ['Onion','Vegetable','White','Underground',1.1,1.7,'Antioxidants'],['Beets','Vegetable','Red','Underground',1.7,2.0,'Folate'],
+ ['Corn','Grain','Yellow','Plant',3.4,2.4,'Fiber'],['Eggplant','Vegetable','Purple','Plant',0.8,2.5,'Fiber'],
+ ['Pumpkin','Vegetable','Orange','Plant',0.7,1.1,'Vitamin A'],['Cabbage','Vegetable','Green','Plant',1.3,2.5,'Vitamin C'],
+ ['Radish','Vegetable','Red','Underground',0.7,1.6,'Vitamin C'],['Ginger','Vegetable','Tan','Underground',1.8,2.0,'Antioxidants'],
+ ['Arugula','Vegetable','Green','Plant',2.6,1.6,'Vitamin K'],['Sauerkraut','Vegetable','White','Plant',0.9,2.9,'Probiotics'],
+ ['Kimchi','Vegetable','Red','Plant',1.1,1.6,'Probiotics'],['White rice','Grain','White','Plant',2.7,0.4,'Energy'],
+ ['Pasta','Grain','Tan','Plant',5.8,1.8,'Energy'],['White bread','Grain','White','Plant',9,2.7,'Energy'],
+ ['Corn tortilla','Grain','Yellow','Plant',5.7,6.3,'Fiber'],['Barley','Grain','Tan','Plant',2.3,3.8,'Fiber'],
+ ['Buckwheat','Grain','Brown','Plant',3.4,2.7,'Magnesium'],['Couscous','Grain','Tan','Plant',3.8,1.4,'Energy'],
+ ['Granola','Grain','Tan','Plant',10,7,'Fiber'],['Rice cakes','Grain','White','Plant',8,4,'Energy'],
+ ['Kidney beans','Legume','Red','Plant',8.7,6.4,'Fiber'],['Pinto beans','Legume','Brown','Plant',9,9,'Fiber'],
+ ['Peanuts','Legume','Brown','Plant',26,8.5,'Protein'],['Hummus','Legume','Tan','Plant',7.9,6.0,'Fiber'],
+ ['Soy milk','Legume','White','Plant',3.3,0.6,'Calcium'],['Cashews','Nut & seed','Tan','Tree',18,3.3,'Magnesium'],
+ ['Pistachios','Nut & seed','Green','Tree',20,10,'Fiber'],['Pecans','Nut & seed','Brown','Tree',9,9.6,'Healthy fats'],
+ ['Sunflower seeds','Nut & seed','Tan','Plant',21,8.6,'Vitamin E'],['Flaxseed','Nut & seed','Brown','Plant',18,27,'Omega-3'],
+ ['Hemp seeds','Nut & seed','Tan','Plant',32,4,'Protein'],['Macadamia nuts','Nut & seed','White','Tree',7.9,8.6,'Healthy fats'],
+ ['Brazil nuts','Nut & seed','Brown','Tree',14,7.5,'Selenium'],['Almond butter','Nut & seed','Brown','Tree',21,10,'Vitamin E'],
+ ['Beef','Animal protein','Red','Animal',26,0,'Iron'],['Pork chop','Animal protein','White','Animal',27,0,'Protein'],
+ ['Turkey','Animal protein','White','Animal',29,0,'Protein'],['Shrimp','Animal protein','Pink','Animal',24,0,'Protein'],
+ ['Sardines','Animal protein','Gray','Animal',25,0,'Omega-3'],['Cod','Animal protein','White','Animal',23,0,'Protein'],
+ ['Bacon','Animal protein','Red','Animal',37,0,'Protein'],['Ham','Animal protein','Pink','Animal',21,0,'Protein'],
+ ['Lamb','Animal protein','Red','Animal',26,0,'Iron'],['Egg whites','Animal protein','White','Animal',11,0,'Protein'],
+ ['Oysters','Animal protein','Gray','Animal',9,0,'Zinc'],['Cottage cheese','Dairy','White','Animal',11,0,'Protein'],
+ ['Butter','Dairy','Yellow','Animal',0.9,0,'Vitamin A'],['Mozzarella','Dairy','White','Animal',22,0,'Calcium'],
+ ['Parmesan','Dairy','Yellow','Animal',36,0,'Calcium'],['Kefir','Dairy','White','Animal',3.8,0,'Probiotics'],
+ ['Whey protein','Dairy','White','Animal',80,0,'Protein'],['Ice cream','Treat','White','Animal',3.5,0.7,'Calcium'],
+ ['Honey','Treat','Yellow','Animal',0.3,0.2,'Energy'],['Maple syrup','Treat','Brown','Tree',0,0,'Energy'],
+ ['Potato chips','Treat','Yellow','Underground',6.6,3.1,'Energy'],
+].map(([name,group,color,grows,protein,fiber,star])=>({name,group,color,grows,protein,fiber,star}));
+const FAM = {'Vitamin C':'v','Vitamin A':'v','Vitamin K':'v','Vitamin E':'v','Vitamin D':'v','Choline':'v','Antioxidants':'v',
+  'Potassium':'m','Iron':'m','Calcium':'m','Magnesium':'m','Healthy fats':'f','Omega-3':'f','Fiber':'g','Probiotics':'g','Protein':'p','Hydration':'h','Energy':'e','Selenium':'m','Zinc':'m','Folate':'v'};
+
+/* ================= EXERCISE ================= */
+const LEVEL=['Beginner','Intermediate','Advanced'], HR=['Low','Moderate','High'];
+const MUSCLE={'Push-up':'Chest','Pull-up':'Back','Chin-up':'Back','Air squat':'Quads','Back squat':'Quads','Goblet squat':'Quads','Leg press':'Quads','Wall sit':'Quads',
+ 'Deadlift':'Hamstrings','Romanian deadlift':'Hamstrings','Kettlebell swing':'Glutes','Hip thrust':'Glutes','Glute bridge':'Glutes','Lunge':'Quads',
+ 'Bulgarian split squat':'Quads','Step-up':'Quads','Calf raise':'Calves','Bench press':'Chest','Overhead press':'Shoulders','Dumbbell row':'Back',
+ 'Bicep curl':'Biceps','Lateral raise':'Shoulders','Tricep dip':'Triceps','Lat pulldown':'Back','Plank':'Abs','Side plank':'Abs','Crunch':'Abs',
+ 'Russian twist':'Abs','Dead bug':'Abs','Bird dog':'Abs','Cat-cow':'Back','Downward dog':'Hamstrings','Mountain climber':'Abs','Burpee':'Quads',
+ 'Jumping jack':'Calves','Box jump':'Quads','Jump rope':'Calves','Running':'Quads','Rowing machine':'Back','Stationary bike':'Quads',
+ "Farmer's carry":'Forearms','Bear crawl':'Shoulders','Power clean':'Glutes','Turkish get-up':'Shoulders','Sled push':'Quads'};
+const EXERCISES = [
+ ['Push-up','Upper body','Strength','None','Push',0,1],['Pull-up','Upper body','Strength','Pull-up bar','Pull',2,1],
+ ['Chin-up','Upper body','Strength','Pull-up bar','Pull',1,1],['Air squat','Lower body','Strength','None','Squat',0,1],
+ ['Back squat','Lower body','Strength','Barbell','Squat',1,1],['Goblet squat','Lower body','Strength','Kettlebell','Squat',0,1],
+ ['Leg press','Lower body','Strength','Machine','Squat',0,1],['Wall sit','Lower body','Strength','None','Hold',0,1],
+ ['Deadlift','Full body','Strength','Barbell','Hinge',1,1],['Romanian deadlift','Lower body','Strength','Barbell','Hinge',1,1],
+ ['Kettlebell swing','Full body','Power','Kettlebell','Hinge',1,2],['Hip thrust','Lower body','Strength','Barbell','Hinge',1,1],
+ ['Glute bridge','Lower body','Strength','None','Hinge',0,0],['Lunge','Lower body','Strength','None','Lunge',0,1],
+ ['Bulgarian split squat','Lower body','Strength','Dumbbell','Lunge',1,1],['Step-up','Lower body','Strength','Dumbbell','Lunge',0,1],
+ ['Calf raise','Lower body','Strength','None','Raise',0,0],['Bench press','Upper body','Strength','Barbell','Push',1,1],
+ ['Overhead press','Upper body','Strength','Barbell','Push',1,1],['Dumbbell row','Upper body','Strength','Dumbbell','Pull',0,1],
+ ['Bicep curl','Upper body','Strength','Dumbbell','Curl',0,0],['Lateral raise','Upper body','Strength','Dumbbell','Raise',0,0],
+ ['Tricep dip','Upper body','Strength','Bench','Push',1,1],['Lat pulldown','Upper body','Strength','Machine','Pull',0,1],
+ ['Plank','Core','Strength','None','Hold',0,0],['Side plank','Core','Strength','None','Hold',0,0],
+ ['Crunch','Core','Strength','None','Curl',0,0],['Russian twist','Core','Strength','None','Rotate',0,1],
+ ['Dead bug','Core','Strength','None','Hold',0,0],['Bird dog','Core','Mobility','None','Hold',0,0],
+ ['Cat-cow','Core','Mobility','None','Hold',0,0],['Downward dog','Full body','Mobility','None','Hold',0,0],
+ ['Mountain climber','Full body','Cardio','None','Run',0,2],['Burpee','Full body','Cardio','None','Jump',1,2],
+ ['Jumping jack','Full body','Cardio','None','Jump',0,2],['Box jump','Lower body','Power','Box','Jump',1,2],
+ ['Jump rope','Full body','Cardio','Jump rope','Jump',0,2],['Running','Full body','Cardio','None','Run',0,2],
+ ['Rowing machine','Full body','Cardio','Machine','Pull',0,2],['Stationary bike','Lower body','Cardio','Machine','Pedal',0,2],
+ ["Farmer's carry",'Full body','Strength','Dumbbell','Carry',0,1],['Bear crawl','Full body','Strength','None','Crawl',1,2],
+ ['Power clean','Full body','Power','Barbell','Pull',2,2],['Turkish get-up','Full body','Strength','Kettlebell','Rotate',2,1],
+ ['Sled push','Full body','Power','Sled','Push',1,2],
+].map(([name,area,type,equip,move,level,hr])=>({name,area,type,equip,move,level,hr,muscle:MUSCLE[name]}));
+
+/* ================= BODY ================= */
+const SIZE=['Tiny','Small','Medium','Large'];
+const BODY = [
+ ['Heart','Heart & blood','Chest','Organ',1,2,'No'],['Lungs','Breathing','Chest','Organ',2,3,'No'],
+ ['Brain','Brain & nerves','Head','Organ',1,3,'No'],['Liver','Digestion','Belly','Organ',1,3,'No'],
+ ['Stomach','Digestion','Belly','Organ',1,2,'No'],['Kidneys','Filtering','Back','Organ',2,1,'No'],
+ ['Skin','Skin','Everywhere','Organ',1,3,'Yes'],['Small intestine','Digestion','Belly','Organ',1,3,'No'],
+ ['Appendix','Digestion','Belly','Organ',1,0,'No'],['Bladder','Filtering','Belly','Organ',1,1,'No'],
+ ['Pancreas','Digestion','Belly','Gland',1,1,'No'],['Thyroid','Hormones','Neck','Gland',1,1,'No'],
+ ['Spleen','Immune','Belly','Organ',1,1,'No'],['Tonsils','Immune','Neck','Tissue',2,0,'Yes'],
+ ['Eye','Senses','Head','Organ',2,1,'Yes'],['Tongue','Senses','Head','Muscle',1,1,'Yes'],
+ ['Eardrum','Senses','Head','Tissue',2,0,'No'],['Vocal cords','Breathing','Neck','Tissue',2,0,'No'],
+ ['Femur','Bones & muscles','Legs & hips','Bone',2,3,'No'],['Kneecap','Bones & muscles','Legs & hips','Bone',2,1,'No'],
+ ['Skull','Bones & muscles','Head','Bone',1,2,'No'],['Ribs','Bones & muscles','Chest','Bone',24,2,'No'],
+ ['Spine','Bones & muscles','Back','Bone',1,3,'No'],['Collarbone','Bones & muscles','Chest','Bone',2,1,'No'],
+ ['Funny bone','Brain & nerves','Arms & hands','Nerve',2,1,'No'],['Bicep','Bones & muscles','Arms & hands','Muscle',2,2,'No'],
+ ['Glutes','Bones & muscles','Legs & hips','Muscle',2,3,'No'],['Hamstrings','Bones & muscles','Legs & hips','Muscle',2,3,'No'],
+ ['Calf','Bones & muscles','Legs & hips','Muscle',2,2,'No'],['Abs','Bones & muscles','Belly','Muscle',1,2,'No'],
+ ['Diaphragm','Breathing','Chest','Muscle',1,2,'No'],['Achilles tendon','Bones & muscles','Legs & hips','Tissue',2,1,'No'],
+ ['Knee','Bones & muscles','Legs & hips','Joint',2,2,'No'],['Shoulder','Bones & muscles','Arms & hands','Joint',2,2,'No'],
+ ['Blood','Heart & blood','Everywhere','Fluid',1,3,'No'],['Red blood cells','Heart & blood','Everywhere','Cell',25e12,0,'No'],
+ ['Teeth','Digestion','Head','Tissue',32,0,'Yes'],['Fingernails','Skin','Arms & hands','Tissue',10,0,'Yes'],
+ ['Hair','Skin','Head','Tissue',100000,0,'Yes'],
+].map(([name,system,loc,kind,count,size,seen])=>({name,system,loc,kind,count,size,seen}));
+const fmtCount = v => v>=1e12?(v/1e12)+' trillion':v>=1000?(v/1000)+'k':String(v);
+
+/* ================= ANIMALS ================= */
+const ANIMALS = [
+ ['Lion','Mammal','Grassland','Carnivore','Africa',190,14],['Tiger','Mammal','Forest','Carnivore','Asia',220,15],
+ ['Elephant','Mammal','Grassland','Herbivore','Africa',6000,65],['Giraffe','Mammal','Grassland','Herbivore','Africa',1200,25],
+ ['Zebra','Mammal','Grassland','Herbivore','Africa',350,25],['Hippo','Mammal','Freshwater','Herbivore','Africa',1500,45],
+ ['Cheetah','Mammal','Grassland','Carnivore','Africa',50,12],['Gorilla','Mammal','Forest','Herbivore','Africa',160,40],
+ ['Chimpanzee','Mammal','Forest','Omnivore','Africa',50,40],['Kangaroo','Mammal','Grassland','Herbivore','Australia',70,20],
+ ['Koala','Mammal','Forest','Herbivore','Australia',9,15],['Panda','Mammal','Forest','Herbivore','Asia',100,20],
+ ['Polar bear','Mammal','Polar','Carnivore','North America',450,25],['Grizzly bear','Mammal','Forest','Omnivore','North America',270,25],
+ ['Wolf','Mammal','Forest','Carnivore','Worldwide',40,13],['Red fox','Mammal','Forest','Omnivore','Worldwide',6,4],
+ ['Moose','Mammal','Forest','Herbivore','North America',500,18],['Bison','Mammal','Grassland','Herbivore','North America',700,18],
+ ['Camel','Mammal','Desert','Herbivore','Asia',500,40],['Horse','Mammal','Farm','Herbivore','Worldwide',500,28],
+ ['Cow','Mammal','Farm','Herbivore','Worldwide',700,20],['Pig','Mammal','Farm','Omnivore','Worldwide',150,18],
+ ['Sheep','Mammal','Farm','Herbivore','Worldwide',80,11],['Dog','Mammal','Home','Omnivore','Worldwide',25,12],
+ ['Cat','Mammal','Home','Carnivore','Worldwide',4.5,15],['Rabbit','Mammal','Grassland','Herbivore','Worldwide',2,9],
+ ['Squirrel','Mammal','Forest','Omnivore','Worldwide',0.5,6],['Bat','Mammal','Forest','Carnivore','Worldwide',0.02,20],
+ ['Sloth','Mammal','Forest','Herbivore','South America',5,25],['Dolphin','Mammal','Ocean','Carnivore','Oceans',200,40],
+ ['Blue whale','Mammal','Ocean','Carnivore','Oceans',140000,85],['Orca','Mammal','Ocean','Carnivore','Oceans',5000,50],
+ ['Great white shark','Fish','Ocean','Carnivore','Oceans',1100,70],['Salmon','Fish','Ocean','Carnivore','Oceans',4.5,5],
+ ['Goldfish','Fish','Home','Omnivore','Asia',0.2,12],['Octopus','Mollusk','Ocean','Carnivore','Oceans',15,3],
+ ['Penguin','Bird','Polar','Carnivore','Antarctica',30,20],['Bald eagle','Bird','Forest','Carnivore','North America',5,25],
+ ['Owl','Bird','Forest','Carnivore','Worldwide',1.5,13],['Flamingo','Bird','Freshwater','Omnivore','Africa',3,30],
+ ['Ostrich','Bird','Grassland','Omnivore','Africa',120,40],['Parrot','Bird','Forest','Herbivore','South America',1,50],
+ ['Chicken','Bird','Farm','Omnivore','Worldwide',2.5,8],['Hummingbird','Bird','Forest','Herbivore','North America',0.004,5],
+ ['Crocodile','Reptile','Freshwater','Carnivore','Worldwide',500,70],['Sea turtle','Reptile','Ocean','Herbivore','Oceans',150,70],
+ ['Python','Reptile','Forest','Carnivore','Asia',75,25],['Chameleon','Reptile','Forest','Carnivore','Africa',0.15,7],
+ ['Frog','Amphibian','Freshwater','Carnivore','Worldwide',0.03,8],['Honeybee','Insect','Grassland','Herbivore','Worldwide',0.0001,0.1],
+ ['Monarch butterfly','Insect','Grassland','Herbivore','North America',0.0005,0.1],
+ ['Leopard','Mammal','Forest','Carnivore','Africa',60,15],['Jaguar','Mammal','Forest','Carnivore','South America',90,15],
+ ['Hyena','Mammal','Grassland','Carnivore','Africa',55,12],['Rhino','Mammal','Grassland','Herbivore','Africa',2300,45],
+ ['Orangutan','Mammal','Forest','Omnivore','Asia',75,40],['Meerkat','Mammal','Desert','Omnivore','Africa',0.7,12],
+ ['Lemur','Mammal','Forest','Omnivore','Africa',2.5,18],['Raccoon','Mammal','Forest','Omnivore','North America',7,3],
+ ['Skunk','Mammal','Forest','Omnivore','North America',3,3],['Beaver','Mammal','Freshwater','Herbivore','North America',20,12],
+ ['Sea otter','Mammal','Ocean','Carnivore','Oceans',30,15],['Walrus','Mammal','Polar','Carnivore','Oceans',1000,40],
+ ['Seal','Mammal','Ocean','Carnivore','Oceans',100,30],['Manatee','Mammal','Ocean','Herbivore','North America',500,40],
+ ['Platypus','Mammal','Freshwater','Carnivore','Australia',1.5,17],['Wombat','Mammal','Grassland','Herbivore','Australia',30,15],
+ ['Hedgehog','Mammal','Forest','Carnivore','Europe',0.8,4],['Mouse','Mammal','Home','Omnivore','Worldwide',0.02,1],
+ ['Rat','Mammal','City','Omnivore','Worldwide',0.3,2],['Hamster','Mammal','Home','Omnivore','Asia',0.15,2],
+ ['Guinea pig','Mammal','Home','Herbivore','South America',1,6],['Goat','Mammal','Farm','Herbivore','Worldwide',60,15],
+ ['Donkey','Mammal','Farm','Herbivore','Africa',200,30],['Llama','Mammal','Farm','Herbivore','South America',150,20],
+ ['Armadillo','Mammal','Grassland','Omnivore','South America',5,12],['Anteater','Mammal','Grassland','Carnivore','South America',30,14],
+ ['Deer','Mammal','Forest','Herbivore','North America',70,6],['Peacock','Bird','Forest','Omnivore','Asia',5,20],
+ ['Pigeon','Bird','City','Herbivore','Worldwide',0.35,5],['Crow','Bird','Forest','Omnivore','Worldwide',0.45,8],
+ ['Robin','Bird','Forest','Omnivore','North America',0.08,2],['Toucan','Bird','Forest','Omnivore','South America',0.6,20],
+ ['Pelican','Bird','Ocean','Carnivore','Worldwide',7,25],['Swan','Bird','Freshwater','Herbivore','Worldwide',10,20],
+ ['Duck','Bird','Freshwater','Omnivore','Worldwide',1.2,5],['Turkey','Bird','Forest','Omnivore','North America',8,4],
+ ['Seagull','Bird','Ocean','Omnivore','Worldwide',1,12],['Vulture','Bird','Grassland','Carnivore','Africa',7,25],
+ ['Hawk','Bird','Grassland','Carnivore','North America',1.1,12],['Komodo dragon','Reptile','Grassland','Carnivore','Asia',70,30],
+ ['Iguana','Reptile','Forest','Herbivore','South America',4,15],['Gecko','Reptile','Forest','Carnivore','Asia',0.05,10],
+ ['Giant tortoise','Reptile','Grassland','Herbivore','South America',250,100],['Rattlesnake','Reptile','Desert','Carnivore','North America',2,15],
+ ['Alligator','Reptile','Freshwater','Carnivore','North America',360,50],['Salamander','Amphibian','Forest','Carnivore','Worldwide',0.01,10],
+ ['Toad','Amphibian','Forest','Carnivore','Worldwide',0.08,10],['Clownfish','Fish','Ocean','Omnivore','Oceans',0.03,8],
+ ['Tuna','Fish','Ocean','Carnivore','Oceans',250,25],['Catfish','Fish','Freshwater','Omnivore','Worldwide',4,15],
+ ['Seahorse','Fish','Ocean','Carnivore','Oceans',0.005,3],['Stingray','Fish','Ocean','Carnivore','Oceans',30,15],
+ ['Hammerhead shark','Fish','Ocean','Carnivore','Oceans',230,25],['Piranha','Fish','Freshwater','Carnivore','South America',0.3,10],
+ ['Jellyfish','Cnidarian','Ocean','Carnivore','Oceans',0.2,1],['Squid','Mollusk','Ocean','Carnivore','Oceans',0.5,1],
+ ['Snail','Mollusk','Forest','Herbivore','Worldwide',0.01,3],['Crab','Crustacean','Ocean','Omnivore','Oceans',0.5,3],
+ ['Lobster','Crustacean','Ocean','Omnivore','Oceans',1,50],['Spider','Arachnid','Home','Carnivore','Worldwide',0.001,1],
+ ['Scorpion','Arachnid','Desert','Carnivore','Worldwide',0.03,5],['Ladybug','Insect','Grassland','Carnivore','Worldwide',0.00002,1],
+].map(([name,cls,hab,diet,home,kg,yrs])=>({name,cls,hab,diet,home,kg,yrs}));
+const fmtKg = v => { const lb=v*2.20462; if(lb<1){ const oz=lb*16; return oz<0.1?'<0.1 oz':(oz<10?oz.toFixed(1):Math.round(oz))+' oz'; }
+  const n = lb<10 ? Math.round(lb*10)/10 : lb<10000 ? Math.round(lb) : Math.round(lb/100)*100; return n.toLocaleString('en-US')+' lb'; };
+const fmtYrs = v => v<1 ? Math.round(v*52)+' wk' : v+' yr';
+const CONT = [['Africa','Europe'],['Africa','Asia'],['Europe','Asia'],['North America','South America'],['Asia','Australia'],['Asia','Oceania'],['Oceans','Antarctica']];
+const relHome = (a,b)=> a==='Worldwide'||b==='Worldwide'||pairs(CONT)(a,b);
+
+/* ================= COUNTRIES ================= */
+const COUNTRIES = [
+ ['United States','North America',335,9834,'English','Right','No'],['Canada','North America',40,9985,'English','Right','No'],
+ ['Mexico','North America',129,1964,'Spanish','Right','No'],['Jamaica','North America',2.8,11,'English','Left','No'],
+ ['Cuba','North America',11,110,'Spanish','Right','No'],['Brazil','South America',216,8516,'Portuguese','Right','No'],
+ ['Argentina','South America',46,2780,'Spanish','Right','No'],['Peru','South America',34,1285,'Spanish','Right','No'],
+ ['Chile','South America',20,756,'Spanish','Right','No'],['Colombia','South America',52,1142,'Spanish','Right','No'],
+ ['Bolivia','South America',12,1099,'Spanish','Right','Yes'],['United Kingdom','Europe',68,244,'English','Left','No'],
+ ['Ireland','Europe',5.3,70,'English','Left','No'],['France','Europe',68,552,'French','Right','No'],
+ ['Germany','Europe',84,357,'German','Right','No'],['Italy','Europe',59,301,'Italian','Right','No'],
+ ['Spain','Europe',48,506,'Spanish','Right','No'],['Portugal','Europe',10.5,92,'Portuguese','Right','No'],
+ ['Netherlands','Europe',18,42,'Dutch','Right','No'],['Switzerland','Europe',8.9,41,'German','Right','Yes'],
+ ['Greece','Europe',10.4,132,'Greek','Right','No'],['Sweden','Europe',10.5,450,'Swedish','Right','No'],
+ ['Norway','Europe',5.5,385,'Norwegian','Right','No'],['Iceland','Europe',0.39,103,'Icelandic','Right','No'],
+ ['Poland','Europe',37,313,'Polish','Right','No'],['Russia','Europe',144,17098,'Russian','Right','No'],
+ ['Turkey','Asia',85,784,'Turkish','Right','No'],['Egypt','Africa',112,1002,'Arabic','Right','No'],
+ ['Morocco','Africa',37,447,'Arabic','Right','No'],['Nigeria','Africa',224,924,'English','Right','No'],
+ ['Kenya','Africa',55,580,'Swahili','Left','No'],['South Africa','Africa',61,1221,'English','Left','No'],
+ ['Ethiopia','Africa',126,1104,'Amharic','Right','Yes'],['Saudi Arabia','Asia',37,2150,'Arabic','Right','No'],
+ ['India','Asia',1430,3287,'Hindi','Left','No'],['China','Asia',1410,9597,'Chinese','Right','No'],
+ ['Japan','Asia',124,378,'Japanese','Left','No'],['South Korea','Asia',52,100,'Korean','Right','No'],
+ ['Thailand','Asia',72,513,'Thai','Left','No'],['Vietnam','Asia',99,331,'Vietnamese','Right','No'],
+ ['Indonesia','Asia',278,1905,'Indonesian','Left','No'],['Philippines','Asia',117,300,'Filipino','Right','No'],
+ ['Mongolia','Asia',3.4,1564,'Mongolian','Right','Yes'],['Nepal','Asia',30,147,'Nepali','Left','Yes'],
+ ['Australia','Oceania',27,7692,'English','Left','No'],['New Zealand','Oceania',5.2,268,'English','Left','No'],
+ ['Pakistan','Asia',240,882,'Urdu','Left','No'],['Bangladesh','Asia',173,148,'Bengali','Left','No'],
+ ['Iran','Asia',89,1648,'Persian','Right','No'],['Iraq','Asia',45,438,'Arabic','Right','No'],
+ ['Israel','Asia',9.8,22,'Hebrew','Right','No'],['United Arab Emirates','Asia',10,84,'Arabic','Right','No'],
+ ['Singapore','Asia',6,0.73,'English','Left','No'],['Malaysia','Asia',34,331,'Malay','Left','No'],
+ ['Ukraine','Europe',37,604,'Ukrainian','Right','No'],['Austria','Europe',9.1,84,'German','Right','Yes'],
+ ['Belgium','Europe',11.8,31,'Dutch','Right','No'],['Denmark','Europe',6,43,'Danish','Right','No'],
+ ['Finland','Europe',5.6,338,'Finnish','Right','No'],['Czech Republic','Europe',10.9,79,'Czech','Right','Yes'],
+ ['Hungary','Europe',9.6,93,'Hungarian','Right','Yes'],['Croatia','Europe',3.9,57,'Croatian','Right','No'],
+ ['Ghana','Africa',34,239,'English','Right','No'],['Tanzania','Africa',67,945,'Swahili','Left','No'],
+ ['Venezuela','South America',28,916,'Spanish','Right','No'],['Ecuador','South America',18,284,'Spanish','Right','No'],
+ ['Paraguay','South America',6.9,407,'Spanish','Right','Yes'],['Uruguay','South America',3.4,176,'Spanish','Right','No'],
+ ['Costa Rica','North America',5.2,51,'Spanish','Right','No'],['Panama','North America',4.5,75,'Spanish','Right','No'],
+ ['Dominican Republic','North America',11,49,'Spanish','Right','No'],
+ ['Algeria','Africa',46,2382,'Arabic','Right','No'],['Angola','Africa',37,1247,'Portuguese','Right','No'],
+ ['Cameroon','Africa',29,475,'French','Right','No'],['Democratic Republic of the Congo','Africa',105,2345,'French','Right','No'],
+ ['Ivory Coast','Africa',29,322,'French','Right','No'],['Libya','Africa',7,1760,'Arabic','Right','No'],
+ ['Madagascar','Africa',30,587,'Malagasy','Right','No'],['Rwanda','Africa',14,26,'Kinyarwanda','Right','Yes'],
+ ['Senegal','Africa',18,197,'French','Right','No'],['Somalia','Africa',18,638,'Somali','Right','No'],
+ ['Sudan','Africa',48,1886,'Arabic','Right','No'],['Tunisia','Africa',12,164,'Arabic','Right','No'],
+ ['Uganda','Africa',48,241,'English','Left','Yes'],['Zambia','Africa',20,753,'English','Left','Yes'],
+ ['Zimbabwe','Africa',16,391,'English','Left','Yes'],['Botswana','Africa',2.6,582,'English','Left','Yes'],
+ ['Namibia','Africa',3,824,'English','Left','No'],['Afghanistan','Asia',41,652,'Pashto','Right','Yes'],
+ ['Kazakhstan','Asia',20,2725,'Kazakh','Right','Yes'],['Uzbekistan','Asia',36,449,'Uzbek','Right','Yes'],
+ ['Sri Lanka','Asia',22,66,'Sinhala','Left','No'],['Myanmar','Asia',54,677,'Burmese','Right','No'],
+ ['Cambodia','Asia',17,181,'Khmer','Right','No'],['Laos','Asia',7.6,237,'Lao','Right','Yes'],
+ ['North Korea','Asia',26,121,'Korean','Right','No'],['Taiwan','Asia',23,36,'Chinese','Right','No'],
+ ['Jordan','Asia',11,89,'Arabic','Right','No'],['Lebanon','Asia',5.4,10,'Arabic','Right','No'],
+ ['Syria','Asia',23,185,'Arabic','Right','No'],['Qatar','Asia',2.7,12,'Arabic','Right','No'],
+ ['Kuwait','Asia',4.3,18,'Arabic','Right','No'],['Oman','Asia',4.6,310,'Arabic','Right','No'],
+ ['Yemen','Asia',34,528,'Arabic','Right','No'],['Bhutan','Asia',0.78,38,'Dzongkha','Left','Yes'],
+ ['Maldives','Asia',0.52,0.3,'Dhivehi','Left','No'],['Georgia','Asia',3.7,70,'Georgian','Right','No'],
+ ['Armenia','Asia',3,30,'Armenian','Right','Yes'],['Azerbaijan','Asia',10,87,'Azerbaijani','Right','Yes'],
+ ['Romania','Europe',19,238,'Romanian','Right','No'],['Bulgaria','Europe',6.4,111,'Bulgarian','Right','No'],
+ ['Serbia','Europe',6.6,88,'Serbian','Right','Yes'],['Slovakia','Europe',5.4,49,'Slovak','Right','Yes'],
+ ['Slovenia','Europe',2.1,20,'Slovenian','Right','No'],['Belarus','Europe',9.2,208,'Russian','Right','Yes'],
+ ['Estonia','Europe',1.4,45,'Estonian','Right','No'],['Latvia','Europe',1.9,65,'Latvian','Right','No'],
+ ['Lithuania','Europe',2.9,65,'Lithuanian','Right','No'],['Luxembourg','Europe',0.67,2.6,'Luxembourgish','Right','Yes'],
+ ['Monaco','Europe',0.039,0.002,'French','Right','No'],['Vatican City','Europe',0.0008,0.00044,'Italian','Right','Yes'],
+ ['Malta','Europe',0.54,0.32,'Maltese','Left','No'],['Cyprus','Europe',1.3,9.3,'Greek','Left','No'],
+ ['Albania','Europe',2.8,29,'Albanian','Right','No'],['Bosnia and Herzegovina','Europe',3.2,51,'Bosnian','Right','No'],
+ ['Moldova','Europe',2.5,34,'Romanian','Right','Yes'],['Haiti','North America',11.7,28,'French','Right','No'],
+ ['Guatemala','North America',18,109,'Spanish','Right','No'],['Honduras','North America',10.6,112,'Spanish','Right','No'],
+ ['El Salvador','North America',6.3,21,'Spanish','Right','No'],['Nicaragua','North America',6.9,130,'Spanish','Right','No'],
+ ['Bahamas','North America',0.41,14,'English','Left','No'],['Trinidad and Tobago','North America',1.5,5.1,'English','Left','No'],
+ ['Barbados','North America',0.28,0.43,'English','Left','No'],['Fiji','Oceania',0.93,18,'English','Left','No'],
+ ['Papua New Guinea','Oceania',10,463,'English','Left','No'],['Samoa','Oceania',0.22,2.8,'Samoan','Left','No'],
+ ['Guyana','South America',0.8,215,'English','Left','No'],['Suriname','South America',0.62,164,'Dutch','Left','No'],
+].map(([name,cont,pop,area,lang,drive,land])=>({name,cont,pop,area,lang,drive,land}));
+const LFAM = {English:'g',German:'g',Dutch:'g',Swedish:'g',Norwegian:'g',Icelandic:'g',Danish:'g',Spanish:'r',Portuguese:'r',French:'r',Italian:'r',Polish:'s',Russian:'s',Ukrainian:'s',Czech:'s',Croatian:'s',Hindi:'i',Nepali:'i',Urdu:'i',Bengali:'i',Persian:'i',Arabic:'a',Amharic:'a',Hebrew:'a',Indonesian:'n',Malay:'n',Filipino:'n',Malagasy:'n',Samoan:'n',Finnish:'u',Hungarian:'u',Estonian:'u',Romanian:'r',Bulgarian:'s',Serbian:'s',Slovak:'s',Slovenian:'s',Bosnian:'s',Latvian:'b',Lithuanian:'b',Luxembourgish:'g',Maltese:'a',Somali:'a',Pashto:'i',Sinhala:'i',Dhivehi:'i',Kazakh:'t',Uzbek:'t',Azerbaijani:'t',Turkish:'t',Lao:'k',Thai:'k',Swahili:'z',Kinyarwanda:'z'};
+const fmtPop = v => v<0.01 ? Math.round(v*1e6).toLocaleString('en-US') : v<1 ? Math.round(v*1000)+'k' : v>=1000 ? (v/1000).toFixed(2)+'B' : v+'M';
+const fmtArea = v => { const mi=v*1000*0.386102; return mi>=1e6 ? (mi/1e6).toFixed(1)+'M sq mi' : mi>=10000 ? Math.round(mi/1000)+'k sq mi' : mi>=1000 ? (mi/1000).toFixed(1)+'k sq mi' : mi>=1 ? Math.round(mi).toLocaleString('en-US')+' sq mi' : mi.toFixed(2)+' sq mi'; };
+
+/* ================= SPORTS ================= */
+const SPORTS = [
+ ['Soccer','Team','Ball','Field','Yes',11,'Goals'],['American football','Team','Ball','Field','No',11,'Points'],
+ ['Baseball','Team','Ball','Field','No',9,'Points'],['Basketball','Team','Ball','Court','Yes',5,'Points'],
+ ['Volleyball','Team','Ball','Court','Yes',6,'Points'],['Beach volleyball','Pairs','Ball','Sand','Yes',2,'Points'],
+ ['Tennis','Solo','Ball','Court','Yes',1,'Points'],['Pickleball','Pairs','Ball','Court','No',2,'Points'],
+ ['Badminton','Solo','Shuttlecock','Court','Yes',1,'Points'],['Table tennis','Solo','Ball','Table','Yes',1,'Points'],
+ ['Golf','Solo','Ball','Course','Yes',1,'Strokes'],['Ice hockey','Team','Puck','Ice','Yes',6,'Goals'],
+ ['Rugby','Team','Ball','Field','Yes',15,'Points'],['Cricket','Team','Ball','Field','No',11,'Points'],
+ ['Lacrosse','Team','Ball','Field','No',10,'Goals'],['Water polo','Team','Ball','Water','Yes',7,'Goals'],
+ ['Swimming','Solo','None','Water','Yes',1,'Time'],['Diving','Solo','None','Water','Yes',1,'Judges'],
+ ['Rowing','Team','None','Water','Yes',8,'Time'],['Surfing','Solo','None','Water','Yes',1,'Judges'],
+ ['Gymnastics','Solo','None','Mat','Yes',1,'Judges'],['Boxing','Solo','None','Ring','Yes',1,'Knockout'],
+ ['Wrestling','Solo','None','Mat','Yes',1,'Points'],['Judo','Solo','None','Mat','Yes',1,'Points'],
+ ['Sprinting','Solo','None','Track','Yes',1,'Time'],['Marathon','Solo','None','Road','Yes',1,'Time'],
+ ['Cycling','Solo','None','Road','Yes',1,'Time'],['Alpine skiing','Solo','None','Snow','Yes',1,'Time'],
+ ['Snowboarding','Solo','None','Snow','Yes',1,'Judges'],['Figure skating','Solo','None','Ice','Yes',1,'Judges'],
+ ['Curling','Team','Stone','Ice','Yes',4,'Points'],['Bowling','Solo','Ball','Lane','No',1,'Points'],
+ ['Ultimate frisbee','Team','Disc','Field','No',7,'Points'],['Archery','Solo','Arrow','Range','Yes',1,'Points'],
+ ['Sport climbing','Solo','None','Wall','Yes',1,'Time'],['Skateboarding','Solo','None','Park','Yes',1,'Judges'],
+ ['Car racing','Solo','None','Track','No',1,'Time'],
+ ['Softball','Team','Ball','Field','No',9,'Points'],['Field hockey','Team','Ball','Field','Yes',11,'Goals'],
+ ['Handball','Team','Ball','Court','Yes',7,'Goals'],['Netball','Team','Ball','Court','No',7,'Goals'],
+ ['Squash','Solo','Ball','Court','No',1,'Points'],['Racquetball','Solo','Ball','Court','No',1,'Points'],
+ ['Padel','Pairs','Ball','Court','No',2,'Points'],['Polo','Team','Ball','Field','No',4,'Goals'],
+ ['Sailing','Solo','None','Water','Yes',1,'Time'],['Kayaking','Solo','None','Water','Yes',1,'Time'],
+ ['Triathlon','Solo','None','Road','Yes',1,'Time'],['Weightlifting','Solo','None','Platform','Yes',1,'Points'],
+ ['Powerlifting','Solo','None','Platform','No',1,'Points'],['MMA','Solo','None','Cage','No',1,'Knockout'],
+ ['Karate','Solo','None','Mat','No',1,'Points'],['Taekwondo','Solo','None','Mat','Yes',1,'Points'],
+ ['Fencing','Solo','Sword','Strip','Yes',1,'Points'],['Show jumping','Solo','None','Arena','Yes',1,'Points'],
+ ['Horse racing','Solo','None','Track','No',1,'Time'],['Speed skating','Solo','None','Ice','Yes',1,'Time'],
+ ['Bobsled','Team','None','Ice','Yes',4,'Time'],['Ski jumping','Solo','None','Snow','Yes',1,'Judges'],
+ ['Biathlon','Solo','None','Snow','Yes',1,'Time'],['Cross-country skiing','Solo','None','Snow','Yes',1,'Time'],
+ ['Luge','Solo','None','Ice','Yes',1,'Time'],['Hurdles','Solo','None','Track','Yes',1,'Time'],
+ ['Long jump','Solo','None','Track','Yes',1,'Distance'],['High jump','Solo','None','Track','Yes',1,'Distance'],
+ ['Javelin','Solo','Javelin','Field','Yes',1,'Distance'],['Shot put','Solo','Ball','Field','Yes',1,'Distance'],
+ ['Pole vault','Solo','None','Track','Yes',1,'Distance'],['Darts','Solo','Dart','Board','No',1,'Points'],
+ ['Pool','Solo','Ball','Table','No',1,'Points'],['Disc golf','Solo','Disc','Course','No',1,'Strokes'],
+ ['Mini golf','Solo','Ball','Course','No',1,'Strokes'],['Kickball','Team','Ball','Field','No',11,'Points'],
+ ['Dodgeball','Team','Ball','Court','No',6,'Points'],['Cornhole','Pairs','Bag','Field','No',2,'Points'],
+ ['Roundnet','Pairs','Ball','Field','No',2,'Points'],['Water skiing','Solo','None','Water','No',1,'Judges'],
+ ['Bodybuilding','Solo','None','Stage','No',1,'Judges'],['BMX','Solo','None','Track','Yes',1,'Time'],
+ ['Mountain biking','Solo','None','Trail','Yes',1,'Time'],
+].map(([name,fmt,obj,venue,oly,players,win])=>({name,fmt,obj,venue,oly,players,win}));
+
+/* ================= US STATES ================= */
+const STATES = [
+ ['Alabama','Southeast',5.1,52.4,'Gulf',1819,'Central'],['Alaska','West',0.73,665.4,'Pacific',1959,'Alaska'],
+ ['Arizona','Southwest',7.4,114.0,'None',1912,'Mountain'],['Arkansas','Southeast',3.1,53.2,'None',1836,'Central'],
+ ['California','West',39.0,163.7,'Pacific',1850,'Pacific'],['Colorado','West',5.9,104.1,'None',1876,'Mountain'],
+ ['Connecticut','Northeast',3.6,5.5,'Atlantic',1788,'Eastern'],['Delaware','Northeast',1.0,2.5,'Atlantic',1787,'Eastern'],
+ ['Florida','Southeast',23.0,65.8,'Atlantic & Gulf',1845,'Eastern'],['Georgia','Southeast',11.0,59.4,'Atlantic',1788,'Eastern'],
+ ['Hawaii','West',1.4,10.9,'Pacific',1959,'Hawaii'],['Idaho','West',2.0,83.6,'None',1890,'Mountain'],
+ ['Illinois','Midwest',12.5,57.9,'Great Lakes',1818,'Central'],['Indiana','Midwest',6.9,36.4,'Great Lakes',1816,'Eastern'],
+ ['Iowa','Midwest',3.2,56.3,'None',1846,'Central'],['Kansas','Midwest',2.9,82.3,'None',1861,'Central'],
+ ['Kentucky','Southeast',4.5,40.4,'None',1792,'Eastern'],['Louisiana','Southeast',4.6,52.4,'Gulf',1812,'Central'],
+ ['Maine','Northeast',1.4,35.4,'Atlantic',1820,'Eastern'],['Maryland','Northeast',6.2,12.4,'Atlantic',1788,'Eastern'],
+ ['Massachusetts','Northeast',7.1,10.6,'Atlantic',1788,'Eastern'],['Michigan','Midwest',10.1,96.7,'Great Lakes',1837,'Eastern'],
+ ['Minnesota','Midwest',5.8,86.9,'Great Lakes',1858,'Central'],['Mississippi','Southeast',2.9,48.4,'Gulf',1817,'Central'],
+ ['Missouri','Midwest',6.2,69.7,'None',1821,'Central'],['Montana','West',1.1,147.0,'None',1889,'Mountain'],
+ ['Nebraska','Midwest',2.0,77.3,'None',1867,'Central'],['Nevada','West',3.3,110.6,'None',1864,'Pacific'],
+ ['New Hampshire','Northeast',1.4,9.3,'Atlantic',1788,'Eastern'],['New Jersey','Northeast',9.5,8.7,'Atlantic',1787,'Eastern'],
+ ['New Mexico','Southwest',2.1,121.6,'None',1912,'Mountain'],['New York','Northeast',19.9,54.6,'Atlantic',1788,'Eastern'],
+ ['North Carolina','Southeast',11.0,53.8,'Atlantic',1789,'Eastern'],['North Dakota','Midwest',0.79,70.7,'None',1889,'Central'],
+ ['Ohio','Midwest',11.8,44.8,'Great Lakes',1803,'Eastern'],['Oklahoma','Southwest',4.1,69.9,'None',1907,'Central'],
+ ['Oregon','West',4.3,98.4,'Pacific',1859,'Pacific'],['Pennsylvania','Northeast',13.0,46.1,'Great Lakes',1787,'Eastern'],
+ ['Rhode Island','Northeast',1.1,1.5,'Atlantic',1790,'Eastern'],['South Carolina','Southeast',5.4,32.0,'Atlantic',1788,'Eastern'],
+ ['South Dakota','Midwest',0.92,77.1,'None',1889,'Central'],['Tennessee','Southeast',7.1,42.1,'None',1796,'Central'],
+ ['Texas','Southwest',30.5,268.6,'Gulf',1845,'Central'],['Utah','West',3.4,84.9,'None',1896,'Mountain'],
+ ['Vermont','Northeast',0.65,9.6,'None',1791,'Eastern'],['Virginia','Southeast',8.7,42.8,'Atlantic',1788,'Eastern'],
+ ['Washington','West',7.8,71.3,'Pacific',1889,'Pacific'],['West Virginia','Southeast',1.8,24.2,'None',1863,'Eastern'],
+ ['Wisconsin','Midwest',5.9,65.5,'Great Lakes',1848,'Central'],['Wyoming','West',0.59,97.8,'None',1890,'Mountain'],
+].map(([name,region,pop,area,coast,year,tz])=>({name,region,pop,area,coast,year,tz}));
+
+/* ================= DOG BREEDS ================= */
+const DSIZE=['Toy','Small','Medium','Large','Giant'];
+const DOGS = [
+ ['Labrador Retriever','Sporting',3,'Canada','Short',70,12],['Golden Retriever','Sporting',3,'Scotland','Long',65,11],
+ ['German Shepherd','Herding',3,'Germany','Medium',75,11],['French Bulldog','Non-sporting',1,'France','Short',25,11],
+ ['Bulldog','Non-sporting',2,'England','Short',50,9],['Poodle','Non-sporting',2,'France','Curly',55,13],
+ ['Beagle','Hound',1,'England','Short',25,13],['Rottweiler','Working',3,'Germany','Short',100,10],
+ ['Dachshund','Hound',1,'Germany','Short',20,14],['Yorkshire Terrier','Toy',0,'England','Long',7,14],
+ ['Boxer','Working',3,'Germany','Short',65,11],['Siberian Husky','Working',2,'Russia','Medium',50,13],
+ ['Great Dane','Working',4,'Germany','Short',150,8],['Chihuahua','Toy',0,'Mexico','Short',5,15],
+ ['Pug','Toy',1,'China','Short',16,13],['Shih Tzu','Toy',1,'China','Long',12,14],
+ ['Border Collie','Herding',2,'Scotland','Medium',40,13],['Australian Shepherd','Herding',2,'United States','Medium',55,13],
+ ['Corgi','Herding',1,'Wales','Medium',27,13],['Doberman','Working',3,'Germany','Short',80,11],
+ ['Bernese Mountain Dog','Working',3,'Switzerland','Long',95,8],['Saint Bernard','Working',4,'Switzerland','Medium',150,9],
+ ['Greyhound','Hound',3,'England','Short',65,12],['Dalmatian','Non-sporting',3,'Croatia','Short',55,12],
+ ['Shiba Inu','Non-sporting',1,'Japan','Medium',20,14],['Cocker Spaniel','Sporting',2,'England','Long',28,13],
+ ['Pomeranian','Toy',0,'Germany','Long',6,14],['Maltese','Toy',0,'Malta','Long',6,14],
+ ['Bichon Frise','Non-sporting',1,'France','Curly',15,15],['Jack Russell Terrier','Terrier',1,'England','Short',15,14],
+ ['Miniature Schnauzer','Terrier',1,'Germany','Wiry',15,13],['Boston Terrier','Non-sporting',1,'United States','Short',18,12],
+ ['Basset Hound','Hound',2,'France','Short',55,12],['Bloodhound','Hound',3,'Belgium','Short',100,11],
+ ['Newfoundland','Working',4,'Canada','Long',130,9],['Mastiff','Working',4,'England','Short',175,8],
+ ['Akita','Working',3,'Japan','Medium',100,11],['Chow Chow','Non-sporting',2,'China','Long',55,10],
+ ['Weimaraner','Sporting',3,'Germany','Short',70,12],['Cavalier King Charles Spaniel','Toy',1,'England','Long',15,12],
+ ['Afghan Hound','Hound',3,'Afghanistan','Long',55,13],
+].map(([name,group,size,origin,coat,lb,yrs])=>({name,group,size,origin,coat,lb,yrs}));
+
+/* where each named country sits, for "close" hints */
+const WHERE = {Canada:'North America','United States':'North America',Mexico:'North America',Brazil:'South America',Peru:'South America',Argentina:'South America',
+  Scotland:'Europe',England:'Europe',Wales:'Europe','United Kingdom':'Europe',Germany:'Europe',France:'Europe',Switzerland:'Europe',Croatia:'Europe',Malta:'Europe',Belgium:'Europe',Russia:'Europe',Italy:'Europe',Spain:'Europe',Poland:'Europe',Austria:'Europe',Greece:'Europe',
+  Hungary:'Europe',Ukraine:'Europe',Sweden:'Europe',Malaysia:'Asia',Indonesia:'Asia',Morocco:'Africa',Tunisia:'Africa',Ethiopia:'Africa','South Africa':'Africa',Venezuela:'South America',Australia:'Oceania',China:'Asia',Japan:'Asia',Afghanistan:'Asia',Thailand:'Asia',Vietnam:'Asia',India:'Asia','South Korea':'Asia',Turkey:'Asia',Lebanon:'Asia',Egypt:'Africa',Nigeria:'Africa'};
+const sameRegion = (a,b) => !!WHERE[a] && WHERE[a]===WHERE[b];
+
+/* ================= INSTRUMENTS ================= */
+const ISIZE=['Handheld','Medium','Large','Huge'], PITCH=['Low','Middle','High'];
+const ORCH=new Set(['Piano','Violin','Viola','Cello','Double bass','Harp','Flute','Piccolo','Clarinet','Oboe','Bassoon','Trumpet','Trombone','French horn','Tuba','Xylophone','Tambourine','Triangle','Cymbals','Timpani']);
+const STRINGS={'Piano':230,'Guitar':6,'Electric guitar':6,'Bass guitar':4,'Violin':4,'Viola':4,'Cello':4,'Double bass':4,'Harp':47,'Ukulele':4,'Banjo':5,'Mandolin':8,'Sitar':18};
+const INSTRUMENTS = [
+ ['Piano','Keyboard','Pressing keys',3,'No','Europe',1],['Guitar','Strings','Plucking',1,'No','Europe',1],
+ ['Electric guitar','Strings','Plucking',1,'Yes','Americas',1],['Bass guitar','Strings','Plucking',1,'Yes','Americas',0],
+ ['Violin','Strings','Bowing',0,'No','Europe',2],['Viola','Strings','Bowing',0,'No','Europe',1],
+ ['Cello','Strings','Bowing',2,'No','Europe',0],['Double bass','Strings','Bowing',3,'No','Europe',0],
+ ['Harp','Strings','Plucking',2,'No','Middle East',1],['Ukulele','Strings','Plucking',0,'No','Americas',2],
+ ['Banjo','Strings','Plucking',1,'No','Americas',1],['Mandolin','Strings','Plucking',0,'No','Europe',2],
+ ['Sitar','Strings','Plucking',2,'No','Asia',1],['Flute','Woodwind','Blowing',0,'No','Europe',2],
+ ['Piccolo','Woodwind','Blowing',0,'No','Europe',2],['Clarinet','Woodwind','Blowing',0,'No','Europe',1],
+ ['Saxophone','Woodwind','Blowing',1,'No','Europe',1],['Oboe','Woodwind','Blowing',0,'No','Europe',2],
+ ['Bassoon','Woodwind','Blowing',2,'No','Europe',0],['Recorder','Woodwind','Blowing',0,'No','Europe',2],
+ ['Harmonica','Woodwind','Blowing',0,'No','Europe',2],['Bagpipes','Woodwind','Blowing',1,'No','Europe',1],
+ ['Didgeridoo','Woodwind','Blowing',2,'No','Oceania',0],['Trumpet','Brass','Blowing',0,'No','Europe',2],
+ ['Trombone','Brass','Blowing',1,'No','Europe',0],['French horn','Brass','Blowing',1,'No','Europe',1],
+ ['Tuba','Brass','Blowing',2,'No','Europe',0],['Drum kit','Percussion','Hitting',3,'No','Americas',0],
+ ['Xylophone','Percussion','Hitting',2,'No','Africa',2],['Tambourine','Percussion','Hitting',0,'No','Middle East',2],
+ ['Triangle','Percussion','Hitting',0,'No','Europe',2],['Bongos','Percussion','Hitting',0,'No','Americas',1],
+ ['Djembe','Percussion','Hitting',1,'No','Africa',0],['Cymbals','Percussion','Hitting',1,'No','Middle East',2],
+ ['Timpani','Percussion','Hitting',3,'No','Europe',0],['Steel drum','Percussion','Hitting',1,'No','Americas',2],
+ ['Accordion','Keyboard','Pressing keys',1,'No','Europe',1],['Organ','Keyboard','Pressing keys',3,'No','Europe',1],
+ ['Synthesizer','Keyboard','Pressing keys',1,'Yes','Americas',1],
+].map(([name,fam,play,size,elec,origin,pitch])=>({name,fam,play,size,elec,orch:ORCH.has(name)?'Yes':'No',strings:STRINGS[name]||0}));
+const REGIONS = [['Europe','Middle East'],['Middle East','Asia'],['Middle East','Africa'],['Africa','Europe'],['Asia','Oceania'],['Africa','Americas']];
+
+/* ================= LANDMARKS ================= */
+const LANDMARKS = [
+ ['Eiffel Tower','Europe','Tower',1889,330,'Metal','Yes'],['Statue of Liberty','North America','Statue',1886,93,'Metal','No'],
+ ['Big Ben','Europe','Tower',1859,96,'Stone','Yes'],['Colosseum','Europe','Arena',80,48,'Stone','Yes'],
+ ['Great Wall of China','Asia','Wall',-700,8,'Stone','No'],['Taj Mahal','Asia','Tomb',1653,73,'Stone','No'],
+ ['Great Pyramid of Giza','Africa','Tomb',-2560,139,'Stone','No'],['Stonehenge','Europe','Monument',-2500,7,'Stone','No'],
+ ['Leaning Tower of Pisa','Europe','Tower',1372,56,'Stone','No'],['Sydney Opera House','Oceania','Building',1973,65,'Concrete','No'],
+ ['Golden Gate Bridge','North America','Bridge',1937,227,'Metal','No'],['Burj Khalifa','Asia','Tower',2010,828,'Concrete','No'],
+ ['Empire State Building','North America','Building',1931,381,'Metal','No'],['Christ the Redeemer','South America','Statue',1931,30,'Concrete','No'],
+ ['Mount Rushmore','North America','Monument',1941,18,'Stone','No'],['Space Needle','North America','Tower',1962,184,'Metal','No'],
+ ['CN Tower','North America','Tower',1976,553,'Concrete','No'],['Tower Bridge','Europe','Bridge',1894,65,'Stone','Yes'],
+ ['Sagrada Familia','Europe','Church',1882,172,'Stone','No'],['Notre-Dame','Europe','Church',1163,96,'Stone','Yes'],
+ ['Parthenon','Europe','Temple',-438,14,'Stone','Yes'],['Angkor Wat','Asia','Temple',1150,65,'Stone','No'],
+ ['Chichen Itza','North America','Temple',1000,30,'Stone','No'],['Neuschwanstein Castle','Europe','Castle',1886,65,'Stone','No'],
+ ["St. Basil's Cathedral",'Europe','Church',1561,47,'Brick','Yes'],['Forbidden City','Asia','Palace',1420,35,'Wood','Yes'],
+ ['Buckingham Palace','Europe','Palace',1703,24,'Stone','Yes'],['White House','North America','Building',1800,21,'Stone','Yes'],
+ ['Brandenburg Gate','Europe','Monument',1791,26,'Stone','Yes'],['Arc de Triomphe','Europe','Monument',1836,50,'Stone','Yes'],
+ ['Gateway Arch','North America','Monument',1965,192,'Metal','No'],['Hollywood Sign','North America','Sign',1923,14,'Metal','No'],
+ ['Mount Everest','Asia','Natural',null,8849,'Natural','No'],['Niagara Falls','North America','Natural',null,51,'Natural','No'],
+ ['Uluru','Oceania','Natural',null,348,'Natural','No'],['Mount Fuji','Asia','Natural',null,3776,'Natural','No'],
+ ['Victoria Falls','Africa','Natural',null,108,'Natural','No'],['Kilimanjaro','Africa','Natural',null,5895,'Natural','No'],
+ ['Great Sphinx','Africa','Statue',-2500,20,'Stone','No'],['Petra','Asia','Tomb',-50,40,'Stone','No'],
+ ['Burj Al Arab','Asia','Building',1999,321,'Concrete','No'],['Petronas Towers','Asia','Tower',1998,452,'Concrete','Yes'],
+ ['Taipei 101','Asia','Tower',2004,508,'Metal','Yes'],['Shanghai Tower','Asia','Tower',2015,632,'Concrete','No'],
+ ['Tokyo Skytree','Asia','Tower',2012,634,'Metal','Yes'],['Marina Bay Sands','Asia','Building',2010,200,'Concrete','Yes'],
+ ['Matterhorn','Europe','Natural',null,4478,'Natural','No'],['Angel Falls','South America','Natural',null,979,'Natural','No'],
+ ['Iguazu Falls','South America','Natural',null,82,'Natural','No'],['Sugarloaf Mountain','South America','Natural',null,396,'Natural','No'],
+ ['Denali','North America','Natural',null,6190,'Natural','No'],['Mount Olympus','Europe','Natural',null,2917,'Natural','No'],
+ ['Pantheon','Europe','Temple',125,43,'Concrete','Yes'],["St. Peter's Basilica",'Europe','Church',1626,137,'Stone','Yes'],
+ ['Westminster Abbey','Europe','Church',1245,69,'Stone','Yes'],['London Eye','Europe','Wheel',2000,135,'Metal','Yes'],
+ ['Atomium','Europe','Monument',1958,102,'Metal','Yes'],['Little Mermaid','Europe','Statue',1913,1.25,'Metal','Yes'],
+ ['Manneken Pis','Europe','Statue',1619,0.6,'Metal','Yes'],['Trevi Fountain','Europe','Fountain',1762,26,'Stone','Yes'],
+ ['Hagia Sophia','Europe','Church',537,55,'Stone','No'],['Blue Mosque','Europe','Mosque',1616,43,'Stone','No'],
+ ['Sheikh Zayed Grand Mosque','Asia','Mosque',2007,107,'Stone','Yes'],['Brooklyn Bridge','North America','Bridge',1883,84,'Stone','No'],
+ ['Washington Monument','North America','Monument',1884,169,'Stone','Yes'],['Lincoln Memorial','North America','Monument',1922,30,'Stone','Yes'],
+ ['US Capitol','North America','Building',1800,88,'Stone','Yes'],['Willis Tower','North America','Tower',1973,442,'Metal','No'],
+ ['One World Trade Center','North America','Tower',2014,541,'Metal','No'],['Chrysler Building','North America','Building',1930,319,'Metal','No'],
+ ['Hoover Dam','North America','Dam',1936,221,'Concrete','No'],['Moai statues','Oceania','Statue',1250,4,'Stone','No'],
+ ['Sydney Harbour Bridge','Oceania','Bridge',1932,134,'Metal','No'],['Pyramid of the Sun','North America','Temple',200,65,'Stone','No'],
+ ['Potala Palace','Asia','Palace',1645,117,'Stone','No'],['Himeji Castle','Asia','Castle',1609,46,'Wood','No'],
+ ['Statue of Unity','Asia','Statue',2018,182,'Metal','No'],
+].map(([name,cont,type,built,m,mat,capital])=>({name,cont,type,built,m,mat,capital}));
+const fmtYear = v => v==null ? 'Natural' : v<0 ? (-v)+' BC' : String(v);
+
+/* ================= INVENTIONS ================= */
+const INSIZE=['Pocket','Handheld','Large','Room','Huge'];
+const INVENTIONS = [
+ ['Telephone','Communication',1876,'North America','Electric',1],['Light bulb','Home',1879,'North America','Electric',1],
+ ['Printing press','Communication',1440,'Europe','Manual',3],['Airplane','Transport',1903,'North America','Fuel',4],
+ ['Car','Transport',1886,'Europe','Fuel',4],['Bicycle','Transport',1817,'Europe','Manual',2],
+ ['Steam engine','Industry',1712,'Europe','Fuel',4],['Steam locomotive','Transport',1804,'Europe','Fuel',4],
+ ['Radio','Communication',1895,'Europe','Electric',1],['Telegraph','Communication',1837,'North America','Electric',2],
+ ['Smartphone','Communication',2007,'North America','Battery',0],['Microwave oven','Home',1945,'North America','Electric',2],
+ ['Penicillin','Medicine',1928,'Europe','None',0],['Vaccine','Medicine',1796,'Europe','None',0],
+ ['X-ray machine','Medicine',1895,'Europe','Electric',3],['Stethoscope','Medicine',1816,'Europe','None',1],
+ ['Telescope','Science',1608,'Europe','None',2],['Microscope','Science',1590,'Europe','None',1],
+ ['Compass','Transport',1040,'Asia','None',0],['Paper','Communication',105,'Asia','None',0],
+ ['Camera','Entertainment',1826,'Europe','None',1],['Phonograph','Entertainment',1877,'North America','Manual',2],
+ ['Zipper','Home',1913,'North America','None',0],['Velcro','Home',1955,'Europe','None',0],
+ ['Sticky note','Home',1980,'North America','None',0],['Ballpoint pen','Communication',1938,'Europe','None',0],
+ ['Typewriter','Communication',1868,'North America','Manual',2],['Air conditioner','Home',1902,'North America','Electric',2],
+ ['Lightning rod','Home',1752,'North America','None',2],['Bifocal glasses','Medicine',1784,'North America','None',0],
+ ['Contact lenses','Medicine',1888,'Europe','None',0],['Toothbrush','Home',1498,'Asia','None',0],
+].map(([name,field,year,origin,power,size])=>({name,field,year,origin,power,size}));
+
+/* ================= VEHICLES ================= */
+const VEHICLES = [
+ ['Car','Land','Four','Engine',5,120],['Bicycle','Land','Two','Human',1,20],['Motorcycle','Land','Two','Engine',2,120],
+ ['Bus','Land','Many','Engine',50,65],['Semi truck','Land','Many','Engine',2,70],['Skateboard','Land','Four','Human',1,12],
+ ['Kick scooter','Land','Two','Human',1,10],['Electric scooter','Land','Two','Electric',1,18],['Segway','Land','Two','Electric',1,12],
+ ['Tractor','Land','Four','Engine',1,25],['Golf cart','Land','Four','Electric',2,15],['Tank','Land','Tracks','Engine',4,45],
+ ['Snowmobile','Land','Tracks','Engine',2,90],['Fire truck','Land','Many','Engine',6,75],['Tricycle','Land','Three','Human',1,10],
+ ['Unicycle','Land','One','Human',1,10],['Tuk-tuk','Land','Three','Engine',3,40],['Horse-drawn carriage','Land','Four','Animal',4,10],
+ ['Dog sled','Land','None','Animal',1,20],['Train','Rail','Many','Electric',300,80],['Bullet train','Rail','Many','Electric',1300,200],
+ ['Subway','Rail','Many','Electric',1000,55],['Cable car','Rail','Many','Electric',60,10],['Airplane','Air','Many','Engine',180,550],
+ ['Helicopter','Air','None','Engine',4,160],['Hot air balloon','Air','None','Wind',4,20],['Blimp','Air','None','Engine',12,50],
+ ['Space shuttle','Space','Three','Rocket',7,17500],['Lunar rover','Space','Four','Electric',2,8],['Sailboat','Water','None','Wind',6,15],
+ ['Canoe','Water','None','Human',2,5],['Kayak','Water','None','Human',1,5],['Gondola','Water','None','Human',6,3],
+ ['Cruise ship','Water','None','Engine',4000,25],['Submarine','Water','None','Engine',130,30],['Jet ski','Water','None','Engine',2,65],
+ ['Speedboat','Water','None','Engine',6,60],['Ferry','Water','None','Engine',500,25],
+].map(([name,where,wheels,power,people,mph])=>({name,where,wheels,power,people,mph}));
+
+/* ================= HOLIDAYS ================= */
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS={'Lunar New Year':15,'Holi':2,'Oktoberfest':16,'Diwali':5,'Day of the Dead':2,'Hanukkah':8,'Kwanzaa':7};
+const HOLIDAYS = [
+ ["New Year's Day",0,'Cultural','Worldwide','No','Yes','Gold & silver'],['Lunar New Year',1,'Cultural','Asia','Yes','No','Red & gold'],
+ ["Valentine's Day",1,'Cultural','Europe','Yes','No','Red & pink'],['Groundhog Day',1,'Cultural','North America','No','No','Brown'],
+ ['Mardi Gras',1,'Cultural','Europe','No','No','Purple, green & gold'],["St. Patrick's Day",2,'Cultural','Europe','No','No','Green'],
+ ['Holi',2,'Religious','Asia','No','No','Rainbow'],['Easter',3,'Religious','Middle East','Yes','No','Pastels'],
+ ['Earth Day',3,'Cultural','North America','No','No','Green & blue'],['Cinco de Mayo',4,'Cultural','North America','No','No','Red, white & green'],
+ ["Mother's Day",4,'Cultural','North America','Yes','No','Pink'],['Memorial Day',4,'National','North America','No','Yes','Red, white & blue'],
+ ["Father's Day",5,'Cultural','North America','Yes','No','Blue'],['Independence Day',6,'National','North America','No','Yes','Red, white & blue'],
+ ['Bastille Day',6,'National','Europe','No','No','Red, white & blue'],['Oktoberfest',8,'Cultural','Europe','No','No','Blue & white'],
+ ['Mid-Autumn Festival',8,'Cultural','Asia','Yes','No','Gold'],['Diwali',9,'Religious','Asia','Yes','No','Gold'],
+ ['Halloween',9,'Cultural','Europe','No','No','Orange & black'],['Day of the Dead',10,'Cultural','North America','No','No','Orange'],
+ ['Thanksgiving',10,'National','North America','No','Yes','Orange & brown'],['Hanukkah',11,'Religious','Middle East','Yes','No','Blue & white'],
+ ['Christmas',11,'Religious','Europe','Yes','Yes','Red & green'],['Kwanzaa',11,'Cultural','North America','Yes','No','Red, black & green'],
+ ["New Year's Eve",11,'Cultural','Worldwide','No','No','Gold & silver'],
+].map(([name,month,type,origin,gifts,dayoff,colors])=>({name,month,type,gifts,dayoff,days:DAYS[name]||1}));
+const colorWords = c => c.toLowerCase().split(/,|&| /).filter(w=>w&&w!=='and');
+const shareColor = (a,b) => colorWords(a).some(w=>colorWords(b).includes(w));
+
+/* ================= WORLD DISHES ================= */
+const DISHES = [
+ ['Pizza','Italy','Main','Hot','Dough','Hands','Yes'],['Carbonara','Italy','Main','Hot','Noodles','Fork','No'],
+ ['Lasagna','Italy','Main','Hot','Noodles','Fork','No'],['Tiramisu','Italy','Dessert','Cold','Dairy','Spoon','Yes'],
+ ['Gelato','Italy','Dessert','Cold','Dairy','Spoon','Yes'],['Sushi','Japan','Main','Cold','Rice','Chopsticks','No'],
+ ['Ramen','Japan','Main','Hot','Noodles','Chopsticks','No'],['Tacos','Mexico','Main','Hot','Tortilla','Hands','No'],
+ ['Burrito','Mexico','Main','Hot','Tortilla','Hands','No'],['Guacamole','Mexico','Snack','Cold','Vegetables','Hands','Yes'],
+ ['Croissant','France','Breakfast','Room temp','Dough','Hands','Yes'],['Crepes','France','Dessert','Hot','Dough','Fork','Yes'],
+ ['Paella','Spain','Main','Hot','Rice','Fork','No'],['Churros','Spain','Dessert','Hot','Dough','Hands','Yes'],
+ ['Pad Thai','Thailand','Main','Hot','Noodles','Fork','No'],['Pho','Vietnam','Main','Hot','Noodles','Chopsticks','No'],
+ ['Dumplings','China','Main','Hot','Dough','Chopsticks','No'],['Fried rice','China','Main','Hot','Rice','Chopsticks','No'],
+ ['Peking duck','China','Main','Hot','Meat','Chopsticks','No'],['Butter chicken','India','Main','Hot','Meat','Hands','No'],
+ ['Naan','India','Side','Hot','Bread','Hands','Yes'],['Samosa','India','Snack','Hot','Dough','Hands','Yes'],
+ ['Hamburger','United States','Main','Hot','Meat','Hands','No'],['Hot dog','United States','Main','Hot','Meat','Hands','No'],
+ ['Mac and cheese','United States','Side','Hot','Noodles','Fork','Yes'],['Apple pie','United States','Dessert','Room temp','Dough','Fork','Yes'],
+ ['Pancakes','United States','Breakfast','Hot','Dough','Fork','Yes'],['Bagel','Poland','Breakfast','Room temp','Bread','Hands','Yes'],
+ ['Fish and chips','United Kingdom','Main','Hot','Fish','Hands','No'],['Full English breakfast','United Kingdom','Breakfast','Hot','Eggs','Fork','No'],
+ ['Poutine','Canada','Side','Hot','Potato','Fork','No'],['Pierogi','Poland','Main','Hot','Dough','Fork','Yes'],
+ ['Schnitzel','Austria','Main','Hot','Meat','Fork','No'],['Pretzel','Germany','Snack','Room temp','Bread','Hands','Yes'],
+ ['Bratwurst','Germany','Main','Hot','Meat','Hands','No'],['Hummus','Lebanon','Snack','Cold','Beans','Hands','Yes'],
+ ['Falafel','Egypt','Main','Hot','Beans','Hands','Yes'],['Kebab','Turkey','Main','Hot','Meat','Hands','No'],
+ ['Baklava','Turkey','Dessert','Room temp','Dough','Hands','Yes'],['Greek salad','Greece','Side','Cold','Vegetables','Fork','Yes'],
+ ['Moussaka','Greece','Main','Hot','Vegetables','Fork','No'],['Feijoada','Brazil','Main','Hot','Beans','Fork','No'],
+ ['Ceviche','Peru','Main','Cold','Fish','Fork','No'],['Empanadas','Argentina','Snack','Hot','Dough','Hands','No'],
+ ['Kimchi','South Korea','Side','Cold','Vegetables','Chopsticks','No'],['Bibimbap','South Korea','Main','Hot','Rice','Spoon','No'],
+ ['Jollof rice','Nigeria','Main','Hot','Rice','Spoon','No'],
+ ['Spaghetti and meatballs','United States','Main','Hot','Noodles','Fork','No'],['Risotto','Italy','Main','Hot','Rice','Fork','No'],
+ ['Bruschetta','Italy','Snack','Room temp','Bread','Hands','Yes'],['Cannoli','Italy','Dessert','Cold','Dough','Hands','Yes'],
+ ['Focaccia','Italy','Side','Room temp','Bread','Hands','Yes'],['French fries','Belgium','Side','Hot','Potato','Hands','Yes'],
+ ['Quiche','France','Main','Hot','Eggs','Fork','No'],['Macarons','France','Dessert','Room temp','Eggs','Hands','Yes'],
+ ['Ratatouille','France','Main','Hot','Vegetables','Fork','Yes'],['Escargot','France','Side','Hot','Meat','Fork','No'],
+ ['Gazpacho','Spain','Side','Cold','Vegetables','Spoon','Yes'],['Goulash','Hungary','Main','Hot','Meat','Spoon','No'],
+ ['Borscht','Ukraine','Main','Hot','Vegetables','Spoon','No'],['Swedish meatballs','Sweden','Main','Hot','Meat','Fork','No'],
+ ['Fondue','Switzerland','Main','Hot','Dairy','Fork','Yes'],['Waffles','Belgium','Breakfast','Hot','Dough','Fork','Yes'],
+ ["Shepherd's pie",'United Kingdom','Main','Hot','Meat','Fork','No'],['Haggis','Scotland','Main','Hot','Meat','Fork','No'],
+ ['Scones','United Kingdom','Snack','Room temp','Bread','Hands','Yes'],['Tempura','Japan','Main','Hot','Fish','Chopsticks','No'],
+ ['Mochi','Japan','Dessert','Room temp','Rice','Hands','Yes'],['Spring rolls','China','Snack','Hot','Dough','Chopsticks','No'],
+ ['Kung Pao chicken','China','Main','Hot','Meat','Chopsticks','No'],['Hot pot','China','Main','Hot','Meat','Chopsticks','No'],
+ ['Bao buns','China','Snack','Hot','Dough','Hands','No'],['Korean BBQ','South Korea','Main','Hot','Meat','Chopsticks','No'],
+ ['Tteokbokki','South Korea','Snack','Hot','Rice','Chopsticks','No'],['Green curry','Thailand','Main','Hot','Meat','Spoon','No'],
+ ['Tom yum','Thailand','Main','Hot','Fish','Spoon','No'],['Banh mi','Vietnam','Main','Room temp','Bread','Hands','No'],
+ ['Laksa','Malaysia','Main','Hot','Noodles','Spoon','No'],['Satay','Indonesia','Snack','Hot','Meat','Hands','No'],
+ ['Nasi goreng','Indonesia','Main','Hot','Rice','Spoon','No'],['Biryani','India','Main','Hot','Rice','Hands','No'],
+ ['Dosa','India','Breakfast','Hot','Dough','Hands','Yes'],['Chana masala','India','Main','Hot','Beans','Hands','Yes'],
+ ['Dal','India','Side','Hot','Beans','Spoon','Yes'],['Shawarma','Lebanon','Main','Hot','Meat','Hands','No'],
+ ['Tabbouleh','Lebanon','Side','Cold','Vegetables','Fork','Yes'],['Tagine','Morocco','Main','Hot','Meat','Hands','No'],
+ ['Shakshuka','Tunisia','Breakfast','Hot','Eggs','Fork','Yes'],['Injera','Ethiopia','Side','Room temp','Bread','Hands','Yes'],
+ ['Bobotie','South Africa','Main','Hot','Meat','Fork','No'],['Fried chicken','United States','Main','Hot','Meat','Hands','No'],
+ ['BBQ ribs','United States','Main','Hot','Meat','Hands','No'],['Clam chowder','United States','Main','Hot','Fish','Spoon','No'],
+ ['Buffalo wings','United States','Snack','Hot','Meat','Hands','No'],['Cheesecake','United States','Dessert','Cold','Dairy','Fork','Yes'],
+ ['Brownies','United States','Dessert','Room temp','Dough','Hands','Yes'],['Chocolate chip cookies','United States','Dessert','Room temp','Dough','Hands','Yes'],
+ ['Grilled cheese','United States','Main','Hot','Bread','Hands','Yes'],['Lobster roll','United States','Main','Cold','Fish','Hands','No'],
+ ['Poke bowl','United States','Main','Cold','Fish','Chopsticks','No'],['Nachos','Mexico','Snack','Hot','Tortilla','Hands','Yes'],
+ ['Quesadilla','Mexico','Main','Hot','Tortilla','Hands','Yes'],['Enchiladas','Mexico','Main','Hot','Tortilla','Fork','No'],
+ ['Tamales','Mexico','Main','Hot','Dough','Hands','No'],['Pozole','Mexico','Main','Hot','Meat','Spoon','No'],
+ ['Elote','Mexico','Snack','Hot','Vegetables','Hands','Yes'],['Arepas','Venezuela','Main','Hot','Bread','Hands','Yes'],
+ ['Churrasco','Brazil','Main','Hot','Meat','Fork','No'],['Pao de queijo','Brazil','Snack','Hot','Bread','Hands','Yes'],
+ ['Alfajores','Argentina','Dessert','Room temp','Dough','Hands','Yes'],['Lomo saltado','Peru','Main','Hot','Meat','Fork','No'],
+ ['Butter tarts','Canada','Dessert','Room temp','Dough','Hands','Yes'],['Meat pie','Australia','Snack','Hot','Meat','Hands','No'],
+ ['Vegemite toast','Australia','Breakfast','Room temp','Bread','Hands','Yes'],
+].map(([name,cuisine,course,served,base,eat,veg])=>({name,cuisine,course,served,base,eat,veg}));
+
+/* ================= ELEMENTS ================= */
+const ELEMENTS = [
+ ['Hydrogen','H','Nonmetal','Gas',1,'Yes',1766],['Helium','He','Noble gas','Gas',2,'No',1868],
+ ['Lithium','Li','Metal','Solid',3,'No',1817],['Carbon','C','Nonmetal','Solid',6,'Yes',null],
+ ['Nitrogen','N','Nonmetal','Gas',7,'Yes',1772],['Oxygen','O','Nonmetal','Gas',8,'Yes',1774],
+ ['Fluorine','F','Nonmetal','Gas',9,'Yes',1886],['Neon','Ne','Noble gas','Gas',10,'No',1898],
+ ['Sodium','Na','Metal','Solid',11,'Yes',1807],['Magnesium','Mg','Metal','Solid',12,'Yes',1755],
+ ['Aluminum','Al','Metal','Solid',13,'No',1825],['Silicon','Si','Metalloid','Solid',14,'No',1824],
+ ['Phosphorus','P','Nonmetal','Solid',15,'Yes',1669],['Sulfur','S','Nonmetal','Solid',16,'Yes',null],
+ ['Chlorine','Cl','Nonmetal','Gas',17,'Yes',1774],['Argon','Ar','Noble gas','Gas',18,'No',1894],
+ ['Potassium','K','Metal','Solid',19,'Yes',1807],['Calcium','Ca','Metal','Solid',20,'Yes',1808],
+ ['Titanium','Ti','Metal','Solid',22,'No',1791],['Iron','Fe','Metal','Solid',26,'Yes',null],
+ ['Cobalt','Co','Metal','Solid',27,'Yes',1735],['Nickel','Ni','Metal','Solid',28,'No',1751],
+ ['Copper','Cu','Metal','Solid',29,'Yes',null],['Zinc','Zn','Metal','Solid',30,'Yes',1746],
+ ['Arsenic','As','Metalloid','Solid',33,'No',1250],['Selenium','Se','Nonmetal','Solid',34,'Yes',1817],
+ ['Bromine','Br','Nonmetal','Liquid',35,'No',1826],['Krypton','Kr','Noble gas','Gas',36,'No',1898],
+ ['Silver','Ag','Metal','Solid',47,'No',null],['Tin','Sn','Metal','Solid',50,'No',null],
+ ['Iodine','I','Nonmetal','Solid',53,'Yes',1811],['Tungsten','W','Metal','Solid',74,'No',1783],
+ ['Platinum','Pt','Metal','Solid',78,'No',1748],['Gold','Au','Metal','Solid',79,'No',null],
+ ['Mercury','Hg','Metal','Liquid',80,'No',null],['Lead','Pb','Metal','Solid',82,'No',null],
+ ['Radon','Rn','Noble gas','Gas',86,'No',1899],['Uranium','U','Metal','Solid',92,'No',1789],
+ ['Plutonium','Pu','Metal','Solid',94,'No',1940],
+].map(([name,sym,type,state,num,body,found])=>({name,sym,type,state,num,body,found}));
+const fmtFound = v => v==null ? 'Ancient' : String(v);
+
+/* ================= CATEGORIES ================= */
+const CATS = {
+ food:{ tab:'Food', noun:'food', items:FOODS,
+   aliases:{garbanzo:'Chickpeas',garbanzobeans:'Chickpeas',egg:'Eggs',chicken:'Chicken breast',yogurt:'Greek yogurt',cheese:'Cheddar cheese',rice:'Brown rice',bread:'Whole wheat bread',oatmeal:'Oats',chocolate:'Dark chocolate',blueberry:'Blueberries',strawberry:'Strawberries',fish:'Salmon',steak:'Beef',groundbeef:'Beef',pork:'Pork chop',prawns:'Shrimp',prawn:'Shrimp',grape:'Grapes',cherry:'Cherries',raspberry:'Raspberries',pepper:'Bell pepper',peppers:'Bell pepper',sprouts:'Brussels sprouts',brusselsprout:'Brussels sprouts',chips:'Potato chips',flax:'Flaxseed',flaxseeds:'Flaxseed',date:'Dates',olive:'Olives',beet:'Beets',pea:'Peas',noodles:'Pasta',spaghetti:'Pasta',whey:'Whey protein',proteinpowder:'Whey protein',icecream:'Ice cream',tortilla:'Corn tortilla',cranberry:'Cranberries',oyster:'Oysters',sardine:'Sardines',melon:'Cantaloupe',sweetcorn:'Corn'},
+   attrs:[
+     {k:'Group',f:'group',rel:pairs([['Fruit','Vegetable'],['Grain','Legume'],['Legume','Nut & seed'],['Dairy','Animal protein'],['Fungus','Vegetable'],['Treat','Nut & seed']])},
+     {k:'Color',f:'color',rel:pairs([['Red','Pink'],['Red','Orange'],['Orange','Yellow'],['Yellow','Tan'],['Tan','Brown'],['Brown','Black'],['Tan','White'],['Blue','Black'],['Purple','Blue'],['Purple','Red'],['Gray','White'],['Gray','Brown']])},
+     {k:'Grows',f:'grows',rel:pairs([['Tree','Plant'],['Underground','Plant'],['Fungus','Underground']])},
+     {k:'Protein',f:'protein',num:near2g},{k:'Fiber',f:'fiber',num:near2g},
+     {k:'Known for',f:'star',rel:(a,b)=>FAM[a]===FAM[b]},
+   ]},
+ exercise:{ tab:'Exercise', noun:'exercise', items:EXERCISES,
+   aliases:{squat:'Air squat',bodyweightsquat:'Air squat',rdl:'Romanian deadlift',splitsquat:'Bulgarian split squat',row:'Dumbbell row',curl:'Bicep curl',dip:'Tricep dip',dips:'Tricep dip',run:'Running',jog:'Running',jogging:'Running',bike:'Stationary bike',cycling:'Stationary bike',rower:'Rowing machine',clean:'Power clean',swing:'Kettlebell swing',kbswing:'Kettlebell swing',farmerswalk:"Farmer's carry",situp:'Crunch',bridge:'Glute bridge',pushup:'Push-up',pullup:'Pull-up'},
+   attrs:[
+     {k:'Area',f:'area',rel:pairs([['Full body','Upper body'],['Full body','Lower body'],['Full body','Core']])},
+     {k:'Type',f:'type',rel:pairs([['Strength','Power'],['Power','Cardio']])},
+     {k:'Equipment',f:'equip',rel:pairs([['Dumbbell','Kettlebell'],['Dumbbell','Barbell'],['Bench','Box'],['Sled','Machine']])},
+     {k:'Muscle',f:'muscle',rel:pairs([['Quads','Glutes'],['Glutes','Hamstrings'],['Hamstrings','Calves'],['Quads','Calves'],['Chest','Shoulders'],['Chest','Triceps'],['Shoulders','Triceps'],['Back','Biceps'],['Back','Shoulders'],['Abs','Back'],['Forearms','Biceps']])},
+     {k:'Level',f:'level',ord:LEVEL},{k:'Heart rate',f:'hr',ord:HR},
+   ]},
+ body:{ tab:'Body', noun:'body part', items:BODY,
+   aliases:{kidney:'Kidneys',lung:'Lungs',eyes:'Eye',eyeball:'Eye',thighbone:'Femur',patella:'Kneecap',tooth:'Teeth',nails:'Fingernails',fingernail:'Fingernails',backbone:'Spine',rib:'Ribs',intestine:'Small intestine',intestines:'Small intestine',gut:'Small intestine',butt:'Glutes',glute:'Glutes',biceps:'Bicep',hamstring:'Hamstrings',calves:'Calf',achilles:'Achilles tendon',redbloodcell:'Red blood cells',tonsil:'Tonsils',vocalcord:'Vocal cords'},
+   attrs:[
+     {k:'System',f:'system',rel:pairs([['Heart & blood','Breathing'],['Digestion','Filtering'],['Brain & nerves','Senses'],['Skin','Senses'],['Hormones','Digestion'],['Immune','Heart & blood']])},
+     {k:'Location',f:'loc',rel:pairs([['Head','Neck'],['Neck','Chest'],['Chest','Belly'],['Chest','Back'],['Belly','Back'],['Belly','Legs & hips']])},
+     {k:'Type',f:'kind',rel:pairs([['Organ','Gland'],['Bone','Joint'],['Muscle','Tissue'],['Nerve','Tissue'],['Fluid','Cell']])},
+     {k:'How many',f:'count',num:{hit:(g,a)=>g===a, near:(g,a)=>ratio(g,a)<=2, fmt:fmtCount}},
+     {k:'Size',f:'size',ord:SIZE},
+     {k:'Visible',f:'seen'},
+   ]},
+ animal:{ tab:'Animal', noun:'animal', items:ANIMALS,
+   aliases:{elephant:'Elephant',hippopotamus:'Hippo',bear:'Grizzly bear',grizzly:'Grizzly bear',brownbear:'Grizzly bear',pandabear:'Panda',giantpanda:'Panda',fox:'Red fox',whale:'Blue whale',killerwhale:'Orca',shark:'Great white shark',greatwhite:'Great white shark',eagle:'Bald eagle',macaw:'Parrot',snake:'Python',bee:'Honeybee',butterfly:'Monarch butterfly',monarch:'Monarch butterfly',turtle:'Sea turtle',emperorpenguin:'Penguin',puppy:'Dog',kitten:'Cat',bunny:'Rabbit',hen:'Chicken',buffalo:'Bison',rhinoceros:'Rhino',otter:'Sea otter',tortoise:'Giant tortoise',galapagostortoise:'Giant tortoise',komodo:'Komodo dragon',peafowl:'Peacock',gull:'Seagull',ray:'Stingray',octopi:'Octopus',lizard:'Gecko',bluefintuna:'Tuna'},
+   attrs:[
+     {k:'Class',f:'cls',rel:pairs([['Reptile','Amphibian'],['Amphibian','Fish'],['Bird','Reptile'],['Mollusk','Fish'],['Insect','Arachnid'],['Crustacean','Arachnid'],['Crustacean','Insect'],['Mollusk','Crustacean'],['Cnidarian','Mollusk']])},
+     {k:'Habitat',f:'hab',rel:pairs([['Ocean','Freshwater'],['Ocean','Polar'],['Forest','Grassland'],['Grassland','Desert'],['Grassland','Farm'],['Farm','Home'],['City','Home'],['City','Farm']])},
+     {k:'Diet',f:'diet',rel:(a,b)=>a==='Omnivore'||b==='Omnivore'},
+     {k:'Native to',f:'home',rel:relHome},
+     {k:'Weight',f:'kg',num:{hit:(g,a)=>ratio(g,a)<=1.15, near:(g,a)=>ratio(g,a)<=3, fmt:fmtKg}},
+     {k:'Lifespan',f:'yrs',num:{hit:(g,a)=>ratio(g,a)<=1.1, near:(g,a)=>ratio(g,a)<=1.5, fmt:fmtYrs}},
+   ]},
+ country:{ tab:'Country', noun:'country', items:COUNTRIES,
+   aliases:{usa:'United States',us:'United States',america:'United States',unitedstatesofamerica:'United States',uk:'United Kingdom',england:'United Kingdom',britain:'United Kingdom',greatbritain:'United Kingdom',scotland:'United Kingdom',holland:'Netherlands',korea:'South Korea',nz:'New Zealand',saudi:'Saudi Arabia',southafrica:'South Africa',uae:'United Arab Emirates',emirates:'United Arab Emirates',czechia:'Czech Republic',dr:'Dominican Republic',drc:'Democratic Republic of the Congo',congo:'Democratic Republic of the Congo',cotedivoire:'Ivory Coast',burma:'Myanmar',vatican:'Vatican City',bosnia:'Bosnia and Herzegovina',trinidad:'Trinidad and Tobago',png:'Papua New Guinea',thebahamas:'Bahamas',northkorea:'North Korea'},
+   attrs:[
+     {k:'Continent',f:'cont',rel:pairs(CONT)},
+     {k:'Population',f:'pop',num:{hit:(g,a)=>ratio(g,a)<=1.1, near:(g,a)=>ratio(g,a)<=2, fmt:fmtPop}},
+     {k:'Area',f:'area',num:{hit:(g,a)=>ratio(g,a)<=1.1, near:(g,a)=>ratio(g,a)<=2, fmt:fmtArea}},
+     {k:'Language',f:'lang',rel:(a,b)=>!!LFAM[a]&&LFAM[a]===LFAM[b]},
+     {k:'Drives on',f:'drive'},
+     {k:'Landlocked',f:'land'},
+   ]},
+ sport:{ tab:'Sport', noun:'sport', items:SPORTS,
+   aliases:{football:'Soccer',futbol:'Soccer',nfl:'American football',hockey:'Ice hockey',pingpong:'Table tennis',running:'Sprinting',sprint:'Sprinting',track:'Sprinting',biking:'Cycling',skiing:'Alpine skiing',frisbee:'Ultimate frisbee',ultimate:'Ultimate frisbee',climbing:'Sport climbing',bouldering:'Sport climbing',racing:'Car racing',formula:'Car racing',fone:'Car racing',ufc:'MMA',skating:'Figure skating',skateboard:'Skateboarding',spikeball:'Roundnet',billiards:'Pool',snooker:'Pool',minigolf:'Mini golf',puttputt:'Mini golf',frisbeegolf:'Disc golf',bobsleigh:'Bobsled',equestrian:'Show jumping',crosscountry:'Cross-country skiing',weightlift:'Weightlifting',canoeing:'Kayaking',mountainbike:'Mountain biking'},
+   attrs:[
+     {k:'Format',f:'fmt',rel:(a,b)=>a==='Pairs'||b==='Pairs'},
+     {k:'Played with',f:'obj',rel:pairs([['Ball','Puck'],['Ball','Shuttlecock'],['Puck','Stone'],['Ball','Disc'],['Dart','Arrow'],['Javelin','Arrow'],['Disc','Bag']])},
+     {k:'Venue',f:'venue',rel:pairs([['Field','Court'],['Court','Table'],['Ice','Snow'],['Track','Road'],['Mat','Ring'],['Course','Field'],['Sand','Court'],['Lane','Court'],['Wall','Park'],['Range','Field'],['Water','Sand'],['Platform','Mat'],['Cage','Ring'],['Strip','Mat'],['Arena','Field'],['Board','Table'],['Stage','Platform'],['Trail','Road']])},
+     {k:'Olympic',f:'oly'},
+     {k:'Per side',f:'players',num:{hit:(g,a)=>g===a, near:(g,a)=>Math.abs(g-a)<=2, fmt:String}},
+     {k:'How you win',f:'win',rel:pairs([['Goals','Points'],['Points','Judges'],['Points','Knockout'],['Time','Strokes'],['Distance','Time'],['Distance','Points']])},
+   ]},
+ state:{ tab:'State', noun:'US state', items:STATES,
+   aliases:{cali:'California',ny:'New York',nyc:'New York',tx:'Texas',fla:'Florida',mass:'Massachusetts',jersey:'New Jersey',penn:'Pennsylvania',wash:'Washington'},
+   attrs:[
+     {k:'Region',f:'region',rel:pairs([['Northeast','Southeast'],['Northeast','Midwest'],['Southeast','Midwest'],['Southeast','Southwest'],['Midwest','West'],['Southwest','West'],['Midwest','Southwest']])},
+     {k:'Population',f:'pop',num:{hit:(g,a)=>ratio(g,a)<=1.1, near:(g,a)=>ratio(g,a)<=1.5, fmt:fmtPop}},
+     {k:'Area',f:'area',num:{hit:(g,a)=>ratio(g,a)<=1.1, near:(g,a)=>ratio(g,a)<=1.5, fmt:v=>v+'k sq mi'}},
+     {k:'Coast',f:'coast',rel:pairs([['Atlantic','Gulf'],['Atlantic','Atlantic & Gulf'],['Gulf','Atlantic & Gulf']])},
+     {k:'Statehood',f:'year',num:{hit:(g,a)=>g===a, near:(g,a)=>Math.abs(g-a)<=15, fmt:String}},
+     {k:'Time zone',f:'tz',rel:pairs([['Eastern','Central'],['Central','Mountain'],['Mountain','Pacific'],['Pacific','Alaska'],['Alaska','Hawaii']])},
+   ]},
+ dog:{ tab:'Dog breed', noun:'dog breed', items:DOGS,
+   aliases:{lab:'Labrador Retriever',labrador:'Labrador Retriever',golden:'Golden Retriever',husky:'Siberian Husky',frenchie:'French Bulldog',yorkie:'Yorkshire Terrier',schnauzer:'Miniature Schnauzer',jackrussell:'Jack Russell Terrier',bernese:'Bernese Mountain Dog',stbernard:'Saint Bernard',cavalier:'Cavalier King Charles Spaniel',cocker:'Cocker Spaniel',aussie:'Australian Shepherd',shiba:'Shiba Inu',germanshepherddog:'German Shepherd',dobermanpinscher:'Doberman',pembrokewelshcorgi:'Corgi',englishbulldog:'Bulldog',bichon:'Bichon Frise',pom:'Pomeranian'},
+   attrs:[
+     {k:'Group',f:'group',rel:pairs([['Sporting','Hound'],['Working','Herding'],['Toy','Non-sporting']])},
+     {k:'Size',f:'size',ord:DSIZE},
+     {k:'Origin',f:'origin',rel:sameRegion},
+     {k:'Coat',f:'coat',rel:pairs([['Medium','Short'],['Medium','Long'],['Long','Curly'],['Short','Wiry']])},
+     {k:'Weight',f:'lb',num:{hit:(g,a)=>ratio(g,a)<=1.1, near:(g,a)=>ratio(g,a)<=1.4, fmt:v=>v+' lb'}},
+     {k:'Lifespan',f:'yrs',num:{hit:(g,a)=>g===a, near:(g,a)=>Math.abs(g-a)<=1, fmt:v=>v+' yr'}},
+   ]},
+ instrument:{ tab:'Instrument', noun:'instrument', items:INSTRUMENTS,
+   aliases:{drums:'Drum kit',drum:'Drum kit',drumset:'Drum kit',sax:'Saxophone',bass:'Bass guitar',uke:'Ukulele',keyboard:'Synthesizer',synth:'Synthesizer',horn:'French horn',bagpipe:'Bagpipes',steelpan:'Steel drum',acousticguitar:'Guitar',fiddle:'Violin',upright:'Double bass',kettledrums:'Timpani'},
+   attrs:[
+     {k:'Family',f:'fam',rel:pairs([['Woodwind','Brass'],['Keyboard','Strings'],['Keyboard','Percussion']])},
+     {k:'Played by',f:'play',rel:pairs([['Bowing','Plucking'],['Hitting','Pressing keys']])},
+     {k:'Size',f:'size',ord:ISIZE},
+     {k:'Electric',f:'elec'},
+     {k:'In an orchestra',f:'orch'},
+     {k:'Strings',f:'strings',num:{hit:(g,a)=>g===a, near:(g,a)=>Math.abs(g-a)<=2, fmt:String}},
+   ]},
+ landmark:{ tab:'Landmark', noun:'landmark', items:LANDMARKS,
+   aliases:{eiffel:'Eiffel Tower',pyramid:'Great Pyramid of Giza',pyramids:'Great Pyramid of Giza',greatpyramid:'Great Pyramid of Giza',greatwall:'Great Wall of China',liberty:'Statue of Liberty',goldengate:'Golden Gate Bridge',everest:'Mount Everest',fuji:'Mount Fuji',pisa:'Leaning Tower of Pisa',operahouse:'Sydney Opera House',burj:'Burj Khalifa',empirestate:'Empire State Building',rushmore:'Mount Rushmore',christtheredeemer:'Christ the Redeemer',stbasils:"St. Basil's Cathedral",neuschwanstein:'Neuschwanstein Castle',niagara:'Niagara Falls',ayersrock:'Uluru',mountkilimanjaro:'Kilimanjaro',notredamecathedral:'Notre-Dame',colosseum:'Colosseum',coliseum:'Colosseum',sphinx:'Great Sphinx',petronas:'Petronas Towers',skytree:'Tokyo Skytree',stpeters:"St. Peter's Basilica",westminster:'Westminster Abbey',littlemermaid:'Little Mermaid',trevi:'Trevi Fountain',bluemosque:'Blue Mosque',capitol:'US Capitol',capitolbuilding:'US Capitol',searstower:'Willis Tower',freedomtower:'One World Trade Center',oneworldtrade:'One World Trade Center',moai:'Moai statues',easterisland:'Moai statues',harbourbridge:'Sydney Harbour Bridge',teotihuacan:'Pyramid of the Sun',iguazu:'Iguazu Falls',angelfalls:'Angel Falls'},
+   attrs:[
+     {k:'Continent',f:'cont',rel:pairs([...CONT,['Oceania','Asia']])},
+     {k:'Type',f:'type',rel:pairs([['Tower','Building'],['Tomb','Monument'],['Temple','Church'],['Church','Building'],['Palace','Castle'],['Palace','Building'],['Arena','Building'],['Statue','Monument'],['Wall','Monument'],['Wheel','Tower'],['Fountain','Monument'],['Fountain','Statue'],['Mosque','Church'],['Mosque','Temple'],['Dam','Bridge']])},
+     {k:'Built',f:'built',num:{hit:(g,a)=>Math.abs(g-a)<=5, near:(g,a)=>Math.abs(g-a)<=100, fmt:fmtYear}},
+     {k:'Height',f:'m',num:{hit:(g,a)=>ratio(g,a)<=1.1, near:(g,a)=>ratio(g,a)<=1.6, fmt:v=>{ const ft=v*3.28084; return (ft<10?Math.round(ft*10)/10:Math.round(ft)).toLocaleString('en-US')+' ft'; }}},
+     {k:'Material',f:'mat',rel:pairs([['Stone','Brick'],['Stone','Concrete'],['Natural','Stone']])},
+     {k:'In a capital',f:'capital'},
+   ]},
+ invention:{ tab:'Invention', noun:'invention', items:INVENTIONS,
+   aliases:{lightbulb:'Light bulb',phone:'Telephone',plane:'Airplane',automobile:'Car',bike:'Bicycle',iphone:'Smartphone',cellphone:'Smartphone',microwave:'Microwave oven',pen:'Ballpoint pen',xray:'X-ray machine',ac:'Air conditioner',airconditioning:'Air conditioner',glasses:'Bifocal glasses',bifocals:'Bifocal glasses',postit:'Sticky note',postitnote:'Sticky note',train:'Steam locomotive',locomotive:'Steam locomotive',contacts:'Contact lenses',vaccines:'Vaccine'},
+   attrs:[
+     {k:'Field',f:'field',rel:pairs([['Communication','Entertainment'],['Transport','Industry'],['Science','Medicine'],['Home','Industry']])},
+     {k:'Year',f:'year',num:{hit:(g,a)=>Math.abs(g-a)<=3, near:(g,a)=>Math.abs(g-a)<=30, fmt:fmtYear}},
+     {k:'Origin',f:'origin',rel:pairs(CONT)},
+     {k:'Power',f:'power',rel:pairs([['Electric','Battery'],['Manual','None'],['Fuel','Electric']])},
+     {k:'Size',f:'size',ord:INSIZE},
+   ]},
+ vehicle:{ tab:'Vehicle', noun:'vehicle', items:VEHICLES,
+   aliases:{plane:'Airplane',airliner:'Airplane',jet:'Airplane',scooter:'Kick scooter',escooter:'Electric scooter',shuttle:'Space shuttle',boat:'Speedboat',ship:'Cruise ship',truck:'Semi truck',eighteenwheeler:'Semi truck',sub:'Submarine',balloon:'Hot air balloon',zeppelin:'Blimp',carriage:'Horse-drawn carriage',sled:'Dog sled',rickshaw:'Tuk-tuk',bullet:'Bullet train',metro:'Subway',rover:'Lunar rover',moonbuggy:'Lunar rover',motorbike:'Motorcycle',chopper:'Helicopter',automobile:'Car'},
+   attrs:[
+     {k:'Travels on',f:'where',rel:pairs([['Land','Rail'],['Air','Space']])},
+     {k:'Wheels',f:'wheels',rel:pairs([['None','One'],['One','Two'],['Two','Three'],['Three','Four'],['Four','Many'],['Many','Tracks']])},
+     {k:'Power',f:'power',rel:pairs([['Engine','Electric'],['Human','Animal'],['Rocket','Engine'],['Wind','Human']])},
+     {k:'Carries about',f:'people',num:{hit:(g,a)=>ratio(g,a)<=1.2, near:(g,a)=>ratio(g,a)<=2, fmt:v=>v.toLocaleString('en-US')}},
+     {k:'Top speed',f:'mph',num:{hit:(g,a)=>ratio(g,a)<=1.15, near:(g,a)=>ratio(g,a)<=1.6, fmt:v=>v.toLocaleString('en-US')+' mph'}},
+   ]},
+ holiday:{ tab:'Holiday', noun:'holiday', items:HOLIDAYS,
+   aliases:{xmas:'Christmas',chanukah:'Hanukkah',chinesenewyear:'Lunar New Year',fourthofjuly:'Independence Day',julyfourth:'Independence Day',thfourthofjuly:'Independence Day',stpatricks:"St. Patrick's Day",stpattys:"St. Patrick's Day",valentines:"Valentine's Day",diadelosmuertos:'Day of the Dead',newyears:"New Year's Day",nye:"New Year's Eve",midautumn:'Mid-Autumn Festival',mooncakefestival:'Mid-Autumn Festival',groundhog:'Groundhog Day',turkeyday:'Thanksgiving',carnival:'Mardi Gras'},
+   attrs:[
+     {k:'Month',f:'month',ord:MONTHS},
+     {k:'Type',f:'type',rel:(a,b)=>a==='Cultural'||b==='Cultural'},
+     {k:'Days long',f:'days',num:{hit:(g,a)=>g===a, near:(g,a)=>Math.abs(g-a)<=2, fmt:v=>v===1?'1 day':v+' days'}},
+     {k:'Gifts',f:'gifts'},
+     {k:'US day off',f:'dayoff'},
+   ]},
+ dish:{ tab:'Dish', noun:'dish', items:DISHES,
+   aliases:{burger:'Hamburger',cheeseburger:'Hamburger',macncheese:'Mac and cheese',macaroniandcheese:'Mac and cheese',englishbreakfast:'Full English breakfast',curry:'Butter chicken',taco:'Tacos',dumpling:'Dumplings',crepe:'Crepes',empanada:'Empanadas',pierogies:'Pierogi',kabob:'Kebab',doner:'Kebab',fishnchips:'Fish and chips',spaghetticarbonara:'Carbonara',pancake:'Pancakes',icecream:'Gelato',fries:'French fries',frenchfry:'French fries',chips:'French fries',wings:'Buffalo wings',chickenwings:'Buffalo wings',ribs:'BBQ ribs',chowder:'Clam chowder',cookies:'Chocolate chip cookies',cookie:'Chocolate chip cookies',brownie:'Brownies',kbbq:'Korean BBQ',cheesebread:'Pao de queijo',poke:'Poke bowl',springroll:'Spring rolls',eggrolls:'Spring rolls',bao:'Bao buns',kungpao:'Kung Pao chicken',waffle:'Waffles',macaron:'Macarons',tamale:'Tamales',enchilada:'Enchiladas',arepa:'Arepas',gyro:'Shawarma'},
+   attrs:[
+     {k:'Cuisine',f:'cuisine',rel:sameRegion},
+     {k:'Course',f:'course',rel:pairs([['Main','Side'],['Snack','Side'],['Dessert','Snack'],['Breakfast','Snack']])},
+     {k:'Served',f:'served',rel:(a,b)=>a==='Room temp'||b==='Room temp'},
+     {k:'Base',f:'base',rel:pairs([['Bread','Dough'],['Dough','Tortilla'],['Bread','Tortilla'],['Noodles','Dough'],['Rice','Noodles'],['Meat','Fish'],['Beans','Vegetables'],['Potato','Vegetables'],['Eggs','Dairy']])},
+     {k:'Eaten with',f:'eat',rel:pairs([['Fork','Spoon']])},
+     {k:'Vegetarian',f:'veg'},
+   ]},
+ element:{ tab:'Element', noun:'element', items:ELEMENTS,
+   aliases:{aluminium:'Aluminum',sulphur:'Sulfur',au:'Gold',ag:'Silver',fe:'Iron',cu:'Copper',hg:'Mercury',pb:'Lead',na:'Sodium'},
+   attrs:[
+     {k:'Type',f:'type',rel:pairs([['Metal','Metalloid'],['Nonmetal','Metalloid'],['Nonmetal','Noble gas']])},
+     {k:'State',f:'state',rel:(a,b)=>a==='Liquid'||b==='Liquid'},
+     {k:'Atomic #',f:'num',num:{hit:(g,a)=>g===a, near:(g,a)=>Math.abs(g-a)<=5, fmt:String}},
+     {k:'Symbol',f:'sym',rel:(a,b)=>a[0]===b[0]},
+     {k:'In your body',f:'body'},
+     {k:'Discovered',f:'found',num:{hit:(g,a)=>Math.abs(g-a)<=5, near:(g,a)=>Math.abs(g-a)<=50, fmt:fmtFound}},
+   ]},
+};
+
+/* ================= COURSES (one per day) ================= */
+const COURSES = [
+ {date:'2026-12-04', holes:[
+  {cat:'animal', answer:'Kangaroo', par:3,
+   clues:["I have a hard time walking backward.","My babies are about the size of a jellybean when they're born.","I lean on my tail like a fifth leg.","I can hop faster than 30 miles per hour.","I carry my joey in a pouch, mostly in Australia."],
+   explain:"Kangaroo tendons store energy like springs, so hopping faster costs them almost no extra effort. That's why they can cover huge distances across the outback.",
+   fact:"Fun fact: a group of kangaroos is called a mob."},
+  {cat:'body', answer:'Skin', par:5,
+   clues:["I replace myself about once a month.","I make vitamin D when sunlight hits me.","I'm your first line of defense against germs.","Goosebumps and sweat both happen on me.","I'm the largest organ you have, and you can see all of me."],
+   explain:"Skin keeps water in and germs out, cools you with sweat, and makes vitamin D in sunlight. Sunscreen and moisturizer are the easiest ways to look after it.",
+   fact:"Fun fact: you shed tens of thousands of skin cells every minute."},
+  {cat:'vehicle', answer:'Hot air balloon', par:4,
+   clues:["I was the first way people ever flew.","Pilots can't steer me left or right, only up and down.","Sunrise rides on me over Cappadocia, Turkey are famous.","A burner roars right above the passengers' heads.","I'm a giant colorful balloon with a basket hanging underneath."],
+   explain:"Hot air rises because it's lighter than the cooler air around it. Pilots steer by climbing or sinking to catch winds blowing in different directions.",
+   fact:"Fun fact: the first passengers, in 1783, were a sheep, a duck, and a rooster."},
+ ]},
+ {date:'2026-12-05', holes:[
+  {cat:'animal', answer:'Penguin', par:4,
+   clues:["I can dive more than 1,600 feet deep on a single breath.","I'm a bird, but I've never flown.","Dads in my species balance the egg on their feet all winter.","I always look like I'm dressed in a tuxedo.","March of the ___ was a hit documentary about me."],
+   explain:"Penguins traded flight for swimming. Their wings evolved into stiff flippers, so they fly through water instead of air.",
+   fact:"Fun fact: emperor penguin dads go over two months without eating while they keep the egg warm."},
+  {cat:'food', answer:'Blueberries', par:4,
+   clues:["Maine is famous for the wild version of me.","I freeze really well, so I end up in a lot of smoothies.","Muffins and pancakes love me.","I'm small and round and grow in clusters on a bush.","I'm one of the only foods that is naturally blue."],
+   explain:"The blue color comes from anthocyanins, antioxidants linked to brain and heart health. Frozen ones are just as nutritious as fresh.",
+   fact:"Fun fact: wild blueberries are smaller than farmed ones and pack more of that blue pigment into every bite."},
+  {cat:'country', answer:'Japan', par:4,
+   clues:["I'm made up of thousands of islands.","My trains are famous for almost never being late.","My capital is one of the biggest cities on Earth.","Sushi and ramen are two of my most famous exports.","Mount Fuji is my tallest peak."],
+   explain:"People in Japan have one of the longest life expectancies in the world, often linked to diets rich in fish, vegetables, and fermented foods, plus lots of daily walking.",
+   fact:"Fun fact: Okinawa, in southern Japan, is one of the world's Blue Zones, where an unusual number of people live past 100."},
+ ]},
+ {date:'2026-12-06', holes:[
+  {cat:'sport', answer:'Curling', par:5,
+   clues:["I'm sometimes called \"chess on ice.\"","Players yell \"Hurry hard!\" during me.","Scotland is where I got started.","Brooms are a key part of my equipment.","You slide a heavy granite stone toward a target called the house."],
+   explain:"Sweeping warms the ice just enough to cut friction, so the stone travels farther and curls less. Good sweepers can noticeably change where a stone stops.",
+   fact:"Fun fact: many Olympic curling stones are cut from granite on one tiny Scottish island, Ailsa Craig."},
+  {cat:'body', answer:'Tongue', par:4,
+   clues:["I help you talk, chew, and swallow.","Doctors ask you to stick me out.","I'm covered in thousands of taste buds.","My print is said to be as unique as a fingerprint.","You use me to lick an ice cream cone."],
+   explain:"Your tongue is made of eight muscles working together, which is why it can change shape so precisely for talking and swallowing.",
+   fact:"Fun fact: the old \"tongue map\" with separate zones for sweet, salty, sour, and bitter is a myth. Every part of your tongue can taste all of them."},
+  {cat:'animal', answer:'Octopus', par:4,
+   clues:["I can change color in a fraction of a second.","I squirt ink when I'm scared.","I have three hearts.","I can squeeze through any hole bigger than my beak.","I have eight arms."],
+   explain:"Octopuses are some of the smartest animals without a backbone. They solve puzzles, open jars, and can recognize individual people.",
+   fact:"Fun fact: their blood is blue because it uses copper instead of iron to carry oxygen."},
+ ]},
+ {date:'2026-12-07', holes:[
+  {cat:'exercise', answer:'Deadlift', par:4,
+   clues:["I'm one of the three lifts in powerlifting.","I teach you the safest way to pick heavy things up off the floor.","Your hamstrings, glutes, and back all work hard during me.","The bar starts on the ground every single rep.","My name comes from lifting \"dead\" weight from a full stop."],
+   explain:"The deadlift trains the hip hinge, the same movement you use to pick up a box or a toddler. A flat back and pushing through your heels keep it safe.",
+   fact:"Fun fact: the heaviest deadlift ever recorded is over 1,100 pounds."},
+  {cat:'country', answer:'Brazil', par:3,
+   clues:["I've won the men's World Cup more times than any other country.","Most of the Amazon rainforest is inside my borders.","Carnival in Rio is one of the biggest parties on Earth.","I'm the largest country in South America.","I'm the only country in the Americas where Portuguese is the main language."],
+   explain:"Brazil grows more coffee than any other country, roughly a third of the world's supply.",
+   fact:"Fun fact: açaí, the berry in smoothie bowls, comes from palm trees in the Brazilian Amazon."},
+  {cat:'dish', answer:'Tacos', par:3,
+   clues:["Tuesday is my unofficial day of the week.","I can come soft or hard-shell.","Al pastor and carnitas are two of my most popular fillings.","You eat me with your hands, folded in half.","I'm a tortilla wrapped around a filling, straight from Mexico."],
+   explain:"Corn tortillas go back thousands of years in Mexico, long before wheat arrived with the Spanish.",
+   fact:"Fun fact: the crunchy hard-shell taco was mostly popularized in the United States, not Mexico."},
+ ]},
+ {date:'2026-12-08', holes:[
+  {cat:'food', answer:'Oats', par:4,
+   clues:["Horses are big fans of me.","I'm a classic breakfast you can make the night before.","Cookies with raisins often include me.","My special fiber, beta-glucan, helps lower cholesterol.","Oatmeal is made from me."],
+   explain:"Beta-glucan forms a gel in your gut that slows digestion, which keeps you full longer and helps steady your blood sugar.",
+   fact:"Fun fact: oats are naturally gluten-free, but they're often grown and processed next to wheat, so cross-contamination is common."},
+  {cat:'sport', answer:'Volleyball', par:4,
+   clues:["I was invented in 1895 as a gentler option than basketball.","Each team gets three touches to send the ball back.","Spike, set, and dig are my key moves.","I have a beach version too.","Two teams hit a ball over a high net with their hands."],
+   explain:"Constant jumping builds explosive leg power, and good landing technique is what protects the knees.",
+   fact:"Fun fact: volleyball was invented in Massachusetts, just a few miles from where basketball was created."},
+  {cat:'state', answer:'Hawaii', par:4,
+   clues:["I have my own time zone.","Modern surfing got its start here.","I was the last state to join the Union.","Pearl Harbor is here.","I'm the only state made up entirely of islands."],
+   explain:"Hawaii's islands were built by volcanoes over a hotspot in the Pacific, and the Big Island is still growing from active lava flows.",
+   fact:"Fun fact: the Hawaiian alphabet has only 13 letters."},
+ ]},
+ {date:'2026-12-09', holes:[
+  {cat:'body', answer:'Liver', par:5,
+   clues:["I do hundreds of different jobs in your body.","I can grow back if part of me is removed.","I clear alcohol and toxins out of your blood.","I sit on the right side of your belly, under your ribs.","I'm the largest organ inside your body."],
+   explain:"Your liver stores energy, makes bile to help digest fat, and filters your blood. Regular exercise and limiting alcohol are two of the best ways to keep it healthy.",
+   fact:"Fun fact: at any moment, your liver is holding more than a pint of your blood."},
+  {cat:'animal', answer:'Koala', par:4,
+   clues:["I sleep up to 20 hours a day.","I'm a picky eater and stick to almost one kind of leaf.","My babies are called joeys.","People call me a bear, but I'm not one.","I live in eucalyptus trees in Australia."],
+   explain:"Eucalyptus leaves are low in nutrients and hard to digest, so koalas save energy by sleeping most of the day.",
+   fact:"Fun fact: koala fingerprints are so similar to ours that they could confuse a crime scene investigator."},
+  {cat:'sport', answer:'Tennis', par:3,
+   clues:["In me, \"love\" means zero.","I can be played on grass, clay, or hard courts.","My scoring goes 15, 30, 40.","Wimbledon is my most famous event.","You hit a fuzzy yellow ball over a net with a racket."],
+   explain:"Tennis mixes short sprints, quick direction changes, and hand-eye coordination, which makes it great for agility at any age.",
+   fact:"Fun fact: a long-running Danish study found regular tennis players lived about 10 years longer on average than inactive people."},
+ ]},
+ {date:'2026-12-10', holes:[
+  {cat:'exercise', answer:'Kettlebell swing', par:5,
+   clues:["My equipment was once used to weigh crops in Russian markets.","I work your glutes and hamstrings and spike your heart rate fast.","The power comes from snapping your hips forward, not lifting with your arms.","My equipment looks like a cannonball with a handle.","You swing a weight between your legs and up to chest height."],
+   explain:"The swing is a hip hinge done fast, so it builds power and conditioning at the same time. Squeezing your glutes at the top protects your lower back.",
+   fact:"Fun fact: in Russian, a kettlebell is called a girya, and the people who lift them are called girevik."},
+  {cat:'country', answer:'Egypt', par:4,
+   clues:["Most of my people live along a single river.","More than 90% of my land is desert.","The Suez Canal runs through me.","I'm home to the only Wonder of the Ancient World still standing.","The Great Pyramid of Giza is here."],
+   explain:"The Nile flooded every year and left rich soil behind, which made farming possible in the desert. That is why Egypt's cities still hug the river.",
+   fact:"Fun fact: the Great Pyramid was the tallest human-made structure on Earth for nearly 4,000 years."},
+  {cat:'instrument', answer:'Saxophone', par:5,
+   clues:["I'm made of brass, but I'm not in the brass family.","I was invented by a Belgian man in the 1840s.","Jazz made me famous.","I use a wooden reed in my mouthpiece.","Lisa Simpson plays me."],
+   explain:"The saxophone counts as a woodwind because its sound comes from a vibrating reed, not from the player's lips buzzing like on a trumpet.",
+   fact:"Fun fact: its inventor, Adolphe Sax, named it after himself."},
+ ]},
+{date:'2026-12-11', holes:[
+  {cat:'state', answer:'Alaska', par:4,
+   clues:["Some of my towns go weeks in winter without a sunrise.","I have more coastline than all the other states combined.","I'm home to the tallest mountain in North America.","The US bought me from Russia for about 2 cents an acre.","I'm the largest state by area."],
+   explain:"Alaska is more than twice the size of Texas but has fewer than a million people, so most of it is wild land.",
+   fact:"Fun fact: Denali, at 20,310 feet, is the tallest peak in North America."},
+  {cat:'holiday', answer:'Hanukkah', par:4,
+   clues:["Fried foods are a big part of how I'm celebrated.","Kids play a game with a spinning top during me.","I usually fall in late November or December.","Each night, one more candle is lit.","I'm the Jewish Festival of Lights."],
+   explain:"Hanukkah remembers the rededication of the Temple in Jerusalem and the story of a small amount of oil that lasted eight days.",
+   fact:"Fun fact: the fried foods, like latkes and jelly doughnuts, are a nod to that oil."},
+  {cat:'food', answer:'Sweet potato', par:4,
+   clues:["My orange color comes from beta-carotene.","I show up at Thanksgiving as a casserole with marshmallows on top.","You can bake me, mash me, or make me into fries.","People often call me a yam, but I'm not one.","I'm a root vegetable that tastes sweet."],
+   explain:"Your body turns beta-carotene into vitamin A, which supports your eyes and immune system. One medium sweet potato covers more than a day's worth.",
+   fact:"Fun fact: sweet potatoes are not closely related to regular potatoes. They belong to the morning glory family."},
+ ]},
+ {date:'2026-12-12', holes:[
+  {cat:'vehicle', answer:'Submarine', par:4,
+   clues:["I can stay hidden for months at a time.","A periscope lets me peek at the surface.","Sonar is how I \"see.\"","Navies use me to patrol the oceans unseen.","I travel underwater."],
+   explain:"Submarines dive by flooding tanks with seawater and rise by pushing that water out with compressed air.",
+   fact:"Fun fact: nuclear submarines make their own drinking water and oxygen from seawater, so food is usually what limits how long they stay down."},
+  {cat:'invention', answer:'Zipper', par:5,
+   clues:["I was first sold as a \"hookless fastener.\"","A rubber boot company gave me my catchy name.","Most of my kind are stamped with the letters YKK.","Jeans and jackets depend on me.","I close with a pull tab and two rows of interlocking teeth."],
+   explain:"A zipper works because the slider presses two rows of teeth together at an angle, so each tooth hooks into the next.",
+   fact:"Fun fact: YKK, a Japanese company, makes about half of the world's zippers."},
+  {cat:'body', answer:'Lungs', par:4,
+   clues:["We're the only organs in your body that could float on water.","We're spongy and pink.","One of us has three lobes and the other has two.","Your heart sits tucked between us.","You breathe with us."],
+   explain:"Inside are hundreds of millions of tiny air sacs called alveoli, where oxygen passes into your blood. Regular cardio makes your body better at using that oxygen.",
+   fact:"Fun fact: your left lung is a little smaller than your right to make room for your heart."},
+ ]},
+ {date:'2026-12-13', holes:[
+  {cat:'dish', answer:'Ramen', par:4,
+   clues:["College students live on the instant version of me.","I came to Japan from China.","Tonkotsu, shoyu, and miso are my popular styles.","A soft-boiled egg often sits on top.","I'm a bowl of noodles in hot broth."],
+   explain:"Instant ramen was invented in Japan in 1958 by Momofuku Ando, who wanted a cheap, filling meal anyone could make.",
+   fact:"Fun fact: there's a whole museum dedicated to ramen in Yokohama, Japan."},
+  {cat:'element', answer:'Helium', par:4,
+   clues:["I was spotted on the sun before anyone found me on Earth.","I keep MRI machines cold enough to work.","I'm the second lightest element.","Breathe me in and your voice gets squeaky.","Party balloons float because of me."],
+   explain:"Helium is lighter than air and does not burn, which is why it replaced hydrogen in balloons and blimps.",
+   fact:"Fun fact: helium is so light that once it's released, it can escape Earth's atmosphere into space."},
+  {cat:'exercise', answer:'Lunge', par:4,
+   clues:["People do the walking version of me across the gym floor.","I train one leg at a time.","Your back knee drops toward the floor.","I'm great for balance as well as legs.","You step forward and bend both knees to about 90 degrees."],
+   explain:"Single-leg moves like lunges fix strength gaps between your legs and train the balance you use walking and climbing stairs.",
+   fact:"Fun fact: the word comes from fencing, where a long step forward is used to strike."},
+ ]},
+ ];
+
+/* ================= Pick today's course ================= */
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function pickCourse(){
+  const m = /^#d(\d{4})(\d{2})(\d{2})$/.exec(location.hash);
+  const key = m ? `${m[1]}-${m[2]}-${m[3]}` : ymd(new Date());
+  let c = COURSES.find(x=>x.date===key);
+  if(!c){
+    const [y,mo,d]=key.split('-').map(Number), base=new Date(2026,11,4);
+    const diff=Math.round((new Date(y,mo-1,d)-base)/864e5);
+    c = {...COURSES[((diff%COURSES.length)+COURSES.length)%COURSES.length], date:key};
+  }
+  return c;
+}
+
+let ROUNDS=[], cur=0, mulliganUsed=false, COURSE_DATE='', restoring=false;
+const saveKey=()=>'ttt:'+COURSE_DATE;
+function save(){ if(restoring) return; try{ localStorage.setItem(saveKey(), JSON.stringify({mull:mulliganUsed, rounds:ROUNDS.map(r=>({log:r.s.log.map(e=>e.t==='c'?'c':e.g.name), mullIdx:r.s.mullIdx, done:r.s.done, won:r.s.won}))})); }catch(e){} }
+function loadSave(){ try{ return JSON.parse(localStorage.getItem(saveKey())||'null'); }catch(e){ return null; } }
+async function restore(saved){
+  if(!saved||!Array.isArray(saved.rounds)) return;
+  restoring=true; mulliganUsed=!!saved.mull;
+  for(let i=0;i<ROUNDS.length;i++){
+    const r=ROUNDS[i], s=r.s, sv=saved.rounds[i]; if(!sv) continue;
+    r.view.instant=true;
+    for(const e of (sv.log||[])){
+      if(e==='c'){ s.caddie++; s.log.push({t:'c'}); continue; }
+      const g=r.items.find(x=>x.name===e); if(!g) continue;
+      const shot=planShot(r,g); await r.view.shoot(shot.to,shot.lie);
+      s.guesses.push(g); s.log.push({t:'g',g});
+      if(s.guesses.length-1===sv.mullIdx){ s.mullIdx=sv.mullIdx; await r.view.rewind(); }
+    }
+    if(sv.done){ s.done=true; s.won=!!sv.won; s.score=s.won?strokes(s):r.cap; s.mc='msg'; s.msg=s.won?'':`Picked up. Max score on this hole is ${r.cap}`;
+      if(s.won){ const d=s.score-r.par; r.view.badge(s.score===1?'Hole in one':`${holeName(s.score,r.par)} · ${d<0?`<b>${s.score}</b>`:s.score}`); } else await r.view.pickUp(); }
+    r.view.instant=false;
+  }
+  const open=ROUNDS.findIndex(r=>!r.s.done); cur=open<0?0:open;
+  restoring=false;
+}
+function start(){
+  const course=pickCourse();
+  const [y,mo,d]=course.date.split('-').map(Number), day=new Date(y,mo-1,d);
+  $('#date').textContent = day.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  $('#coursepar').textContent = `3 holes · Par ${course.holes.reduce((a,h)=>a+h.par,0)}`;
+  ROUNDS = course.holes.map((h,i)=>{ const c=CATS[h.cat]; const r={...c,...h};
+    r.ans=c.items.find(x=>x.name===h.answer); r.hole=i+1; r.cap=r.par+3;
+    r.s={guesses:[],log:[],caddie:0,mullIdx:-1,done:false,won:false,score:null,msg:'',mc:'msg'}; r.view=makeView(r); return r; });
+  COURSE_DATE=course.date; cur=0;
+  restore(loadSave()).then(render);
+}
+
+const NAMES={'-3':'Albatross','-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double bogey','3':'Triple bogey'};
+const holeName=(score,par)=> score===1?'Hole in one':(NAMES[score-par]||`+${score-par}`);
+const markClass=(score,par)=>{const d=score-par; return score===1?'ace':d<=-2?'eagle':d===-1?'birdie':d===0?'':d===1?'bogey':'double';};
+const toPar=d=> d===0?'E':d>0?'+'+d:String(d);
+const strokes=s=> s.guesses.length + s.caddie - (s.mullIdx>=0?1:0);
+const wrongs=r=> r.s.guesses.filter(g=>g!==r.ans).length;
+const esc = t => String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const norm = x => x.toLowerCase().replace(/[^a-z]/g,'');
+function findItem(r, raw){
+  const k=norm(raw); if(!k) return null;
+  if(r.aliases[k]) return r.items.find(i=>i.name===r.aliases[k]);
+  return r.items.find(i=>{const n=norm(i.name); return n===k || n===k+'s' || n+'s'===k || n===k.replace(/es$/,'');});
+}
+function evalAttr(a, g, ans){
+  const gv=g[a.f], av=ans[a.f];
+  if(a.num && (gv==null || av==null)) return {st: gv===av?'hit':'miss', v:a.num.fmt(gv)};
+  if(a.ord){ const d=av-gv; return {st:d===0?'hit':Math.abs(d)===1?'near':'miss', v:a.ord[gv]+(d>0?' ↑':d<0?' ↓':'')}; }
+  if(a.num){ const st=a.num.hit(gv,av)?'hit':a.num.near(gv,av)?'near':'miss'; return {st, v:a.num.fmt(gv)+(st==='hit'?'':(av>gv?' ↑':' ↓'))}; }
+  return {st: gv===av?'hit':(a.rel&&a.rel(gv,av))?'near':'miss', v:gv};
+}
+
+function renderTabs(){
+  $('#tabs').innerHTML = ROUNDS.map((r,i)=>{
+    const s=r.s; const status = s.done ? `${s.score} · ${holeName(s.score,r.par)}` : `Hole ${r.hole} · Par ${r.par}`;
+    return `<button class="tab" role="tab" aria-selected="${i===cur}" data-i="${i}">${r.tab}<small>${status}</small></button>`;
+  }).join('');
+  $('#tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render();});
+}
+
+function render(){
+  renderTabs();
+  const r=ROUNDS[cur], s=r.s, st=strokes(s);
+  const nClues = s.done?5:Math.min(5, 1 + wrongs(r) + s.caddie);
+  const freeClues = Math.min(5, 1 + wrongs(r));
+  const pips=[...Array(r.cap)].map((_,i)=>`<span class="pip${i<st?(i>=r.par?' over':''):' off'}${i===r.par-1?' parline':''}"></span>`).join('');
+  const last = s.guesses[s.guesses.length-1];
+  const canMull = !s.done && !mulliganUsed && last && last!==r.ans && s.mullIdx<0;
+  const canCaddie = !s.done && nClues<5 && st < r.cap-1;
+  const cards = s.guesses.map((g,i)=> {
+    const tag = i===s.mullIdx?'<span class="tag">Mulligan</span>':'';
+    return g===r.ans
+    ? `<div class="gcard win"><div class="gname">${esc(g.name)}</div><span class="winword">${holeName(s.score,r.par)} · ${s.score} on a par ${r.par}</span></div>`
+    : `<div class="gcard"><div class="gname">${esc(g.name)}${tag}</div><div class="chips">${r.attrs.map(a=>{const e=evalAttr(a,g,r.ans);return `<div class="chip ${e.st}"><small>${a.k}</small><span>${esc(e.v)}</span></div>`;}).join('')}</div></div>`;}).join('');
+  const next = ROUNDS.findIndex(x=>!x.s.done);
+  $('#panel').innerHTML = `
+    <p class="intro">Every guess is a stroke. Find today's ${r.noun} in par or better. Each miss unlocks a free clue, or ask your caddie for one at the cost of a stroke.</p>
+    <div class="legend"><span><i class="hit"></i>Match</span><span><i class="near"></i>Close or related</span><span>↑ ↓ Today's answer is higher or lower</span></div>
+    <div class="score-row">
+      <div class="strokes"><span class="big">${st}</span><span class="label">Strokes · Par ${r.par}</span></div>
+      <div class="pips" aria-label="${st} of ${r.cap} strokes used">${pips}</div>
+    </div>
+    <ul class="clues">${r.clues.slice(0,nClues).map((c,i)=>`<li class="clue${!s.done&&i>=freeClues?' caddie':''}"><span class="n">0${i+1}</span><span>${esc(c)}${!s.done&&i>=freeClues?'<span class="tag">Caddie</span>':''}</span></li>`).join('')}</ul>
+    ${cards?`<div class="guesses" aria-label="Your guesses">${cards}</div>`:''}
+    <div id="holeSlot"></div>
+    ${s.done?'':`<form class="guess-form" id="gf" autocomplete="off">
+      <div class="guess-wrap"><input id="guess" placeholder="Start typing a ${r.noun}" aria-label="Your guess" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sugg"><ul class="sugg" id="sugg" role="listbox" hidden></ul></div>
+      <button class="btn" type="submit">Swing <span class="snum">· ${st+1}</span></button></form>
+      <p class="hint">Tap the box to browse all ${r.items.length} ${r.noun==='body part'?'body parts':r.noun.endsWith('y')?r.noun.slice(0,-1)+'ies':r.noun+'s'}, or start typing</p>
+      <div class="row">
+        <button class="btn ghost small" id="caddie" type="button" ${canCaddie?'':'disabled'}>Caddie clue +1</button>
+        ${canMull?`<button class="btn ghost small" id="mull" type="button" title="One per day">Mulligan</button>`:''}
+        <button class="btn ghost small" id="giveup" type="button">Pick up</button>
+      </div>`}
+    <p class="${s.mc}" id="msg" aria-live="polite">${s.done&&s.won?'':esc(s.msg)}</p>
+    ${s.done?`<div class="reveal"><span class="label">Today's ${r.noun}</span><h3>${esc(r.ans.name)}</h3><p>${esc(r.explain)}</p><p class="fact">${esc(r.fact)}</p></div>
+      ${next>=0?`<div class="row"><button class="btn" id="next" type="button">Next hole: ${ROUNDS[next].tab} →</button></div>`:''}`:''}`;
+  if(!s.done){
+    const inp=$('#guess'), list=$('#sugg'); let opts=[], act=-1;
+    const show=()=>{
+      const q=norm(inp.value); opts=[]; act=-1;
+      const used=new Set(s.guesses);
+      const hdr=t=>`<li class="sugg-head">${t}</li>`;
+      const draw=(items,head)=>{ opts=items;
+        list.innerHTML = head + items.map((o,i)=>`<li><button type="button" role="option" data-i="${i}" aria-selected="${i===act}" ${used.has(o)?'disabled':''}><span>${hl(o.name)}</span>${used.has(o)?'<small>Guessed</small>':''}</button></li>`).join('');
+        list.hidden=false; inp.setAttribute('aria-expanded','true'); document.body.classList.add('typing');
+        list.querySelectorAll('button').forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ if(!b.disabled) guess(opts[+b.dataset.i].name); }; }); };
+      const hl=name=>{ const t=inp.value.trim(); if(!t) return esc(name); const i=name.toLowerCase().indexOf(t.toLowerCase()); return i<0?esc(name):esc(name.slice(0,i))+'<mark>'+esc(name.slice(i,i+t.length))+'</mark>'+esc(name.slice(i+t.length)); };
+      if(!q){ draw([...r.items].sort((a,b)=>a.name.localeCompare(b.name)), hdr(`All ${r.items.length} options, A to Z · type to narrow`)); return; }
+      const starts=[], has=[];
+      r.items.forEach(it=>{ const n=norm(it.name); const w=it.name.toLowerCase().split(/[\s-]+/).map(norm);
+        if(n.startsWith(q)||w.some(x=>x.startsWith(q))) starts.push(it); else if(n.includes(q)) has.push(it); });
+      Object.entries(r.aliases).forEach(([k,v])=>{ if(k.startsWith(q)){ const it=r.items.find(i=>i.name===v); if(it&&!starts.includes(it)&&!has.includes(it)) starts.push(it);} });
+      const found=[...starts,...has].slice(0,8);
+      act=found.findIndex(o=>!used.has(o));
+      draw(found, found.length?'':`<li class="none">No ${r.noun} on the list matches that</li>`);
+    };
+    const move=dir=>{ if(!opts.length) return; if(act<0) act=-1+(dir<0?opts.length+1:0); let i=act; do{ i=(i+dir+opts.length)%opts.length; }while(s.guesses.includes(opts[i])&&i!==act); act=i;
+      list.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===act)); list.querySelectorAll('button')[act]?.scrollIntoView({block:'nearest'}); };
+    inp.oninput=show; inp.onfocus=show;
+    inp.onblur=()=>setTimeout(()=>{ list.hidden=true; inp.setAttribute('aria-expanded','false'); document.body.classList.remove('typing'); },120);
+    inp.onclick=()=>{ if(list.hidden) show(); };
+    inp.onkeydown=e=>{ if(e.key==='ArrowDown'){e.preventDefault();move(1);} else if(e.key==='ArrowUp'){e.preventDefault();move(-1);} else if(e.key==='Escape'){list.hidden=true;} };
+    $('#gf').onsubmit=e=>{ e.preventDefault(); const pick=!list.hidden&&act>=0?opts[act]:null; guess(pick?pick.name:inp.value); };
+
+    $('#giveup').onclick=()=>{ if(busy) return; finish(false); r.view.pickUp(); };
+    $('#caddie').onclick=()=>{ if(!canCaddie||busy) return; r.view.caddie(); s.caddie++; s.log.push({t:'c'}); s.mc='msg'; s.msg=`Caddie clue, +1 stroke: ${r.clues[Math.min(5,1+wrongs(r)+s.caddie)-1]}`; render(); };
+    if(canMull) $('#mull').onclick=()=>{ if(busy) return; r.view.rewind(); s.mullIdx=s.guesses.length-1; mulliganUsed=true; s.mc='msg good'; s.msg="Mulligan, that stroke doesn't count"; render(); };
+  } else if(next>=0){ $('#next').onclick=()=>{cur=next;render();window.scrollTo({top:0,behavior:'smooth'});}; }
+  $('#holeSlot').appendChild(r.view.el);
+  r.view.setStroke(s.done ? (s.won ? (s.score===1?'Hole in one':`Holed out in ${s.score} · Par ${r.par}`) : `Picked up · Par ${r.par}`) : `Stroke ${st+1} · Par ${r.par} · ${r.view.L} yds`);
+  renderSummary();
+  save();
+  if(jump){ jump=false; const tgt=document.querySelector('.gcard:last-child'); if(tgt) tgt.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
+}
+let jump=false;
+
+/* ================= HOLE VIEW: golfer, ball, flag ================= */
+const G=122, X0=36, X1=322;
+const fnv=str=>{let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+const seeded=seed=>{let x=seed||7;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%10000)/10000;};};
+const holeLength=r=>{const h=fnv(r.answer); return r.par===3?150+h%61:r.par===4?350+h%101:480+h%81;};
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease={out:t=>1-Math.pow(1-t,3),in:t=>t*t*t,io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,lin:t=>t};
+const wait=ms=>new Promise(res=>setTimeout(res,ms));
+const closenessNum=(r,g)=>r.attrs.map(a=>evalAttr(a,g,r.ans).st).reduce((t,st)=>t+(st==='hit'?1:st==='near'?.5:0),0)/r.attrs.length;
+
+function makeView(r){
+  const L=holeLength(r), lay=seeded(fnv(r.answer+'layout'));
+  const xb=X0+(0.42+lay()*0.2)*(X1-X0);
+  const stripes=[...Array(19)].map((_,i)=>`<rect x="${i*24}" y="${G-4}" width="12" height="40" fill="#ffffff" opacity=".04"/>`).join('');
+  const trees=[...Array(16)].map((_,i)=>{const x=i*28+lay()*10, h=14+lay()*16; return `<ellipse cx="${x}" cy="${G-8}" rx="${16+lay()*8}" ry="${h}" fill="#0c2617"/>`;}).join('');
+  const el=document.createElement('div'); el.className='hole'; el.setAttribute('role','img');
+  el.innerHTML=`<svg viewBox="0 0 360 150" aria-hidden="true">
+    <rect x="-20" width="460" height="150" fill="#123321"/>
+    ${trees}
+    <rect x="-20" y="${G-6}" width="460" height="40" fill="#1f6b3a"/>
+    <rect x="-20" y="${G-6}" width="460" height="4" fill="#185a30"/>
+    ${stripes}
+    <rect x="-20" y="${G+12}" width="460" height="20" fill="#185a30"/>
+    <rect x="${X0-20}" y="${G-5}" width="30" height="6" rx="2" fill="#2f8a4a"/>
+    <ellipse cx="${xb}" cy="${G+3}" rx="24" ry="5" fill="#e8d9a8"/>
+    <ellipse cx="${X1}" cy="${G+2}" rx="38" ry="6" fill="#3fa35a"/>
+    <ellipse class="cup" cx="${X1}" cy="${G+1}" rx="4.5" ry="1.8" fill="#0b1d12"/>
+    <line x1="${X1}" y1="${G+1}" x2="${X1}" y2="${G-50}" stroke="#fbfaf5" stroke-width="1.6"/>
+    <g class="flag"><path d="M${X1+.8} ${G-50}l22 6-22 6z" fill="#d21f2e"/></g>
+    <ellipse class="shadow" cx="${X0}" cy="${G+.5}" rx="3" ry="1" fill="#000" opacity=".35"/>
+    <g class="golfer" transform="translate(${X0-13} ${G})">
+      <line x1="-3" y1="-22" x2="-6" y2="0" stroke="#14231a" stroke-width="4" stroke-linecap="round"/>
+      <line x1="1" y1="-22" x2="3" y2="0" stroke="#14231a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-5 -23L0 -41L6 -39L3 -21Z" fill="#fbfaf5"/>
+      <circle cx="3" cy="-46" r="4.6" fill="#e3b58c"/>
+      <path d="M-1.5 -47.5Q3 -53 7.5 -48L11 -47L-1.5 -46.5Z" fill="#d21f2e"/>
+      <g class="arms">
+        <line x1="3" y1="-37" x2="8" y2="-20" stroke="#fbfaf5" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="8" y1="-20" x2="12.5" y2="-1.5" stroke="#c9d1cc" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M11.5 -2.4L16 -1.4L16 .8L11.5 -.2Z" fill="#c9d1cc"/>
+      </g>
+    </g>
+    <circle class="ball" cx="${X0}" cy="${G-2.6}" r="2.6" fill="#ffffff"/>
+    <g class="ytag"><rect x="-22" y="-23" width="44" height="14" rx="7" fill="#fbfaf5"/><text x="0" y="-13" text-anchor="middle" font-size="9" font-weight="600" fill="#14231a" font-family="Barlow Condensed, Arial Narrow, sans-serif"></text></g>
+  </svg>
+  <div class="hole-meta"><span class="hstroke">Stroke 1 · Par ${r.par} · ${L} yds</span><span class="lie">On the tee</span></div>
+  <span class="hole-skip">Tap to skip</span>`;
+  const q=c=>el.querySelector(c);
+  const v={el,L,rem:L,lies:[],skip:false,ball:q('.ball'),shadow:q('.shadow'),golfer:q('.golfer'),arms:q('.arms'),flag:q('.flag'),tag:q('.ytag'),tagText:q('.ytag text'),lie:q('.lie'),hstroke:q('.hstroke'),gx:X0-13,dir:1};
+  v.setStroke=t=>{ v.hstroke.textContent=t; };
+  const xAt=rem=>X0+(1-rem/L)*(X1-X0);
+  v.xAt=xAt;
+  const tween=(dur,fn,e=ease.lin)=>new Promise(res=>{ if(calm()||v.skip||v.instant||dur<=0){fn(1);return res();}
+    const t0=performance.now(); const step=now=>{ if(v.skip){fn(1);return res();} const t=Math.min(1,(now-t0)/dur); fn(e(t)); t<1?requestAnimationFrame(step):res(); }; requestAnimationFrame(step); });
+  const setBall=(x,y,r=2.6)=>{ v.ball.setAttribute('cx',x); v.ball.setAttribute('cy',y); v.ball.setAttribute('r',r);
+    v.shadow.setAttribute('cx',x); const lift=Math.max(0,G-2.6-y); v.shadow.setAttribute('rx',Math.max(1.2,3-lift*.03)); v.shadow.setAttribute('opacity',Math.max(.08,.35-lift*.006));
+    v.tag.setAttribute('transform',`translate(${Math.min(338,Math.max(22,x))} ${y})`); };
+  const setTag=txt=>{ v.tagText.textContent=txt; v.tag.style.display=txt?'':'none'; };
+  const setArms=a=>v.arms.setAttribute('transform',`rotate(${a} 3 -37)`);
+  const placeGolfer=(x,dir=1)=>{ v.gx=x; v.dir=dir; v.golfer.setAttribute('transform',`translate(${x} ${G}) scale(${dir} 1)`); };
+  v.label=()=>{ const a=Math.round(Math.abs(v.rem)); setTag(v.rem===0?'':v.rem<0?`${a} yds past`:`${a} yds`); };
+  v.setLie=t=>{ v.lie.textContent=t; };
+  const svg=el.querySelector('svg'); v.zoomed=false;
+  const setVB=(x,y,w,h)=>svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);
+  v.zoom=async on=>{ if(on===v.zoomed) return; v.zoomed=on; const A=[0,0,360,150], B=[X1-190,G-92,260,260*150/360];
+    const [f,t]=on?[A,B]:[B,A]; await tween(650,k=>setVB(...f.map((a,i)=>a+(t[i]-a)*k)),ease.io); };
+  setBall(X0,G-2.6); v.label();
+  el.addEventListener('click',()=>{ v.skip=true; });
+  v.bubble=(txt)=>{ if(v.instant) return; const b=document.createElement('span'); b.className='hole-bubble'; b.textContent=txt;
+    b.style.left=(v.gx+3)/360*100+'%'; b.style.top=(G-58)/150*100+'%'; el.appendChild(b); setTimeout(()=>b.remove(),1700); };
+  v.badge=(html)=>{ el.querySelector('.hole-badge')?.remove(); const b=document.createElement('div'); b.className='hole-badge'; b.innerHTML=html; el.appendChild(b); };
+  const walkTo=async(x,dir)=>{ if(Math.abs(x-v.gx)<1&&dir===v.dir) return; await tween(140,t=>v.golfer.setAttribute('opacity',1-t)); placeGolfer(x,dir); await tween(160,t=>v.golfer.setAttribute('opacity',t)); };
+  const swing=async(power)=>{ const back=40+110*power, thru=-(35+95*power);
+    await tween(260+220*power,t=>setArms(back*t),ease.out); await wait(calm()||v.skip||v.instant?0:60);
+    const down=tween(150,t=>setArms(back+(thru-back)*t),ease.in);
+    await wait(calm()||v.skip||v.instant?0:70); return down; };
+  const settle=from=>tween(420,t=>setArms(from*(1-t)),ease.io);
+  const flight=async(x0,x1,height,dur)=>{ const xl=x0+(x1-x0)*.86;
+    await tween(dur,t=>setBall(x0+(xl-x0)*t, G-2.6-4*height*t*(1-t)),ease.lin);
+    const hb=Math.min(6,height*.12);
+    await tween(dur*.45,t=>setBall(xl+(x1-xl)*t, G-2.6-(t<.45?4*hb*(t/.45)*(1-t/.45):0)),ease.out); };
+  const roll=(x0,x1,dur)=>tween(dur,t=>setBall(x0+(x1-x0)*t,G-2.6),ease.out);
+  const drop=async()=>{ setTag(''); await tween(180,t=>setBall(X1,G-2.6+2.2*t,2.6*(1-t))); tween(700,t=>v.flag.setAttribute('transform',`rotate(${Math.sin(t*Math.PI*4)*8*(1-t)} ${X1} ${G-50})`)); };
+
+  /* one shot from the current lie to `to` yards out (0 = holed) */
+  v.shoot=async(to,kind)=>{
+    v.skip=false; el.classList.add('playing'); const from=v.rem; v.lies.push(from);
+    const x0=xAt(from), x1=xAt(to); const dist=Math.abs(from-to); const dir=from<0?-1:1;
+    const putt=Math.abs(from)<=8, chip=!putt&&Math.abs(from)<=40;
+    await walkTo(x0-13*dir,dir); setTag('');
+    const power=putt?0.05:chip?0.18:Math.min(1,.25+dist/260);
+    const down=swing(power);
+    await down;
+    if(putt) await roll(x0,x1,500+dist*28);
+    else if(chip) await flight(x0,x1,6+dist*.45,420+dist*14);
+    else await flight(x0,x1,Math.min(78,12+dist*.2),520+Math.min(900,dist*2.4));
+    settle(-(35+95*power));
+    v.rem=to;
+    if(Math.abs(to)<=40) await v.zoom(true);
+    if(to===0) await drop(); else v.label();
+    v.setLie(kind);
+    if(to!==0){ const nd=to<0?-1:1; await walkTo(xAt(to)-13*nd,nd); }
+    el.classList.remove('playing'); v.skip=false;
+  };
+  v.rewind=async()=>{ if(!v.lies.length) return; const prev=v.lies.pop(); v.bubble('Mulligan');
+    const x0=xAt(v.rem), x1=xAt(prev); setTag('');
+    await tween(650,t=>setBall(x0+(x1-x0)*t,G-2.6-4*30*t*(1-t)),ease.io); if(Math.abs(prev)>40) v.zoom(false); v.rem=prev; placeGolfer(x1-13*(prev<0?-1:1),prev<0?-1:1); v.label(); v.setLie(prev===L?'On the tee':'Back where it was'); };
+  v.pickUp=async()=>{ v.bubble('Picked up'); setTag(''); await tween(300,t=>{ v.ball.setAttribute('opacity',1-t); v.shadow.setAttribute('opacity',.35*(1-t)); }); v.setLie('Picked up'); };
+  v.caddie=()=>v.bubble('Caddie clue');
+  return v;
+}
+
+/* where a guess sends the ball: hot lands on the green, warm in the fairway, cold comes up short */
+function planShot(r,g){
+  const v=r.view, rem=v.rem, R=seeded(fnv(r.answer+'|'+g.name+'|'+r.s.guesses.length));
+  if(g===r.ans) return {to:0,lie:'In the hole'};
+  const c=closenessNum(r,g); let to;
+  if(Math.abs(rem)<=40){
+    const d=Math.round(c>=.6?3+R()*5:c>=.3?6+R()*8:10+R()*12);
+    to = rem>0 ? -d : d;
+    const lie = c>=.6&&d<5 ? 'Lipped out' : to<0 ? (c>=.3?'Rolled past':'Skulled it long') : (c>=.3?'Came up short':'Chunked it');
+    return {to,lie};
+  }
+  if(c>=.6) to=5+R()*15; else if(c>=.3) to=30+R()*50; else to=rem*(.42+R()*.22);
+  if(to>=rem-2) to=rem*(.55+R()*.3);
+  to=Math.max(to, rem-(250+R()*60));   // nobody drives it 400 yards
+  to=Math.max(3,Math.round(to));
+  const x=v.xAt(to), bunker=Math.abs(x-parseFloat(v.el.querySelector('ellipse[fill="#e8d9a8"]').getAttribute('cx')))<22;
+  const lie = Math.abs(x-X1)<34 ? 'On the green' : c<.3 ? (bunker?'In the bunker':'In the rough') : 'Fairway';
+  return {to,lie};
+}
+let busy=false;
+
+function guess(raw){
+  const r=ROUNDS[cur], s=r.s; if(s.done||!raw.trim()) return;
+  const g=findItem(r,raw);
+  if(!g){ s.mc='msg bad'; s.msg=`That one isn't on the list yet. Pick from the suggestions.`; render(); return; }
+  if(s.guesses.includes(g)){ s.mc='msg'; s.msg='Already guessed, no stroke added'; render(); return; }
+  if(busy) return; busy=true;
+  document.activeElement && document.activeElement.blur();
+  $('#gf')?.classList.add('busy');
+  r.view.el.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});
+  const shot=planShot(r,g);
+  r.view.shoot(shot.to,shot.lie).then(()=>{ busy=false; afterSwing(r,g); });
+}
+function afterSwing(r,g){
+  const s=r.s;
+  s.guesses.push(g); s.log.push({t:'g',g});
+  if(g===r.ans){ jump=true; finish(true);
+    const d=s.score-r.par; r.view.badge(s.score===1?'Hole in one':`${holeName(s.score,r.par)} · ${d<0?`<b>${s.score}</b>`:s.score}`); return; }
+  if(strokes(s)>=r.cap){ finish(false); r.view.pickUp(); return; }
+  const nc=Math.min(5,1+wrongs(r)+s.caddie);
+  s.mc='msg'; s.msg = (wrongs(r)+s.caddie<5 ? `New clue ${nc}: ${r.clues[nc-1]}` : 'No clues left, trust your hints') + (strokes(s)>=r.par?' · over par now':'');
+  jump=true; render();
+}
+function finish(won){
+  const r=ROUNDS[cur], s=r.s; s.done=true; s.won=won;
+  s.score = won ? strokes(s) : r.cap;
+  const name = holeName(s.score,r.par);
+  s.mc='msg '+(won && s.score<=r.par?'good':won?'':'bad');
+  s.msg = won ? (s.score===1 ? `Hole in one on a par ${r.par}` : `${name}, ${s.score} on a par ${r.par}`) : `Picked up. Max score on this hole is ${r.cap}`;
+  if(won && s.score===1) s.mc+=' ace-msg';
+  render();
+  if(won && s.score===1) celebrate();
+}
+
+function celebrate(){
+  const box=document.createElement('div'); box.className='celebrate'; box.setAttribute('aria-hidden','true');
+  box.innerHTML='<div class="banner"><b>Hole in one</b><span>Drinks are on you</span></div>';
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!calm){
+    const cols=['var(--near)','var(--accent)','var(--flag)','var(--hit)','var(--ball)'];
+    for(let i=0;i<70;i++){ const b=document.createElement('i'); b.className='bit';
+      b.style.left=Math.random()*100+'%'; b.style.background=cols[i%cols.length];
+      b.style.animationDuration=(1.6+Math.random()*1.6)+'s'; b.style.animationDelay=(Math.random()*.4)+'s';
+      box.appendChild(b); }
+  }
+  document.body.appendChild(box); setTimeout(()=>box.remove(),3200);
+}
+
+const closeness=(r,g)=>{ const v=r.attrs.map(a=>evalAttr(a,g,r.ans).st).reduce((t,st)=>t+(st==='hit'?1:st==='near'?.5:0),0)/r.attrs.length; return v>=.6?'h':v>=.3?'w':''; };
+function strokesOf(r){
+  const s=r.s, out=[];
+  s.log.forEach(e=>{
+    if(e.t==='c') return out.push({k:'c',e:'🎒'});
+    const i=s.guesses.indexOf(e.g);
+    if(e.g===r.ans) return out.push({k:'in',e:'⛳'});
+    if(i===s.mullIdx) return out.push({k:'m',e:'↩️'});
+    const c=closeness(r,e.g); out.push({k:c,e:c==='h'?'🟩':c==='w'?'🟨':'⬜'});
+  });
+  if(!s.won) out.push({k:'x',e:'❌'});
+  return out;
+}
+const pencilSvg=(score,par)=>{
+  const d=score-par, ring='M25 4.5C36 4.5 43.5 12.5 43.5 24C43.5 35 35 43 24 43C13 43 4.5 35 4.5 24C4.5 13.5 12 5.5 22 5C26 4.8 30 5.8 33 7.5',
+        ring2='M25 0C39 0 48 10 48 24C48 38 38 47.5 24 47.5C10 47.5 0 38 0 24C0 11 9 1 21 0.4C26 0.1 31 1.2 35 3.4',
+        box='M8 9L38 8L39 38L9 39L8 12', box2='M3 4L43 3L44 43L4 44L3 7';
+  if(score===1||d<=-2) return {cls:'under',svg:`<svg viewBox="0 0 48 48"><path d="${ring}"/><path d="${ring2}"/></svg>`};
+  if(d===-1) return {cls:'under',svg:`<svg viewBox="0 0 48 48"><path d="${ring}"/></svg>`};
+  if(d===1) return {cls:'over',svg:`<svg viewBox="0 0 48 48"><path d="${box}"/></svg>`};
+  if(d>=2) return {cls:'over',svg:`<svg viewBox="0 0 48 48"><path d="${box}"/><path d="${box2}"/></svg>`};
+  return {cls:'',svg:''};
+};
+const resultWord=(r)=> !r.s.won ? 'picked up' : holeName(r.s.score,r.par).toLowerCase();
+const toParWords=d=> d===0?'even par':d<0?`${-d} under par`:`${d} over par`;
+
+function renderSummary(){
+  const box=$('#summary');
+  if(!ROUNDS.every(r=>r.s.done)){ box.hidden=true; return; }
+  const par=ROUNDS.reduce((a,r)=>a+r.par,0), tot=ROUNDS.reduce((a,r)=>a+r.s.score,0), d=tot-par;
+  const aces=ROUNDS.filter(r=>r.s.score===1).length, birdies=ROUNDS.filter(r=>r.s.won&&r.s.score<r.par).length;
+  const dateTxt=$('#date').textContent;
+  const rows=ROUNDS.map(r=>{
+    const st=strokesOf(r), pm=pencilSvg(r.s.score,r.par);
+    return `<div class="card-row"><span class="h">${r.hole}</span>
+      <span class="cat"><b>${esc(r.tab)}</b><span class="trail" aria-label="${st.length} strokes">${st.map(x=>`<i class="${x.k}"></i>`).join('')}</span><small>${esc(r.ans.name)} · ${resultWord(r)}</small></span>
+      <span class="par">${r.par}</span>
+      <span class="pencil ${pm.cls}">${pm.svg}<span>${r.s.score}</span></span></div>`;
+  }).join('');
+  const verdict = aces ? `<b>${aces===1?'A hole in one':aces+' holes in one'}</b> on today's card` :
+                  birdies===3 ? `<b>Under par on every hole.</b> Nobody is beating that` :
+                  d<0 ? `<b>${toParWords(d)}.</b> Good round` : d===0 ? `<b>Even par.</b> Solid, steady golf` : `<b>${toParWords(d)}.</b> Tomorrow is a new round`;
+  const text = `Tee Time Trivia · ${dateTxt}\n${tot} on a par ${par} (${d===0?'even':(d<0?'−':'+')+Math.abs(d)})\n\n` +
+    ROUNDS.map(r=>`${strokesOf(r).map(x=>x.e).join('')} ${r.tab}, ${resultWord(r)}`).join('\n');
+  box.hidden=false;
+  box.innerHTML = `<div class="card">
+    <div class="card-head"><b>Tee Time Trivia</b><span>${esc(dateTxt)}</span></div>
+    <div class="card-cols"><span>Hole</span><span>Today's course</span><span>Par</span><span>Score</span></div>
+    ${rows}
+    <div class="card-total"><span class="lbl">Total</span><span class="par">${par}</span><span class="tot">${tot}</span></div>
+    <p class="card-verdict">${verdict}</p>
+    <div class="card-key"><span><i class="trail-k h"></i>Hot guess</span><span><i class="trail-k w"></i>Warm</span><span><i class="trail-k"></i>Cold</span><span><i class="trail-k c"></i>Caddie</span><span><i class="trail-k in"></i>Holed</span></div>
+    <div class="send"><small>Copies as</small><div class="bubble" id="share-text">${esc(text)}</div>
+      <button class="btn" id="copy" type="button">Copy for the group chat</button></div>
+  </div>`;
+  $('#copy').onclick=()=>{
+    const b=$('#copy');
+    const fallback=()=>{const rg=document.createRange();rg.selectNodeContents($('#share-text'));const sel=getSelection();sel.removeAllRanges();sel.addRange(rg);b.textContent='Selected. Copy it from the bubble';};
+    try{ navigator.clipboard.writeText(text).then(()=>{b.textContent='Copied. Paste it in the chat';},fallback); }catch(e){fallback();}
+  };
+}
+
+window.addEventListener('hashchange', ()=>{ mulliganUsed=false; start(); });
+start();
+}
+</script>
+</body></html>

@@ -1221,8 +1221,8 @@ function renderTabs(){
 function render(){
   renderTabs();
   const r=ROUNDS[cur], s=r.s, st=strokes(s);
-  const nClues = s.done?5:Math.min(5, 1 + wrongs(r) + s.caddie);
-  const freeClues = Math.min(5, 1 + wrongs(r));
+  const nClues = s.done?5:Math.min(5, 1 + s.caddie);
+  const freeClues = 1;
   const pips=[...Array(r.cap)].map((_,i)=>`<span class="pip${i<st?(i>=r.par?' over':''):' off'}${i===r.par-1?' parline':''}"></span>`).join('');
   const last = s.guesses[s.guesses.length-1];
   const canMull = !s.done && !mulliganUsed && last && last!==r.ans && s.mullIdx<0;
@@ -1234,7 +1234,7 @@ function render(){
     : `<div class="gcard"><div class="gname">${esc(g.name)}${tag}</div><div class="chips">${r.attrs.map(a=>{const e=evalAttr(a,g,r.ans);return `<div class="chip ${e.st}"><small>${a.k}</small><span>${esc(e.v)}</span></div>`;}).join('')}</div></div>`;}).join('');
   const next = ROUNDS.findIndex(x=>!x.s.done);
   $('#panel').innerHTML = `
-    <p class="intro">Every guess is a stroke. Find today's ${r.noun} in par or better. Each miss unlocks a free clue, or ask your caddie for one at the cost of a stroke.</p>
+    <p class="intro">Every guess is a stroke. Your first clue is free, and each miss shows how close you were. Want another clue? Your caddie has one for +1 stroke.</p>
     <div class="legend"><span><i class="hit"></i>Match</span><span><i class="near"></i>Close or related</span><span>↑ ↓ Today's answer is higher or lower</span></div>
     <div class="score-row">
       <div class="strokes"><span class="big">${st}</span><span class="label">Strokes · Par ${r.par}</span></div>
@@ -1246,7 +1246,7 @@ function render(){
     ${s.done?'':`<form class="guess-form" id="gf" autocomplete="off">
       <div class="guess-wrap"><input id="guess" placeholder="Start typing a ${r.noun}" aria-label="Your guess" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sugg"><ul class="sugg" id="sugg" role="listbox" hidden></ul></div>
       <button class="btn" type="submit">Swing <span class="snum">· ${st+1}</span></button></form>
-      <p class="hint">Tap the box to browse all ${r.items.length} ${r.noun==='body part'?'body parts':r.noun.endsWith('y')?r.noun.slice(0,-1)+'ies':r.noun+'s'}, or start typing</p>
+      <p class="hint">Type 3 letters to see matching ${r.noun==='body part'?'body parts':r.noun.endsWith('y')?r.noun.slice(0,-1)+'ies':r.noun+'s'}</p>
       <div class="row">
         <button class="btn ghost small" id="caddie" type="button" ${canCaddie?'':'disabled'}>Caddie clue +1</button>
         ${canMull?`<button class="btn ghost small" id="mull" type="button" title="One per day">Mulligan</button>`:''}
@@ -1260,13 +1260,12 @@ function render(){
     const show=()=>{
       const q=norm(inp.value); opts=[]; act=-1;
       const used=new Set(s.guesses);
-      const hdr=t=>`<li class="sugg-head">${t}</li>`;
       const draw=(items,head)=>{ opts=items;
         list.innerHTML = head + items.map((o,i)=>`<li><button type="button" role="option" data-i="${i}" aria-selected="${i===act}" ${used.has(o)?'disabled':''}><span>${hl(o.name)}</span>${used.has(o)?'<small>Guessed</small>':''}</button></li>`).join('');
         list.hidden=false; inp.setAttribute('aria-expanded','true'); document.body.classList.add('typing');
         list.querySelectorAll('button').forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ if(!b.disabled) guess(opts[+b.dataset.i].name); }; }); };
       const hl=name=>{ const t=inp.value.trim(); if(!t) return esc(name); const i=name.toLowerCase().indexOf(t.toLowerCase()); return i<0?esc(name):esc(name.slice(0,i))+'<mark>'+esc(name.slice(i,i+t.length))+'</mark>'+esc(name.slice(i+t.length)); };
-      if(!q){ draw([...r.items].sort((a,b)=>a.name.localeCompare(b.name)), hdr(`All ${r.items.length} options, A to Z · type to narrow`)); return; }
+      if(q.length<3){ list.hidden=true; list.innerHTML=''; inp.setAttribute('aria-expanded','false'); document.body.classList.remove('typing'); return; }
       const starts=[], has=[];
       r.items.forEach(it=>{ const n=norm(it.name); const w=it.name.toLowerCase().split(/[\s-]+/).map(norm);
         if(n.startsWith(q)||w.some(x=>x.startsWith(q))) starts.push(it); else if(n.includes(q)) has.push(it); });
@@ -1284,7 +1283,7 @@ function render(){
     $('#gf').onsubmit=e=>{ e.preventDefault(); const pick=!list.hidden&&act>=0?opts[act]:null; guess(pick?pick.name:inp.value); };
 
     $('#giveup').onclick=()=>{ if(busy) return; finish(false); r.view.pickUp(); };
-    $('#caddie').onclick=()=>{ if(!canCaddie||busy) return; r.view.caddie(); s.caddie++; s.log.push({t:'c'}); s.mc='msg'; s.msg=`Caddie clue, +1 stroke: ${r.clues[Math.min(5,1+wrongs(r)+s.caddie)-1]}`; render(); };
+    $('#caddie').onclick=()=>{ if(!canCaddie||busy) return; r.view.caddie(); s.caddie++; s.log.push({t:'c'}); s.mc='msg'; s.msg=`Caddie clue, +1 stroke: ${r.clues[s.caddie]}`; render(); };
     if(canMull) $('#mull').onclick=()=>{ if(busy) return; r.view.rewind(); s.mullIdx=s.guesses.length-1; mulliganUsed=true; s.mc='msg good'; s.msg="Mulligan, that stroke doesn't count"; render(); };
   } else if(next>=0){ $('#next').onclick=()=>{cur=next;render();window.scrollTo({top:0,behavior:'smooth'});}; }
   $('#holeSlot').appendChild(r.view.el);
@@ -1431,7 +1430,7 @@ let busy=false;
 function guess(raw){
   const r=ROUNDS[cur], s=r.s; if(s.done||!raw.trim()) return;
   const g=findItem(r,raw);
-  if(!g){ s.mc='msg bad'; s.msg=`That one isn't on the list yet. Pick from the suggestions.`; render(); return; }
+  if(!g){ s.mc='msg bad'; s.msg=`That one isn't on the list. Keep typing to see suggestions`; render(); return; }
   if(s.guesses.includes(g)){ s.mc='msg'; s.msg='Already guessed, no stroke added'; render(); return; }
   if(busy) return; busy=true;
   document.activeElement && document.activeElement.blur();
@@ -1446,8 +1445,7 @@ function afterSwing(r,g){
   if(g===r.ans){ jump=true; finish(true);
     const d=s.score-r.par; r.view.badge(s.score===1?'Hole in one':`${holeName(s.score,r.par)} · ${d<0?`<b>${s.score}</b>`:s.score}`); return; }
   if(strokes(s)>=r.cap){ finish(false); r.view.pickUp(); return; }
-  const nc=Math.min(5,1+wrongs(r)+s.caddie);
-  s.mc='msg'; s.msg = (wrongs(r)+s.caddie<5 ? `New clue ${nc}: ${r.clues[nc-1]}` : 'No clues left, trust your hints') + (strokes(s)>=r.par?' · over par now':'');
+  s.mc='msg'; s.msg = (1+s.caddie<5 ? 'Missed. Check the colors, or ask your caddie for a clue (+1)' : 'Missed. Your caddie is out of clues, trust the colors') + (strokes(s)>=r.par?' · over par now':'');
   jump=true; render();
 }
 function finish(won){

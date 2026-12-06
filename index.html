@@ -111,6 +111,8 @@ body.typing{padding-bottom:60vh}
 .guesses{display:flex;flex-direction:column;gap:10px}
 .gcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;animation:rise .35s ease}
 .gname{font-family:var(--display);font-weight:600;font-size:1.25rem}
+.gcard.miss-row{flex-direction:row;justify-content:space-between;align-items:center;padding:10px 12px}
+.heat{font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:99px}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .chip{border-radius:9px;padding:6px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .chip small{font-size:.75rem;opacity:.8}
@@ -997,144 +999,144 @@ const CATS = {
 /* ================= COURSES (one per day) ================= */
 const COURSES = [
  {date:'2026-12-04', holes:[
-  {cat:'animal', answer:'Kangaroo', par:3,
-   clues:["I have a hard time walking backward.","My babies are about the size of a jellybean when they're born.","I lean on my tail like a fifth leg.","I can hop faster than 30 miles per hour.","I carry my joey in a pouch, mostly in Australia."],
+  {cat:'animal', answer:'Kangaroo', par:4,
+   clues:["A group of us is called a mob.", "My tendons work like springs, so going faster barely costs me extra energy.", "The males settle arguments with a boxing match.", "I can hop across the outback at more than 30 miles per hour.", "I hop on big back legs, and my baby rides in my pouch."],
    explain:"Kangaroo tendons store energy like springs, so hopping faster costs them almost no extra effort. That's why they can cover huge distances across the outback.",
-   fact:"Fun fact: a group of kangaroos is called a mob."},
-  {cat:'body', answer:'Skin', par:5,
-   clues:["I replace myself about once a month.","I make vitamin D when sunlight hits me.","I'm your first line of defense against germs.","Goosebumps and sweat both happen on me.","I'm the largest organ you have, and you can see all of me."],
+   fact:"Fun fact: a newborn kangaroo is about the size of a jelly bean."},
+  {cat:'body', answer:'Skin', par:4,
+   clues:["I make up roughly 15 percent of your body weight.", "Melanin is what gives me my color.", "I'm where goosebumps show up, even though I'm never actually scared.", "Sunscreen exists to protect me.", "I'm the largest organ you have, and I cover your whole body."],
    explain:"Skin keeps water in and germs out, cools you with sweat, and makes vitamin D in sunlight. Sunscreen and moisturizer are the easiest ways to look after it.",
    fact:"Fun fact: you shed tens of thousands of skin cells every minute."},
   {cat:'vehicle', answer:'Hot air balloon', par:4,
-   clues:["I was the first way people ever flew.","Pilots can't steer me left or right, only up and down.","Sunrise rides on me over Cappadocia, Turkey are famous.","A burner roars right above the passengers' heads.","I'm a giant colorful balloon with a basket hanging underneath."],
+   clues:["My first passengers, in 1783, were a sheep, a duck, and a rooster.", "My pilot can only go up or down. The wind decides the rest.", "Sunrise rides on me over Cappadocia, Turkey, are famous.", "I'm full of hot air, and honestly, that's the whole point.", "A roaring burner fills my giant colorful bag, and you ride in a wicker basket."],
    explain:"Hot air rises because it's lighter than the cooler air around it. Pilots steer by climbing or sinking to catch winds blowing in different directions.",
-   fact:"Fun fact: the first passengers, in 1783, were a sheep, a duck, and a rooster."},
+   fact:"Fun fact: Albuquerque's balloon fiesta launches hundreds of balloons every October."},
  ]},
  {date:'2026-12-05', holes:[
   {cat:'animal', answer:'Penguin', par:4,
-   clues:["I can dive more than 1,600 feet deep on a single breath.","I'm a bird, but I've never flown.","Dads in my species balance the egg on their feet all winter.","I always look like I'm dressed in a tuxedo.","March of the ___ was a hit documentary about me."],
+   clues:["Some of my species can dive more than 1,600 feet deep.", "My wings turned into stiff flippers, so I fly through water instead of air.", "Emperor dads in my family balance the egg on their feet all winter.", "I always show up dressed for a black-tie event.", "I'm a flightless bird that waddles around Antarctica."],
    explain:"Penguins traded flight for swimming. Their wings evolved into stiff flippers, so they fly through water instead of air.",
-   fact:"Fun fact: emperor penguin dads go over two months without eating while they keep the egg warm."},
+   fact:"Fun fact: penguins can drink seawater. A gland above their eyes filters out the salt."},
   {cat:'food', answer:'Blueberries', par:4,
-   clues:["Maine is famous for the wild version of me.","I freeze really well, so I end up in a lot of smoothies.","Muffins and pancakes love me.","I'm small and round and grow in clusters on a bush.","I'm one of the only foods that is naturally blue."],
+   clues:["New Jersey made me its official state fruit.", "Wild ones from Maine are smaller than farmed ones.", "I'm the reason your smoothie turns purple.", "Muffins and pancakes love me.", "I'm a small round berry, and I'm naturally blue."],
    explain:"The blue color comes from anthocyanins, antioxidants linked to brain and heart health. Frozen ones are just as nutritious as fresh.",
-   fact:"Fun fact: wild blueberries are smaller than farmed ones and pack more of that blue pigment into every bite."},
+   fact:"Fun fact: blueberries are one of the few fruits native to North America."},
   {cat:'country', answer:'Japan', par:4,
-   clues:["I'm made up of thousands of islands.","My trains are famous for almost never being late.","My capital is one of the biggest cities on Earth.","Sushi and ramen are two of my most famous exports.","Mount Fuji is my tallest peak."],
+   clues:["My bullet trains opened in 1964, just in time to host the Olympics.", "I'm made up of more than 14,000 islands.", "Bowing is my version of a handshake.", "Sushi, ramen, and anime are three of my biggest exports.", "Tokyo is my capital and Mount Fuji is my tallest peak."],
    explain:"People in Japan have one of the longest life expectancies in the world, often linked to diets rich in fish, vegetables, and fermented foods, plus lots of daily walking.",
    fact:"Fun fact: Okinawa, in southern Japan, is one of the world's Blue Zones, where an unusual number of people live past 100."},
  ]},
  {date:'2026-12-06', holes:[
-  {cat:'sport', answer:'Curling', par:5,
-   clues:["I'm sometimes called \"chess on ice.\"","Players yell \"Hurry hard!\" during me.","Scotland is where I got started.","Brooms are a key part of my equipment.","You slide a heavy granite stone toward a target called the house."],
+  {cat:'sport', answer:'Curling', par:4,
+   clues:["Many of my stones are cut from granite on one tiny island off Scotland.", "Players shout \"Hurry hard!\" during me.", "I'm the only sport where sweeping the floor can win you a gold medal.", "People call me \"chess on ice.\"", "You slide a heavy stone toward a target called the house while teammates sweep."],
    explain:"Sweeping warms the ice just enough to cut friction, so the stone travels farther and curls less. Good sweepers can noticeably change where a stone stops.",
-   fact:"Fun fact: many Olympic curling stones are cut from granite on one tiny Scottish island, Ailsa Craig."},
+   fact:"Fun fact: a curling stone weighs between 38 and 44 pounds."},
   {cat:'body', answer:'Tongue', par:4,
-   clues:["I help you talk, chew, and swallow.","Doctors ask you to stick me out.","I'm covered in thousands of taste buds.","My print is said to be as unique as a fingerprint.","You use me to lick an ice cream cone."],
+   clues:["My print is said to be as unique as a fingerprint.", "The old map that split me into sweet, salty, sour, and bitter zones is a myth.", "In A Christmas Story, I get stuck to a frozen flagpole.", "Doctors ask you to stick me out and say \"ahh.\"", "I'm covered in taste buds and help you lick an ice cream cone."],
    explain:"Your tongue is made of eight muscles working together, which is why it can change shape so precisely for talking and swallowing.",
-   fact:"Fun fact: the old \"tongue map\" with separate zones for sweet, salty, sour, and bitter is a myth. Every part of your tongue can taste all of them."},
+   fact:"Fun fact: your taste buds replace themselves about every two weeks."},
   {cat:'animal', answer:'Octopus', par:4,
-   clues:["I can change color in a fraction of a second.","I squirt ink when I'm scared.","I have three hearts.","I can squeeze through any hole bigger than my beak.","I have eight arms."],
+   clues:["I have three hearts and blue blood.", "I can taste things with my arms.", "I can squeeze through any hole bigger than my beak.", "I'm never short on hugs. I can give eight at once.", "I squirt ink to escape and have eight arms."],
    explain:"Octopuses are some of the smartest animals without a backbone. They solve puzzles, open jars, and can recognize individual people.",
-   fact:"Fun fact: their blood is blue because it uses copper instead of iron to carry oxygen."},
+   fact:"Fun fact: the plural can be octopuses or octopi, but octopuses is the most accepted."},
  ]},
  {date:'2026-12-07', holes:[
   {cat:'exercise', answer:'Deadlift', par:4,
-   clues:["I'm one of the three lifts in powerlifting.","I teach you the safest way to pick heavy things up off the floor.","Your hamstrings, glutes, and back all work hard during me.","The bar starts on the ground every single rep.","My name comes from lifting \"dead\" weight from a full stop."],
+   clues:["I'm the last of the three lifts at a powerlifting meet.", "Coaches call my main movement a hip hinge.", "My name sounds spooky, but I'm just picking heavy stuff up.", "Romanian, sumo, and trap bar are all versions of me.", "You lift a loaded barbell off the floor until you're standing tall."],
    explain:"The deadlift trains the hip hinge, the same movement you use to pick up a box or a toddler. A flat back and pushing through your heels keep it safe.",
    fact:"Fun fact: the heaviest deadlift ever recorded is over 1,100 pounds."},
   {cat:'country', answer:'Brazil', par:3,
-   clues:["I've won the men's World Cup more times than any other country.","Most of the Amazon rainforest is inside my borders.","Carnival in Rio is one of the biggest parties on Earth.","I'm the largest country in South America.","I'm the only country in the Americas where Portuguese is the main language."],
-   explain:"Brazil grows more coffee than any other country, roughly a third of the world's supply.",
+   clues:["I grow about a third of the world's coffee.", "I'm the only country in the Americas where Portuguese is the main language.", "My biggest party lasts for days, and samba is basically required.", "I've won the men's World Cup five times, more than any other country.", "Rio de Janeiro is here, and so is most of the Amazon rainforest."],
+   explain:"Brazil holds about 60% of the Amazon, the largest tropical rainforest on Earth.",
    fact:"Fun fact: açaí, the berry in smoothie bowls, comes from palm trees in the Brazilian Amazon."},
   {cat:'dish', answer:'Tacos', par:3,
-   clues:["Tuesday is my unofficial day of the week.","I can come soft or hard-shell.","Al pastor and carnitas are two of my most popular fillings.","You eat me with your hands, folded in half.","I'm a tortilla wrapped around a filling, straight from Mexico."],
+   clues:["The crunchy hard-shell version of me was popularized in the US, not Mexico.", "Al pastor, carnitas, and barbacoa are fillings for me.", "Tuesday is basically my day of the week.", "You fold me in half and eat me with your hands.", "I'm a tortilla folded around a filling."],
    explain:"Corn tortillas go back thousands of years in Mexico, long before wheat arrived with the Spanish.",
-   fact:"Fun fact: the crunchy hard-shell taco was mostly popularized in the United States, not Mexico."},
+   fact:"Fun fact: al pastor was inspired by shawarma, brought to Mexico by Lebanese immigrants."},
  ]},
  {date:'2026-12-08', holes:[
   {cat:'food', answer:'Oats', par:4,
-   clues:["Horses are big fans of me.","I'm a classic breakfast you can make the night before.","Cookies with raisins often include me.","My special fiber, beta-glucan, helps lower cholesterol.","Oatmeal is made from me."],
+   clues:["My fiber, beta-glucan, can help lower cholesterol.", "I'm naturally gluten-free, but I often pick up wheat at the factory.", "Horses can't get enough of me, and neither can people who meal prep.", "Make me \"overnight\" and breakfast is ready when you wake up.", "I'm the grain in oatmeal and granola."],
    explain:"Beta-glucan forms a gel in your gut that slows digestion, which keeps you full longer and helps steady your blood sugar.",
-   fact:"Fun fact: oats are naturally gluten-free, but they're often grown and processed next to wheat, so cross-contamination is common."},
+   fact:"Fun fact: Scotland hosts a world porridge-making championship, and the trophy is a golden spurtle, a wooden stirring stick."},
   {cat:'sport', answer:'Volleyball', par:4,
-   clues:["I was invented in 1895 as a gentler option than basketball.","Each team gets three touches to send the ball back.","Spike, set, and dig are my key moves.","I have a beach version too.","Two teams hit a ball over a high net with their hands."],
+   clues:["My original name was \"mintonette.\"", "I was invented in Holyoke, Massachusetts, in 1895.", "Each side gets three touches.", "My best players dig, set, and spike, and none of them are gardeners.", "Two teams hit a ball over a high net with their hands, indoors or on the beach."],
    explain:"Constant jumping builds explosive leg power, and good landing technique is what protects the knees.",
-   fact:"Fun fact: volleyball was invented in Massachusetts, just a few miles from where basketball was created."},
+   fact:"Fun fact: beach volleyball became an Olympic sport in 1996."},
   {cat:'state', answer:'Hawaii', par:4,
-   clues:["I have my own time zone.","Modern surfing got its start here.","I was the last state to join the Union.","Pearl Harbor is here.","I'm the only state made up entirely of islands."],
+   clues:["My native alphabet has just 13 letters.", "I have my own time zone and skip daylight saving time.", "I was the last state to join the Union, in 1959.", "My state fish is the humuhumunukunukuapua'a. Try saying that three times fast.", "I'm the only state made entirely of islands."],
    explain:"Hawaii's islands were built by volcanoes over a hotspot in the Pacific, and the Big Island is still growing from active lava flows.",
-   fact:"Fun fact: the Hawaiian alphabet has only 13 letters."},
+   fact:"Fun fact: measured from its base on the ocean floor, Mauna Kea is taller than Mount Everest."},
  ]},
  {date:'2026-12-09', holes:[
-  {cat:'body', answer:'Liver', par:5,
-   clues:["I do hundreds of different jobs in your body.","I can grow back if part of me is removed.","I clear alcohol and toxins out of your blood.","I sit on the right side of your belly, under your ribs.","I'm the largest organ inside your body."],
+  {cat:'body', answer:'Liver', par:4,
+   clues:["I make bile, then hand it off to the gallbladder for storage.", "I can grow back to full size even after part of me is removed.", "I'm the organ doing the heavy lifting the morning after a party.", "I sit on the right side of your belly, tucked under your ribs.", "I'm the largest organ inside your body, and I clear alcohol from your blood."],
    explain:"Your liver stores energy, makes bile to help digest fat, and filters your blood. Regular exercise and limiting alcohol are two of the best ways to keep it healthy.",
    fact:"Fun fact: at any moment, your liver is holding more than a pint of your blood."},
   {cat:'animal', answer:'Koala', par:4,
-   clues:["I sleep up to 20 hours a day.","I'm a picky eater and stick to almost one kind of leaf.","My babies are called joeys.","People call me a bear, but I'm not one.","I live in eucalyptus trees in Australia."],
+   clues:["My fingerprints are so close to yours they could confuse a crime lab.", "I sleep up to 20 hours a day to save energy.", "Everyone calls me a bear, and I've stopped correcting them.", "I eat almost nothing but eucalyptus leaves.", "I'm a gray, fuzzy Australian marsupial who lives in trees."],
    explain:"Eucalyptus leaves are low in nutrients and hard to digest, so koalas save energy by sleeping most of the day.",
-   fact:"Fun fact: koala fingerprints are so similar to ours that they could confuse a crime scene investigator."},
+   fact:"Fun fact: koalas have two thumbs on each front paw, which helps them grip branches."},
   {cat:'sport', answer:'Tennis', par:3,
-   clues:["In me, \"love\" means zero.","I can be played on grass, clay, or hard courts.","My scoring goes 15, 30, 40.","Wimbledon is my most famous event.","You hit a fuzzy yellow ball over a net with a racket."],
+   clues:["A long-running Danish study found my players lived about 10 years longer than inactive people.", "My four biggest events are called the Grand Slams.", "In me, love means nothing. Literally.", "Wimbledon is my most famous event.", "You hit a fuzzy yellow ball over a net with a racket."],
    explain:"Tennis mixes short sprints, quick direction changes, and hand-eye coordination, which makes it great for agility at any age.",
-   fact:"Fun fact: a long-running Danish study found regular tennis players lived about 10 years longer on average than inactive people."},
+   fact:"Fun fact: Wimbledon serves well over 100,000 portions of strawberries and cream each year."},
  ]},
  {date:'2026-12-10', holes:[
-  {cat:'exercise', answer:'Kettlebell swing', par:5,
-   clues:["My equipment was once used to weigh crops in Russian markets.","I work your glutes and hamstrings and spike your heart rate fast.","The power comes from snapping your hips forward, not lifting with your arms.","My equipment looks like a cannonball with a handle.","You swing a weight between your legs and up to chest height."],
+  {cat:'exercise', answer:'Kettlebell swing', par:4,
+   clues:["My equipment was once used as counterweights in Russian markets.", "Coaches describe me as a hip hinge done fast.", "Your arms are just along for the ride. Your hips do all the work.", "My equipment looks like a cannonball with a handle.", "You swing a weight between your legs and up to chest height."],
    explain:"The swing is a hip hinge done fast, so it builds power and conditioning at the same time. Squeezing your glutes at the top protects your lower back.",
    fact:"Fun fact: in Russian, a kettlebell is called a girya, and the people who lift them are called girevik."},
   {cat:'country', answer:'Egypt', par:4,
-   clues:["Most of my people live along a single river.","More than 90% of my land is desert.","The Suez Canal runs through me.","I'm home to the only Wonder of the Ancient World still standing.","The Great Pyramid of Giza is here."],
+   clues:["More than 90% of my land is desert.", "Nearly all my people live along one river.", "My most famous residents have been wrapped up for thousands of years.", "The Suez Canal runs through me.", "The Great Pyramid of Giza is here."],
    explain:"The Nile flooded every year and left rich soil behind, which made farming possible in the desert. That is why Egypt's cities still hug the river.",
    fact:"Fun fact: the Great Pyramid was the tallest human-made structure on Earth for nearly 4,000 years."},
-  {cat:'instrument', answer:'Saxophone', par:5,
-   clues:["I'm made of brass, but I'm not in the brass family.","I was invented by a Belgian man in the 1840s.","Jazz made me famous.","I use a wooden reed in my mouthpiece.","Lisa Simpson plays me."],
+  {cat:'instrument', answer:'Saxophone', par:4,
+   clues:["I was invented by a Belgian in the 1840s.", "I'm made of brass, but I count as a woodwind.", "My riff in \"Careless Whisper\" is one of the most famous in pop.", "Jazz made me famous, and I use a reed in my mouthpiece.", "Lisa Simpson plays me."],
    explain:"The saxophone counts as a woodwind because its sound comes from a vibrating reed, not from the player's lips buzzing like on a trumpet.",
    fact:"Fun fact: its inventor, Adolphe Sax, named it after himself."},
  ]},
 {date:'2026-12-11', holes:[
   {cat:'state', answer:'Alaska', par:4,
-   clues:["Some of my towns go weeks in winter without a sunrise.","I have more coastline than all the other states combined.","I'm home to the tallest mountain in North America.","The US bought me from Russia for about 2 cents an acre.","I'm the largest state by area."],
+   clues:["I have more coastline than all the other states combined.", "Some of my towns go weeks in winter without a sunrise.", "People once called buying me \"Seward's Folly.\" The joke's on them.", "Denali, the tallest peak in North America, is here.", "I'm the largest state by area."],
    explain:"Alaska is more than twice the size of Texas but has fewer than a million people, so most of it is wild land.",
-   fact:"Fun fact: Denali, at 20,310 feet, is the tallest peak in North America."},
+   fact:"Fun fact: you can't drive to Juneau, Alaska's capital, from the rest of the state. You fly or take a boat."},
   {cat:'holiday', answer:'Hanukkah', par:4,
-   clues:["Fried foods are a big part of how I'm celebrated.","Kids play a game with a spinning top during me.","I usually fall in late November or December.","Each night, one more candle is lit.","I'm the Jewish Festival of Lights."],
+   clues:["Jelly doughnuts called sufganiyot are a favorite during me.", "Kids play a game with a four-sided spinning top called a dreidel during me.", "With eight nights, I give you plenty of chances to light up the room.", "Each night, one more candle on the menorah is lit.", "I'm the Jewish Festival of Lights."],
    explain:"Hanukkah remembers the rededication of the Temple in Jerusalem and the story of a small amount of oil that lasted eight days.",
    fact:"Fun fact: the fried foods, like latkes and jelly doughnuts, are a nod to that oil."},
   {cat:'food', answer:'Sweet potato', par:4,
-   clues:["My orange color comes from beta-carotene.","I show up at Thanksgiving as a casserole with marshmallows on top.","You can bake me, mash me, or make me into fries.","People often call me a yam, but I'm not one.","I'm a root vegetable that tastes sweet."],
+   clues:["I belong to the morning glory family.", "Beta-carotene gives me my bright orange color.", "People keep calling me a yam. I'm not one.", "At Thanksgiving, I get topped with marshmallows.", "I'm an orange root vegetable that's sweeter than a regular potato."],
    explain:"Your body turns beta-carotene into vitamin A, which supports your eyes and immune system. One medium sweet potato covers more than a day's worth.",
-   fact:"Fun fact: sweet potatoes are not closely related to regular potatoes. They belong to the morning glory family."},
+   fact:"Fun fact: North Carolina grows more sweet potatoes than any other state."},
  ]},
  {date:'2026-12-12', holes:[
   {cat:'vehicle', answer:'Submarine', par:4,
-   clues:["I can stay hidden for months at a time.","A periscope lets me peek at the surface.","Sonar is how I \"see.\"","Navies use me to patrol the oceans unseen.","I travel underwater."],
+   clues:["On my nuclear versions, food usually runs out before air or water does.", "I dive by flooding tanks with seawater.", "Up periscope! I like to peek without being seen.", "Sonar is how I \"see.\"", "I'm a ship that travels underwater."],
    explain:"Submarines dive by flooding tanks with seawater and rise by pushing that water out with compressed air.",
-   fact:"Fun fact: nuclear submarines make their own drinking water and oxygen from seawater, so food is usually what limits how long they stay down."},
-  {cat:'invention', answer:'Zipper', par:5,
-   clues:["I was first sold as a \"hookless fastener.\"","A rubber boot company gave me my catchy name.","Most of my kind are stamped with the letters YKK.","Jeans and jackets depend on me.","I close with a pull tab and two rows of interlocking teeth."],
+   fact:"Fun fact: the first submarine used in combat, the Turtle in 1776, was powered by hand cranks."},
+  {cat:'invention', answer:'Zipper', par:4,
+   clues:["I was first sold as a \"hookless fastener.\"", "A rubber boot company gave me my catchy name.", "\"XYZ\" means it's time to check me.", "Most of mine are stamped with the letters YKK.", "I close your jacket with a pull tab and two rows of teeth."],
    explain:"A zipper works because the slider presses two rows of teeth together at an angle, so each tooth hooks into the next.",
-   fact:"Fun fact: YKK, a Japanese company, makes about half of the world's zippers."},
+   fact:"Fun fact: the name came from the \"zip\" sound it makes."},
   {cat:'body', answer:'Lungs', par:4,
-   clues:["We're the only organs in your body that could float on water.","We're spongy and pink.","One of us has three lobes and the other has two.","Your heart sits tucked between us.","You breathe with us."],
+   clues:["One of us has three lobes and the other has two.", "We're packed with hundreds of millions of tiny air sacs.", "Flattened out, our inner surface would cover about 750 square feet.", "Your heart sits tucked between us.", "You breathe with us."],
    explain:"Inside are hundreds of millions of tiny air sacs called alveoli, where oxygen passes into your blood. Regular cardio makes your body better at using that oxygen.",
    fact:"Fun fact: your left lung is a little smaller than your right to make room for your heart."},
  ]},
  {date:'2026-12-13', holes:[
   {cat:'dish', answer:'Ramen', par:4,
-   clues:["College students live on the instant version of me.","I came to Japan from China.","Tonkotsu, shoyu, and miso are my popular styles.","A soft-boiled egg often sits on top.","I'm a bowl of noodles in hot broth."],
-   explain:"Instant ramen was invented in Japan in 1958 by Momofuku Ando, who wanted a cheap, filling meal anyone could make.",
+   clues:["Momofuku Ando invented the instant version of me in 1958.", "Tonkotsu, shoyu, and miso are my popular styles.", "College students basically live on the instant version of me.", "A soft-boiled egg often sits on top of me.", "I'm a Japanese bowl of noodles in hot broth."],
+   explain:"Ramen came to Japan from China in the late 1800s, and today almost every region of Japan has its own style of broth.",
    fact:"Fun fact: there's a whole museum dedicated to ramen in Yokohama, Japan."},
   {cat:'element', answer:'Helium', par:4,
-   clues:["I was spotted on the sun before anyone found me on Earth.","I keep MRI machines cold enough to work.","I'm the second lightest element.","Breathe me in and your voice gets squeaky.","Party balloons float because of me."],
+   clues:["I was spotted on the sun before anyone found me on Earth.", "Liquid me keeps MRI magnets cold enough to work.", "I'm the second lightest element.", "Breathe me in and you'll sound like a cartoon chipmunk.", "Party balloons float because of me."],
    explain:"Helium is lighter than air and does not burn, which is why it replaced hydrogen in balloons and blimps.",
    fact:"Fun fact: helium is so light that once it's released, it can escape Earth's atmosphere into space."},
   {cat:'exercise', answer:'Lunge', par:4,
-   clues:["People do the walking version of me across the gym floor.","I train one leg at a time.","Your back knee drops toward the floor.","I'm great for balance as well as legs.","You step forward and bend both knees to about 90 degrees."],
+   clues:["My name comes from fencing.", "I train one leg at a time.", "Do the walking version of me across the gym and everyone assumes you know what you're doing.", "Your back knee drops toward the floor.", "You step forward and bend both knees to about 90 degrees."],
    explain:"Single-leg moves like lunges fix strength gaps between your legs and train the balance you use walking and climbing stairs.",
-   fact:"Fun fact: the word comes from fencing, where a long step forward is used to strike."},
+   fact:"Fun fact: in a reverse lunge you step back instead of forward, which many people find easier on the knees."},
  ]},
  ];
 
@@ -1194,6 +1196,7 @@ const markClass=(score,par)=>{const d=score-par; return score===1?'ace':d<=-2?'e
 const toPar=d=> d===0?'E':d>0?'+'+d:String(d);
 const strokes=s=> s.guesses.length + s.caddie - (s.mullIdx>=0?1:0);
 const wrongs=r=> r.s.guesses.filter(g=>g!==r.ans).length;
+const caddieHint=r=>{ const n=r.ans.name, w=n.split(/\s+/); return `Starts with ${n[0].toUpperCase()} · ${w.length>1?w.length+' words':n.length+' letters'}`; };
 const esc = t => String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const norm = x => x.toLowerCase().replace(/[^a-z]/g,'');
@@ -1221,26 +1224,26 @@ function renderTabs(){
 function render(){
   renderTabs();
   const r=ROUNDS[cur], s=r.s, st=strokes(s);
-  const nClues = s.done?5:Math.min(5, 1 + s.caddie);
-  const freeClues = 1;
+  const nClues = s.done?5:Math.min(5, 1 + wrongs(r));
   const pips=[...Array(r.cap)].map((_,i)=>`<span class="pip${i<st?(i>=r.par?' over':''):' off'}${i===r.par-1?' parline':''}"></span>`).join('');
   const last = s.guesses[s.guesses.length-1];
   const canMull = !s.done && !mulliganUsed && last && last!==r.ans && s.mullIdx<0;
-  const canCaddie = !s.done && nClues<5 && st < r.cap-1;
+  const canCaddie = !s.done && s.caddie===0 && st < r.cap-1;
   const cards = s.guesses.map((g,i)=> {
     const tag = i===s.mullIdx?'<span class="tag">Mulligan</span>':'';
     return g===r.ans
     ? `<div class="gcard win"><div class="gname">${esc(g.name)}</div><span class="winword">${holeName(s.score,r.par)} · ${s.score} on a par ${r.par}</span></div>`
-    : `<div class="gcard"><div class="gname">${esc(g.name)}${tag}</div><div class="chips">${r.attrs.map(a=>{const e=evalAttr(a,g,r.ans);return `<div class="chip ${e.st}"><small>${a.k}</small><span>${esc(e.v)}</span></div>`;}).join('')}</div></div>`;}).join('');
+    : (()=>{ const c=closenessNum(r,g), hv=c>=.6?['hit','Hot']:c>=.3?['near','Warm']:['miss','Cold'];
+        return `<div class="gcard miss-row"><div class="gname">${esc(g.name)}${tag}</div><span class="heat ${hv[0]}">${hv[1]}</span></div>`; })();}).join('');
   const next = ROUNDS.findIndex(x=>!x.s.done);
   $('#panel').innerHTML = `
-    <p class="intro">Every guess is a stroke. Your first clue is free, and each miss shows how close you were. Want another clue? Your caddie has one for +1 stroke.</p>
-    <div class="legend"><span><i class="hit"></i>Match</span><span><i class="near"></i>Close or related</span><span>↑ ↓ Today's answer is higher or lower</span></div>
+    <p class="intro">Every guess is a stroke. Each miss reveals the next clue, and they get easier as you go. The closer your guess, the closer your ball lands to the pin.</p>
+    <div class="legend"><span><i class="hit"></i>Hot, very close</span><span><i class="near"></i>Warm</span><span><i class="miss"></i>Cold</span></div>
     <div class="score-row">
       <div class="strokes"><span class="big">${st}</span><span class="label">Strokes · Par ${r.par}</span></div>
       <div class="pips" aria-label="${st} of ${r.cap} strokes used">${pips}</div>
     </div>
-    <ul class="clues">${r.clues.slice(0,nClues).map((c,i)=>`<li class="clue${!s.done&&i>=freeClues?' caddie':''}"><span class="n">0${i+1}</span><span>${esc(c)}${!s.done&&i>=freeClues?'<span class="tag">Caddie</span>':''}</span></li>`).join('')}</ul>
+    <ul class="clues">${r.clues.slice(0,nClues).map((c,i)=>`<li class="clue"><span class="n">0${i+1}</span><span>${esc(c)}</span></li>`).join('')}${s.caddie?`<li class="clue caddie"><span class="n">Tip</span><span>${esc(caddieHint(r))}<span class="tag">+1</span></span></li>`:''}</ul>
     ${cards?`<div class="guesses" aria-label="Your guesses">${cards}</div>`:''}
     <div id="holeSlot"></div>
     ${s.done?'':`<form class="guess-form" id="gf" autocomplete="off">
@@ -1248,7 +1251,7 @@ function render(){
       <button class="btn" type="submit">Swing <span class="snum">· ${st+1}</span></button></form>
       <p class="hint">Type 3 letters to see matching ${r.noun==='body part'?'body parts':r.noun.endsWith('y')?r.noun.slice(0,-1)+'ies':r.noun+'s'}</p>
       <div class="row">
-        <button class="btn ghost small" id="caddie" type="button" ${canCaddie?'':'disabled'}>Caddie clue +1</button>
+        <button class="btn ghost small" id="caddie" type="button" ${canCaddie?'':'disabled'}>Caddie hint +1</button>
         ${canMull?`<button class="btn ghost small" id="mull" type="button" title="One per day">Mulligan</button>`:''}
         <button class="btn ghost small" id="giveup" type="button">Pick up</button>
       </div>`}
@@ -1283,7 +1286,7 @@ function render(){
     $('#gf').onsubmit=e=>{ e.preventDefault(); const pick=!list.hidden&&act>=0?opts[act]:null; guess(pick?pick.name:inp.value); };
 
     $('#giveup').onclick=()=>{ if(busy) return; finish(false); r.view.pickUp(); };
-    $('#caddie').onclick=()=>{ if(!canCaddie||busy) return; r.view.caddie(); s.caddie++; s.log.push({t:'c'}); s.mc='msg'; s.msg=`Caddie clue, +1 stroke: ${r.clues[s.caddie]}`; render(); };
+    $('#caddie').onclick=()=>{ if(!canCaddie||busy) return; r.view.caddie(); s.caddie++; s.log.push({t:'c'}); s.mc='msg'; s.msg=`Caddie hint, +1 stroke`; render(); };
     if(canMull) $('#mull').onclick=()=>{ if(busy) return; r.view.rewind(); s.mullIdx=s.guesses.length-1; mulliganUsed=true; s.mc='msg good'; s.msg="Mulligan, that stroke doesn't count"; render(); };
   } else if(next>=0){ $('#next').onclick=()=>{cur=next;render();window.scrollTo({top:0,behavior:'smooth'});}; }
   $('#holeSlot').appendChild(r.view.el);
@@ -1402,7 +1405,7 @@ function makeView(r){
     const x0=xAt(v.rem), x1=xAt(prev); setTag('');
     await tween(650,t=>setBall(x0+(x1-x0)*t,G-2.6-4*30*t*(1-t)),ease.io); if(Math.abs(prev)>40) v.zoom(false); v.rem=prev; placeGolfer(x1-13*(prev<0?-1:1),prev<0?-1:1); v.label(); v.setLie(prev===L?'On the tee':'Back where it was'); };
   v.pickUp=async()=>{ v.bubble('Picked up'); setTag(''); await tween(300,t=>{ v.ball.setAttribute('opacity',1-t); v.shadow.setAttribute('opacity',.35*(1-t)); }); v.setLie('Picked up'); };
-  v.caddie=()=>v.bubble('Caddie clue');
+  v.caddie=()=>v.bubble('Caddie hint');
   return v;
 }
 
@@ -1445,7 +1448,8 @@ function afterSwing(r,g){
   if(g===r.ans){ jump=true; finish(true);
     const d=s.score-r.par; r.view.badge(s.score===1?'Hole in one':`${holeName(s.score,r.par)} · ${d<0?`<b>${s.score}</b>`:s.score}`); return; }
   if(strokes(s)>=r.cap){ finish(false); r.view.pickUp(); return; }
-  s.mc='msg'; s.msg = (1+s.caddie<5 ? 'Missed. Check the colors, or ask your caddie for a clue (+1)' : 'Missed. Your caddie is out of clues, trust the colors') + (strokes(s)>=r.par?' · over par now':'');
+  const nc=1+wrongs(r);
+  s.mc='msg'; s.msg = (nc<=5 ? `Missed. Clue ${nc} is up` : 'Missed. That was the last clue' + (s.caddie?'':', your caddie can still help')) + (strokes(s)>=r.par?' · over par now':'');
   jump=true; render();
 }
 function finish(won){

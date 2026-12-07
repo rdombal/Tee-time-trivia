@@ -1781,7 +1781,7 @@ function renderSummary(){
   }).join('');
   const toPar=x=> x===0?'E':x<0?`−${-x}`:`+${x}`;
   const verdict = recap();
-  const text = `Tee Time Trivia · ${dateTxt} · ${toPar(d)}\ntee-time-trivia.vercel.app\n\n` +
+  const text = `Tee Time Trivia · ${dateTxt} · ${toPar(d)}\nhttps://tee-time-trivia.vercel.app\n\n` +
     ROUNDS.map(r=>`${strokesOf(r).map(x=>x.e).join('')}  ${r.tab}: ${r.s.won?holeName(r.s.score,r.par):'Picked up'} (par ${r.par})`).join('\n');
   box.hidden=false;
   box.innerHTML = `<div class="card">

@@ -1632,7 +1632,10 @@ function renderSummary(){
   $('#copy').onclick=()=>{
     const b=$('#copy');
     const fallback=()=>{const rg=document.createRange();rg.selectNodeContents($('#share-text'));const sel=getSelection();sel.removeAllRanges();sel.addRange(rg);b.textContent='Selected. Copy it from the bubble';};
-    try{ navigator.clipboard.writeText(text).then(()=>{b.textContent='Copied. Paste it in the chat';},fallback); }catch(e){fallback();}
+    const copy=()=>{ try{ navigator.clipboard.writeText(text).then(()=>{b.textContent='Copied. Paste it in the chat';},fallback); }catch(e){fallback();} };
+    if(navigator.share && matchMedia('(pointer:coarse)').matches){
+      navigator.share({text}).catch(err=>{ if(err&&err.name!=='AbortError') copy(); });
+    } else copy();
   };
 }
 

@@ -163,6 +163,22 @@ body.typing{padding-bottom:60vh}
 .card-total .tot{font-family:var(--display);font-size:1.75rem;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 .card-verdict{padding:0 20px 16px;color:var(--muted);font-size:.95rem}
 .card-verdict b{color:var(--ink);font-weight:600}
+.week{margin:0 20px 16px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.week-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.week-top b{font-weight:600}
+.week-top small{display:block;color:#5d6e62;font-size:.85rem;margin-top:2px}
+.week-score{text-align:right;flex-shrink:0}
+.week-score small{white-space:nowrap}
+.week-score .wk{font-family:var(--display);font-size:1.4rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.week-score .wk.under{color:#d21f2e}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px}
+.day span{font-size:.75rem;color:#5d6e62}
+.day i{font-style:normal;font-family:var(--mono);font-weight:600;width:100%;aspect-ratio:1;max-width:40px;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--tile) 70%,transparent);font-size:.95rem;color:var(--ink)}
+.day i.under{color:#d21f2e}
+.day i.future{background:transparent;border:1px dashed var(--line)}
+.day i.miss{color:#5d6e62}
+.day.today i{outline:2px solid var(--accent);outline-offset:1px}
 .card-key{display:flex;flex-wrap:wrap;gap:12px;padding:0 20px 16px;font-size:.8rem;color:var(--muted)}
 .card-key span{display:inline-flex;align-items:center;gap:6px}
 .trail-k{width:10px;height:10px;border-radius:50%;background:var(--miss);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
@@ -1158,7 +1174,9 @@ const COURSES = [
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function pickCourse(){
   const m = /^#d(\d{4})(\d{2})(\d{2})$/.exec(location.hash);
-  const key = m ? `${m[1]}-${m[2]}-${m[3]}` : ymd(new Date());
+  return courseFor(m ? `${m[1]}-${m[2]}-${m[3]}` : ymd(new Date()));
+}
+function courseFor(key){
   let c = COURSES.find(x=>x.date===key);
   if(!c){
     const [y,mo,d]=key.split('-').map(Number), base=new Date(2026,11,4);
@@ -1517,6 +1535,42 @@ const pencilSvg=(score,par)=>{
 const resultWord=(r)=> !r.s.won ? 'picked up' : holeName(r.s.score,r.par).toLowerCase();
 const toParWords=d=> d===0?'even par':d<0?`${-d} under par`:`${d} over par`;
 
+const HIST_KEY='ttt:hist';
+const loadHist=()=>{ try{ return JSON.parse(localStorage.getItem(HIST_KEY)||'{}')||{}; }catch(e){ return {}; } };
+const toParTxt=x=> x===0?'E':x<0?`\u2212${-x}`:`+${x}`;
+const addDays=(key,n)=>{ const [y,m,d]=key.split('-').map(Number); return ymd(new Date(y,m-1,d+n)); };
+const mondayOf=key=>{ const [y,m,d]=key.split('-').map(Number); return addDays(key,-((new Date(y,m-1,d).getDay()+6)%7)); };
+function recordRound(){
+  const hist=loadHist(), d=ROUNDS.reduce((a,r)=>a+r.s.score-r.par,0);
+  if(hist[COURSE_DATE]!==d){ hist[COURSE_DATE]=d; try{ localStorage.setItem(HIST_KEY,JSON.stringify(hist)); }catch(e){} }
+  return hist;
+}
+function weekInfo(){
+  const hist=recordRound(), mon=mondayOf(COURSE_DATE);
+  const days=[...Array(7)].map((_,i)=>addDays(mon,i));
+  const played=days.filter(k=>k in hist);
+  const total=played.reduce((a,k)=>a+hist[k],0);
+  const par=days.reduce((a,k)=>a+courseFor(k).holes.reduce((s,x)=>s+x.par,0),0);
+  const isSunday=COURSE_DATE===days[6];
+  const weeks={}; for(const k of Object.keys(hist)){ const w=mondayOf(k); (weeks[w]=weeks[w]||[]).push(hist[k]); }
+  const past=Object.keys(weeks).filter(w=>w<mon).map(w=>weeks[w].reduce((a,b)=>a+b,0));
+  const prevBest=past.length?Math.min(...past):null;
+  const best=isSunday? (prevBest===null?total:Math.min(prevBest,total)) : prevBest;
+  const newBest=isSunday && prevBest!==null && total<prevBest;
+  return {hist,days,played,total,par,isSunday,best,newBest,mon};
+}
+function weekBox(){
+  const w=weekInfo(), L=['M','T','W','T','F','S','S'];
+  const [y,m,d]=w.mon.split('-').map(Number), monTxt=new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const title=w.isSunday?`Final: week of ${monTxt}`:'This week';
+  const sub=`${w.isSunday?`${w.played.length} of 7 rounds`:`Round ${w.played.length} of 7`} \u00b7 par ${w.par}`;
+  const bestTxt=w.newBest?'New best week':w.best!==null?`Best week ${toParTxt(w.best)}`:'';
+  const cells=w.days.map((k,i)=>{ const v=w.hist[k], fut=k>COURSE_DATE, cls=fut?'future':v===undefined?'miss':v<0?'under':'';
+    return `<div class="day ${k===COURSE_DATE?'today':''}"><span>${L[i]}</span><i class="${cls}">${fut?'':v===undefined?'\u2013':toParTxt(v)}</i></div>`; }).join('');
+  return `<div class="week"><div class="week-top"><div><b>${title}</b><small>${sub}</small></div>
+    <div class="week-score"><div class="wk ${w.total<0?'under':''}">${toParTxt(w.total)}</div>${bestTxt?`<small>${bestTxt}</small>`:''}</div></div>
+    <div class="days">${cells}</div></div>`;
+}
 function recap(){
   const ord=['1st','2nd','3rd'];
   const H=ROUNDS.map((r,i)=>({i, d:r.s.score-r.par, won:r.s.won, ace:r.s.won&&r.s.score===1, giveaway:r.s.won&&r.s.score===r.clues.length, caddie:r.s.caddie>0}));
@@ -1542,6 +1596,9 @@ function recap(){
     else if(over.length) story=`${at(over[0].i).replace('the','The')} got away from you. Tomorrow is a new course.`;
     else story='Steady round.';
   }
+  const w=weekInfo();
+  if(w.isSunday){ const wt=w.total===0?'at even par':w.total<0?`${-w.total} under par`:`${w.total} over par`;
+    return `<b>Final round done.</b> You finished the week ${wt}${w.newBest?', your best week yet':''}.`; }
   return `<b>${head}</b> ${story}`;
 }
 function renderSummary(){
@@ -1568,7 +1625,7 @@ function renderSummary(){
     ${rows}
     <div class="card-total"><span class="lbl">Total</span><span class="par">${par}</span><span class="tot">${tot}</span></div>
     <p class="card-verdict">${verdict}</p>
-    <div class="card-key"><span><i class="trail-k h"></i>Hot guess</span><span><i class="trail-k w"></i>Warm</span><span><i class="trail-k"></i>Cold</span><span><i class="trail-k c"></i>Caddie</span><span><i class="trail-k in"></i>Holed</span></div>
+    ${weekBox()}
     <div class="send"><small>Copies as</small><div class="bubble" id="share-text">${esc(text)}</div>
       <button class="btn" id="copy" type="button">Copy for the group chat</button></div>
   </div>`;

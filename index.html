@@ -1517,6 +1517,33 @@ const pencilSvg=(score,par)=>{
 const resultWord=(r)=> !r.s.won ? 'picked up' : holeName(r.s.score,r.par).toLowerCase();
 const toParWords=d=> d===0?'even par':d<0?`${-d} under par`:`${d} over par`;
 
+function recap(){
+  const ord=['1st','2nd','3rd'];
+  const H=ROUNDS.map((r,i)=>({i, d:r.s.score-r.par, won:r.s.won, ace:r.s.won&&r.s.score===1, giveaway:r.s.won&&r.s.score===r.clues.length, caddie:r.s.caddie>0}));
+  const tot=H.reduce((a,x)=>a+x.d,0);
+  const head= tot===0?'Even par.':tot<0?`${-tot} under par.`:`${tot} over par.`;
+  const at=i=>`the ${ord[i]}`;
+  const aces=H.filter(x=>x.ace), picked=H.filter(x=>!x.won);
+  const under=H.filter(x=>x.won&&x.d<0), over=H.filter(x=>x.d>0);
+  let story;
+  if(aces.length>1) story=`${aces.length} holes in one. Frame this card.`;
+  else if(aces.length) story=`A hole in one on ${at(aces[0].i)}. Frame this card.`;
+  else if(under.length===3) story='Under par on every hole. Nobody is catching you today.';
+  else if(picked.length) story=`Picked up on ${at(picked[0].i)}, but you finished the round.`;
+  else if(H.every(x=>x.d===0)) story='Three straight pars. Fairways and greens all day.';
+  else {
+    const fall=H.find(x=>x.d>0), rise=fall&&H.find(x=>x.i>fall.i&&x.d<0);
+    const early=H.find(x=>x.d<0), late=early&&H.find(x=>x.i>early.i&&x.d>0);
+    if(rise) story=`Bounced back from a ${holeName(ROUNDS[fall.i].s.score,ROUNDS[fall.i].par).toLowerCase()} on ${at(fall.i)} with a ${holeName(ROUNDS[rise.i].s.score,ROUNDS[rise.i].par).toLowerCase()} on ${at(rise.i)}.`;
+    else if(late) story=`Hot start with a ${holeName(ROUNDS[early.i].s.score,ROUNDS[early.i].par).toLowerCase()} on ${at(early.i)}, then ${at(late.i)} bit back.`;
+    else if(H[2].d<0) story=`Closed it out with a ${holeName(ROUNDS[2].s.score,ROUNDS[2].par).toLowerCase()} on the 3rd.`;
+    else if(H.find(x=>x.giveaway)) story=`Needed the last clue on ${at(H.find(x=>x.giveaway).i)}. It happens to everyone.`;
+    else if(under.length) story=`The ${holeName(ROUNDS[under[0].i].s.score,ROUNDS[under[0].i].par).toLowerCase()} on ${at(under[0].i)} carried the day.`;
+    else if(over.length) story=`${at(over[0].i).replace('the','The')} got away from you. Tomorrow is a new course.`;
+    else story='Steady round.';
+  }
+  return `<b>${head}</b> ${story}`;
+}
 function renderSummary(){
   const box=$('#summary');
   if(!ROUNDS.every(r=>r.s.done)){ box.hidden=true; return; }
@@ -1530,11 +1557,10 @@ function renderSummary(){
       <span class="par">${r.par}</span>
       <span class="pencil ${pm.cls}">${pm.svg}<span>${r.s.score}</span></span></div>`;
   }).join('');
-  const verdict = aces ? `<b>${aces===1?'A hole in one':aces+' holes in one'}</b> on today's card` :
-                  birdies===3 ? `<b>Under par on every hole.</b> Nobody is beating that` :
-                  d<0 ? `<b>${toParWords(d)}.</b> Good round` : d===0 ? `<b>Even par.</b> Solid, steady golf` : `<b>${toParWords(d)}.</b> Tomorrow is a new round`;
-  const text = `Tee Time Trivia · ${dateTxt}\n${tot} on a par ${par} (${d===0?'even':(d<0?'−':'+')+Math.abs(d)})\n\n` +
-    ROUNDS.map(r=>`${strokesOf(r).map(x=>x.e).join('')} ${r.tab}, ${resultWord(r)}`).join('\n');
+  const toPar=x=> x===0?'E':x<0?`−${-x}`:`+${x}`;
+  const verdict = recap();
+  const text = `Tee Time Trivia · ${dateTxt} · ${toPar(d)}\ntee-time-trivia.vercel.app\n\n` +
+    ROUNDS.map(r=>`${strokesOf(r).map(x=>x.e).join('')}  ${r.tab}: ${r.s.won?holeName(r.s.score,r.par):'Picked up'} (par ${r.par})`).join('\n');
   box.hidden=false;
   box.innerHTML = `<div class="card">
     <div class="card-head"><b>Tee Time Trivia</b><span>${esc(dateTxt)}</span></div>

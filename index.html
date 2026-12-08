@@ -84,7 +84,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;list-style:none;margin:0;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:264px;overflow-y:auto}
 .sugg button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:400 1rem var(--body);text-align:left;cursor:pointer}
 .sugg button mark{background:none;color:var(--ink);font-weight:600}
-.sugg button[aria-selected="true"],.sugg button:hover{background:var(--tile)}
+.sugg button:hover{background:var(--tile)}
+.sugg button[aria-selected="true"]{background:#2a4a33;box-shadow:inset 3px 0 0 #f2c94c}
+.sugg button:active{background:#2f5539}
+.guess-wrap .pick-ok{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600;color:#bfe5c8;pointer-events:none}
+.guess-wrap .pick-ok svg{width:16px;height:16px;stroke:#5fb47a;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.guess-form input.picked{border-color:#5fb47a;background:#1c3324;padding-right:84px;font-weight:600}
+@keyframes ready{0%,100%{transform:none}40%{transform:scale(1.06)}}
+.guess-form .btn.ready{animation:ready .45s ease-out;box-shadow:0 0 0 3px rgba(242,201,76,.35)}
+@media (prefers-reduced-motion:reduce){.guess-form .btn.ready{animation:none}}
 .sugg button:disabled{color:var(--muted);cursor:default}
 .sugg button small{font-size:.75rem;color:var(--muted)}
 .sugg .none{padding:12px;color:var(--muted);font-size:.9rem}
@@ -1429,31 +1437,41 @@ function render(){
       </div>
       ${next>=0?`<div class="row"><button class="btn" id="next" type="button">Next hole: ${ROUNDS[next].tab} →</button></div>`:''}`:''}`;
   if(!s.done){
-    const inp=$('#guess'), list=$('#sugg'); let opts=[], act=-1;
+    const inp=$('#guess'), list=$('#sugg'), swingBtn=$('#gf .btn'); let opts=[], act=-1;
+    const finePtr=matchMedia('(pointer:fine)').matches;
+    const unpick=()=>{ inp.classList.remove('picked'); swingBtn.classList.remove('ready'); $('#pickOk')?.remove(); };
+    const pick=o=>{ inp.value=o.name; list.hidden=true; list.innerHTML=''; inp.setAttribute('aria-expanded','false'); document.body.classList.remove('typing');
+      inp.classList.add('picked'); if(!$('#pickOk')) inp.insertAdjacentHTML('afterend','<span class="pick-ok" id="pickOk" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Picked</span>');
+      if(s.msg){ s.msg=''; s.mc='msg'; $('#msg').textContent=''; }
+      swingBtn.classList.remove('ready'); void swingBtn.offsetWidth; swingBtn.classList.add('ready'); inp.blur(); };
     const show=()=>{
       const q=norm(inp.value); opts=[]; act=-1;
       const used=new Set(s.guesses);
       const draw=(items,head)=>{ opts=items;
         list.innerHTML = head + items.map((o,i)=>`<li><button type="button" role="option" data-i="${i}" aria-selected="${i===act}" ${used.has(o)?'disabled':''}><span>${hl(o.name)}</span>${used.has(o)?'<small>Guessed</small>':''}</button></li>`).join('');
         list.hidden=false; inp.setAttribute('aria-expanded','true'); document.body.classList.add('typing');
-        list.querySelectorAll('button').forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ if(!b.disabled) guess(opts[+b.dataset.i].name); }; }); };
+        list.querySelectorAll('button').forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ if(!b.disabled) pick(opts[+b.dataset.i]); }; }); };
       const hl=name=>{ const t=inp.value.trim(); if(!t) return esc(name); const i=name.toLowerCase().indexOf(t.toLowerCase()); return i<0?esc(name):esc(name.slice(0,i))+'<mark>'+esc(name.slice(i,i+t.length))+'</mark>'+esc(name.slice(i+t.length)); };
       if(q.length<3){ list.hidden=true; list.innerHTML=''; inp.setAttribute('aria-expanded','false'); document.body.classList.remove('typing'); return; }
       const starts=[], has=[];
       r.items.forEach(it=>{ const n=norm(it.name); const w=it.name.toLowerCase().split(/[\s-]+/).map(norm);
         if(n.startsWith(q)||w.some(x=>x.startsWith(q))) starts.push(it); else if(n.includes(q)) has.push(it); });
       Object.entries(r.aliases).forEach(([k,v])=>{ if(k.startsWith(q)){ const it=r.items.find(i=>i.name===v); if(it&&!starts.includes(it)&&!has.includes(it)) starts.push(it);} });
+      starts.sort((a,b)=>(norm(a.name).startsWith(q)?0:1)-(norm(b.name).startsWith(q)?0:1));
       const found=[...starts,...has].slice(0,8);
-      act=found.findIndex(o=>!used.has(o));
+      act=finePtr?found.findIndex(o=>!used.has(o)):-1;
       draw(found, found.length?'':`<li class="none">No ${r.noun} on the list matches that</li>`);
     };
     const move=dir=>{ if(!opts.length) return; if(act<0) act=-1+(dir<0?opts.length+1:0); let i=act; do{ i=(i+dir+opts.length)%opts.length; }while(s.guesses.includes(opts[i])&&i!==act); act=i;
       list.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===act)); list.querySelectorAll('button')[act]?.scrollIntoView({block:'nearest'}); };
-    inp.oninput=show; inp.onfocus=show;
+    inp.oninput=()=>{ unpick(); show(); }; inp.onfocus=()=>{ if(!inp.classList.contains('picked')) show(); };
     inp.onblur=()=>setTimeout(()=>{ list.hidden=true; inp.setAttribute('aria-expanded','false'); document.body.classList.remove('typing'); },120);
-    inp.onclick=()=>{ if(list.hidden) show(); };
+    inp.onclick=()=>{ if(inp.classList.contains('picked')){ inp.select(); return; } if(list.hidden) show(); };
     inp.onkeydown=e=>{ if(e.key==='ArrowDown'){e.preventDefault();move(1);} else if(e.key==='ArrowUp'){e.preventDefault();move(-1);} else if(e.key==='Escape'){list.hidden=true;} };
-    $('#gf').onsubmit=e=>{ e.preventDefault(); const pick=!list.hidden&&act>=0?opts[act]:null; guess(pick?pick.name:inp.value); };
+    $('#gf').onsubmit=e=>{ e.preventDefault(); const hi=!list.hidden&&act>=0?opts[act]:null;
+      if(!hi && !findItem(r,inp.value)){ const live=opts.filter(o=>!s.guesses.includes(o)); if(!list.hidden && live.length===1) return guess(live[0].name);
+        if(!list.hidden && live.length>1){ s.mc='msg'; s.msg='Tap an answer in the list to pick it. No stroke added'; $('#msg').className='msg'; $('#msg').textContent=s.msg; return; } }
+      guess(hi?hi.name:inp.value); };
 
     $('#giveup').onclick=()=>{ if(busy) return; finish(false); r.view.pickUp(); };
     $('#caddie').onclick=()=>{ if(!canCaddie||busy) return; r.view.caddie(); s.caddie++; s.log.push({t:'c'}); s.mc='msg'; s.msg=''; render(); };

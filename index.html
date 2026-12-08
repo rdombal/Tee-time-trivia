@@ -1151,6 +1151,179 @@ const CATS = {
    ]},
 };
 
+/* ================= NEW CATEGORIES (Dec 2026) ================= */
+const CITIES=[
+ ['Tokyo','Asia',37,'Yes','Yes','Yes','Japanese'],['Delhi','Asia',33,'Yes','No','No','Hindi'],['Shanghai','Asia',29,'No','Yes','No','Chinese'],
+ ['Beijing','Asia',22,'Yes','No','Yes','Chinese'],['Mumbai','Asia',21,'No','Yes','No','Hindi'],['Hong Kong','Asia',7.5,'No','Yes','No','Chinese'],
+ ['Seoul','Asia',26,'Yes','No','Yes','Korean'],['Bangkok','Asia',11,'Yes','No','No','Thai'],['Dubai','Asia',3.6,'No','Yes','No','Arabic'],
+ ['Kyoto','Asia',1.5,'No','No','No','Japanese'],['Osaka','Asia',19,'No','Yes','No','Japanese'],['Manila','Asia',14,'Yes','Yes','No','Filipino'],
+ ['Jakarta','Asia',11,'Yes','Yes','No','Indonesian'],['Hanoi','Asia',8,'Yes','No','No','Vietnamese'],['Kathmandu','Asia',1.5,'Yes','No','No','Nepali'],
+ ['Istanbul','Europe',16,'No','Yes','No','Turkish'],['Moscow','Europe',12.6,'Yes','No','Yes','Russian'],['London','Europe',9.6,'Yes','No','Yes','English'],
+ ['Paris','Europe',11,'Yes','No','Yes','French'],['Rome','Europe',4.3,'Yes','No','Yes','Italian'],['Venice','Europe',0.26,'No','Yes','No','Italian'],
+ ['Florence','Europe',1,'No','No','No','Italian'],['Barcelona','Europe',5.6,'No','Yes','Yes','Spanish'],['Madrid','Europe',6.7,'Yes','No','No','Spanish'],
+ ['Berlin','Europe',3.7,'Yes','No','Yes','German'],['Munich','Europe',2.9,'No','No','Yes','German'],['Amsterdam','Europe',2.5,'Yes','No','Yes','Dutch'],
+ ['Athens','Europe',3.6,'Yes','Yes','Yes','Greek'],['Lisbon','Europe',2.9,'Yes','Yes','No','Portuguese'],['Vienna','Europe',2,'Yes','No','No','German'],
+ ['Prague','Europe',1.3,'Yes','No','No','Czech'],['Dublin','Europe',1.4,'Yes','Yes','No','English'],['Edinburgh','Europe',0.53,'No','Yes','No','English'],
+ ['Reykjavik','Europe',0.23,'Yes','Yes','No','Icelandic'],['Stockholm','Europe',1.7,'Yes','Yes','Yes','Swedish'],['Oslo','Europe',1.1,'Yes','Yes','Yes','Norwegian'],
+ ['Copenhagen','Europe',1.4,'Yes','Yes','No','Danish'],['Cairo','Africa',22,'Yes','No','No','Arabic'],['Lagos','Africa',16,'No','Yes','No','English'],
+ ['Nairobi','Africa',5,'Yes','No','No','Swahili'],['Cape Town','Africa',4.8,'Yes','Yes','No','English'],['Marrakesh','Africa',1,'No','No','No','Arabic'],
+ ['Timbuktu','Africa',0.03,'No','No','No','French'],['New York City','North America',19.5,'No','Yes','No','English'],['Los Angeles','North America',13,'No','Yes','Yes','English'],
+ ['Chicago','North America',9.3,'No','No','No','English'],['Toronto','North America',6.7,'No','No','No','English'],['Vancouver','North America',2.6,'No','Yes','Yes','English'],
+ ['Montreal','North America',4.3,'No','No','Yes','French'],['Mexico City','North America',22,'Yes','No','Yes','Spanish'],['Havana','North America',2.1,'Yes','Yes','No','Spanish'],
+ ['Las Vegas','North America',2.3,'No','No','No','English'],['New Orleans','North America',1.3,'No','No','No','English'],['Miami','North America',6.1,'No','Yes','No','English'],
+ ['San Francisco','North America',4.6,'No','Yes','No','English'],['Washington, D.C.','North America',6.3,'Yes','No','No','English'],['Honolulu','North America',1,'No','Yes','No','English'],
+ ['Salt Lake City','North America',1.3,'No','No','Yes','English'],['Atlanta','North America',6.3,'No','No','Yes','English'],['Rio de Janeiro','South America',13.6,'No','Yes','Yes','Portuguese'],
+ ['São Paulo','South America',22,'No','No','No','Portuguese'],['Buenos Aires','South America',15.6,'Yes','Yes','No','Spanish'],['Lima','South America',11,'Yes','Yes','No','Spanish'],
+ ['Bogotá','South America',11,'Yes','No','No','Spanish'],['Santiago','South America',7,'Yes','No','No','Spanish'],['Cusco','South America',0.45,'No','No','No','Spanish'],
+ ['Sydney','Oceania',5.3,'No','Yes','Yes','English'],['Melbourne','Oceania',5.2,'No','Yes','Yes','English'],['Auckland','Oceania',1.7,'No','Yes','No','English'],
+ ['Wellington','Oceania',0.44,'Yes','Yes','No','English'],
+].map(([name,cont,pop,capital,coast,oly,lang])=>({name,cont,pop,capital,coast,oly,lang}));
+
+const SPFAR=['Near Earth','About Moon distance','Inner solar system','Outer solar system','Nearby stars','Elsewhere in our galaxy','Other galaxies'];
+const SPSIZE=['Tiny','Small','Moon-size','Planet-size','Star-size','Huge'];
+const SPACE=[
+ ['Mercury','Planet',2,'Sun',3,'Yes',null],['Venus','Planet',2,'Sun',3,'Yes',null],['Mars','Planet',2,'Sun',3,'Yes',null],
+ ['Jupiter','Planet',3,'Sun',3,'Yes',null],['Saturn','Planet',3,'Sun',3,'Yes',null],['Uranus','Planet',3,'Sun',3,'No',1781],
+ ['Neptune','Planet',3,'Sun',3,'No',1846],['Pluto','Dwarf planet',3,'Sun',2,'No',1930],['Ceres','Dwarf planet',2,'Sun',2,'No',1801],
+ ['Eris','Dwarf planet',3,'Sun',2,'No',2005],['Moon','Moon',1,'Earth',2,'Yes',null],['Europa','Moon',3,'Jupiter',2,'No',1610],
+ ['Io','Moon',3,'Jupiter',2,'No',1610],['Ganymede','Moon',3,'Jupiter',2,'No',1610],['Titan','Moon',3,'Saturn',2,'No',1655],
+ ['Enceladus','Moon',3,'Saturn',1,'No',1789],['Triton','Moon',3,'Neptune',2,'No',1846],['Phobos','Moon',2,'Mars',1,'No',1877],
+ ['Sun','Star',2,'Milky Way',4,'Yes',null],['Sirius','Star',4,'Milky Way',4,'Yes',null],['Polaris','Star',5,'Milky Way',4,'Yes',null],
+ ['Betelgeuse','Star',5,'Milky Way',4,'Yes',null],['Vega','Star',4,'Milky Way',4,'Yes',null],['Proxima Centauri','Star',4,'Milky Way',4,'No',1915],
+ ["Halley's Comet",'Comet',3,'Sun',0,'Yes',1705],['Hale-Bopp','Comet',3,'Sun',0,'Yes',1995],['Vesta','Asteroid',2,'Sun',1,'Yes',1807],
+ ['Orion','Constellation',5,'None',5,'Yes',null],['Big Dipper','Constellation',5,'None',5,'Yes',null],['Cassiopeia','Constellation',5,'None',5,'Yes',null],
+ ['Scorpius','Constellation',5,'None',5,'Yes',null],['Pleiades','Star cluster',5,'Milky Way',5,'Yes',null],['Milky Way','Galaxy',5,'None',5,'Yes',null],
+ ['Andromeda Galaxy','Galaxy',6,'None',5,'Yes',964],['Orion Nebula','Nebula',5,'Milky Way',5,'Yes',1610],['Crab Nebula','Nebula',5,'Milky Way',5,'No',1731],
+ ['International Space Station','Spacecraft',0,'Earth',1,'Yes',1998],['Hubble Space Telescope','Spacecraft',0,'Earth',1,'No',1990],
+ ['James Webb Space Telescope','Spacecraft',1,'Sun',1,'No',2021],['Voyager 1','Spacecraft',3,'None',0,'No',1977],['Sputnik','Spacecraft',0,'Earth',0,'No',1957],
+ ['Mars rover','Spacecraft',2,'Mars',0,'No',1997],['Aurora','Phenomenon',0,'None',5,'Yes',null],['Meteor shower','Phenomenon',0,'None',5,'Yes',null],
+ ['Solar eclipse','Phenomenon',1,'None',5,'Yes',null],['Kuiper Belt','Region',3,'Sun',5,'No',1992],['Asteroid belt','Region',2,'Sun',5,'No',1801],
+].map(([name,type,far,orbits,size,eye,found])=>({name,type,far,orbits,size,eye,found}));
+
+const CHEMS=[
+ ['Dopamine','Neurotransmitter','Brain','Reward','Rewards','Yes',1957],['Serotonin','Neurotransmitter','Gut','Mood','Sunlight','Yes',1948],
+ ['Endorphins','Neurotransmitter','Brain','Pain relief','Exercise','Yes',1975],['Oxytocin','Hormone','Brain','Bonding','Touch','Yes',1906],
+ ['Adrenaline','Hormone','Adrenal glands','Fight or flight','Danger','No',1901],['Cortisol','Hormone','Adrenal glands','Stress','Stress','No',1946],
+ ['Melatonin','Hormone','Brain','Sleep','Darkness','No',1958],['Insulin','Hormone','Pancreas','Blood sugar','Food','No',1921],
+ ['Glucagon','Hormone','Pancreas','Blood sugar','Fasting','No',1923],['Ghrelin','Hormone','Stomach','Hunger','Fasting','No',1999],
+ ['Leptin','Hormone','Fat','Hunger','Food','No',1994],['Testosterone','Hormone','Sex glands','Growth','Exercise','No',1935],
+ ['Estrogen','Hormone','Sex glands','Reproduction','Puberty','No',1929],['Progesterone','Hormone','Sex glands','Reproduction','Pregnancy','No',1934],
+ ['Growth hormone','Hormone','Brain','Growth','Sleep','No',1956],['Thyroid hormone','Hormone','Thyroid','Energy','Cold','No',1914],
+ ['GABA','Neurotransmitter','Brain','Calm','Rest','No',1950],['Acetylcholine','Neurotransmitter','Nerves','Movement','Movement','No',1914],
+ ['Histamine','Immune chemical','Immune cells','Allergy','Allergens','No',1910],['Hemoglobin','Protein','Bone marrow','Oxygen','Altitude','No',1840],
+ ['Collagen','Protein','Skin','Structure','Food','No',1865],['Antibodies','Protein','Immune cells','Immune','Infection','No',1890],
+ ['Bile','Fluid','Liver','Digestion','Food','No',null],['Saliva','Fluid','Mouth','Digestion','Food','No',null],
+ ['Stomach acid','Fluid','Stomach','Digestion','Food','No',1824],['Amylase','Enzyme','Mouth','Digestion','Food','No',1833],
+ ['Pepsin','Enzyme','Stomach','Digestion','Food','No',1836],['Lactic acid','Byproduct','Muscles','Energy','Exercise','No',1780],
+ ['Cholesterol','Fat','Liver','Structure','Food','No',1815],['Vitamin D','Vitamin','Skin','Bones','Sunlight','No',1922],
+ ['Creatine','Molecule','Liver','Energy','Exercise','No',1832],['Urea','Waste','Liver','Waste removal','Food','No',1773],
+].map(([name,type,made,job,trigger,happy,found])=>({name,type,made,job,trigger,happy,found}));
+
+const SEASONINGS=[
+ ['Cinnamon','Bark','Brown','Warm','Asia','Yes','Dried'],['Turmeric','Root','Yellow','Earthy','Asia','No','Dried'],
+ ['Ginger','Root','Tan','Pungent','Asia','Yes','Both'],['Garlic','Bulb','White','Pungent','Asia','No','Both'],
+ ['Black pepper','Fruit','Black','Spicy','Asia','No','Dried'],['Cumin','Seed','Brown','Earthy','Middle East','No','Dried'],
+ ['Paprika','Fruit','Red','Mild','Americas','No','Dried'],['Cayenne','Fruit','Red','Spicy','Americas','No','Dried'],
+ ['Nutmeg','Seed','Brown','Warm','Asia','Yes','Dried'],['Cloves','Flower','Brown','Warm','Asia','Yes','Dried'],
+ ['Cardamom','Seed','Green','Warm','Asia','Yes','Dried'],['Saffron','Flower','Red','Floral','Middle East','No','Dried'],
+ ['Vanilla','Fruit','Black','Sweet','Americas','Yes','Dried'],['Allspice','Fruit','Brown','Warm','Americas','Yes','Dried'],
+ ['Star anise','Fruit','Brown','Licorice','Asia','Yes','Dried'],['Fennel seed','Seed','Green','Licorice','Europe','No','Dried'],
+ ['Mustard seed','Seed','Yellow','Pungent','Europe','No','Dried'],['Cilantro','Leaf','Green','Citrus','Middle East','No','Fresh'],
+ ['Basil','Leaf','Green','Sweet','Asia','No','Fresh'],['Oregano','Leaf','Green','Earthy','Europe','No','Dried'],
+ ['Thyme','Leaf','Green','Earthy','Europe','No','Both'],['Rosemary','Leaf','Green','Earthy','Europe','No','Both'],
+ ['Sage','Leaf','Green','Earthy','Europe','No','Both'],['Parsley','Leaf','Green','Fresh','Europe','No','Fresh'],
+ ['Mint','Leaf','Green','Fresh','Europe','Yes','Fresh'],['Dill','Leaf','Green','Fresh','Europe','No','Fresh'],
+ ['Bay leaf','Leaf','Green','Earthy','Europe','No','Dried'],['Chives','Leaf','Green','Pungent','Europe','No','Fresh'],
+ ['Tarragon','Leaf','Green','Licorice','Europe','No','Both'],['Lemongrass','Leaf','Green','Citrus','Asia','No','Fresh'],
+ ['Wasabi','Root','Green','Spicy','Asia','No','Both'],['Horseradish','Root','White','Spicy','Europe','No','Fresh'],
+ ['Sumac','Fruit','Red','Citrus','Middle East','No','Dried'],['Curry powder','Blend','Yellow','Warm','Asia','No','Dried'],
+ ['Pumpkin spice','Blend','Brown','Warm','Americas','Yes','Dried'],['Juniper berries','Fruit','Purple','Earthy','Europe','No','Dried'],
+ ['Caraway','Seed','Brown','Earthy','Europe','No','Dried'],['Fenugreek','Seed','Yellow','Bitter','Middle East','No','Dried'],
+ ['Lavender','Flower','Purple','Floral','Europe','Yes','Dried'],['Poppy seeds','Seed','Gray','Nutty','Europe','Yes','Dried'],
+ ['Sichuan peppercorn','Fruit','Red','Numbing','Asia','No','Dried'],
+].map(([name,part,color,flavor,home,sweet,form])=>({name,part,color,flavor,home,sweet,form}));
+
+const LEGENDS=[
+ ['Zeus','Greek','God','Human','Good','Sky','Lightning'],['Poseidon','Greek','God','Human','Tricky','Sea','Water'],
+ ['Hades','Greek','God','Human','Tricky','Underworld','Death'],['Athena','Greek','God','Human','Good','Sky','Wisdom'],
+ ['Hermes','Greek','God','Human','Tricky','Sky','Speed'],['Aphrodite','Greek','God','Human','Good','Sky','Love'],
+ ['Hercules','Greek','Hero','Human','Good','Land','Strength'],['Achilles','Greek','Hero','Human','Good','Land','Strength'],
+ ['Atlas','Greek','God','Giant','Neutral','Mountains','Strength'],['Medusa','Greek','Monster','Half-human','Evil','Cave','Turns to stone'],
+ ['Minotaur','Greek','Monster','Half-human','Evil','Cave','Strength'],['Pegasus','Greek','Creature','Animal','Good','Sky','Flight'],
+ ['Cyclops','Greek','Monster','Giant','Evil','Cave','Strength'],['Hydra','Greek','Monster','Dragon','Evil','Water','Healing'],
+ ['Centaur','Greek','Creature','Half-human','Tricky','Forest','Speed'],['Siren','Greek','Monster','Half-human','Evil','Sea','Mind control'],
+ ['Cerberus','Greek','Monster','Animal','Evil','Underworld','Strength'],['Phoenix','Greek','Creature','Animal','Good','Sky','Immortality'],
+ ['Griffin','Greek','Creature','Animal','Good','Mountains','Flight'],['Thor','Norse','God','Human','Good','Sky','Lightning'],
+ ['Odin','Norse','God','Human','Good','Sky','Wisdom'],['Loki','Norse','God','Human','Tricky','Anywhere','Shape-shifting'],
+ ['Valkyrie','Norse','Spirit','Human','Good','Sky','Flight'],['Kraken','Norse','Monster','Animal','Evil','Sea','Strength'],
+ ['Fenrir','Norse','Monster','Animal','Evil','Land','Strength'],['Ra','Egyptian','God','Half-human','Good','Sky','Light'],
+ ['Anubis','Egyptian','God','Half-human','Good','Underworld','Death'],['Sphinx','Egyptian','Creature','Half-human','Tricky','Desert','Wisdom'],
+ ['Dragon','Global','Monster','Dragon','Evil','Mountains','Fire'],['Unicorn','European','Creature','Animal','Good','Forest','Healing'],
+ ['Mermaid','Global','Creature','Half-human','Tricky','Sea','Water'],['Werewolf','European','Monster','Half-human','Evil','Forest','Shape-shifting'],
+ ['Vampire','European','Monster','Human','Evil','Castle','Immortality'],['Basilisk','European','Monster','Dragon','Evil','Cave','Turns to stone'],
+ ['Fairy','European','Creature','Human','Tricky','Forest','Magic'],['Banshee','Celtic','Spirit','Ghost','Tricky','Anywhere','Death'],
+ ['Leprechaun','Celtic','Creature','Human','Tricky','Forest','Luck'],['King Arthur','Celtic','Hero','Human','Good','Castle','Strength'],
+ ['Merlin','Celtic','Hero','Human','Good','Castle','Magic'],['Robin Hood','European','Hero','Human','Good','Forest','Skill'],
+ ['Genie','Middle Eastern','Spirit','Ghost','Tricky','Anywhere','Wishes'],['Baba Yaga','European','Monster','Human','Tricky','Forest','Magic'],
+ ['Kitsune','Japanese','Creature','Animal','Tricky','Forest','Shape-shifting'],['Yeti','Asian','Cryptid','Animal','Neutral','Mountains','Strength'],
+ ['Bigfoot','North American','Cryptid','Animal','Neutral','Forest','Stealth'],['Loch Ness Monster','Celtic','Cryptid','Animal','Neutral','Water','Stealth'],
+ ['Chupacabra','Latin American','Cryptid','Animal','Evil','Desert','Stealth'],
+].map(([name,origin,type,form,side,home,power])=>({name,origin,type,form,side,home,power}));
+const PFAM={Magic:'m',Wishes:'m',Luck:'m','Shape-shifting':'m','Mind control':'m',Strength:'s',Speed:'s',Skill:'s',Stealth:'s',Lightning:'e',Water:'e',Fire:'e',Light:'e',Death:'l',Immortality:'l',Healing:'l','Turns to stone':'l',Flight:'f',Wisdom:'w',Love:'w'};
+
+Object.assign(CATS,{
+ city:{ tab:'City', noun:'city', items:CITIES,
+   aliases:{nyc:'New York City',newyork:'New York City',ny:'New York City',la:'Los Angeles',dc:'Washington, D.C.',washington:'Washington, D.C.',washingtondc:'Washington, D.C.',sf:'San Francisco',rio:'Rio de Janeiro',saopaulo:'São Paulo',bogota:'Bogotá',vegas:'Las Vegas',nola:'New Orleans',hk:'Hong Kong',marrakech:'Marrakesh',bombay:'Mumbai',newdelhi:'Delhi',slc:'Salt Lake City',capetown:'Cape Town',cuzco:'Cusco',constantinople:'Istanbul',peking:'Beijing'},
+   attrs:[
+     {k:'Continent',f:'cont',rel:pairs(CONT)},
+     {k:'Metro population',f:'pop',num:{hit:(g,a)=>ratio(g,a)<=1.15, near:(g,a)=>ratio(g,a)<=2, fmt:fmtPop}},
+     {k:'Capital',f:'capital'},
+     {k:'On the coast',f:'coast'},
+     {k:'Hosted Olympics',f:'oly'},
+     {k:'Language',f:'lang',rel:(a,b)=>!!LFAM[a]&&LFAM[a]===LFAM[b]},
+   ]},
+ space:{ tab:'Space', noun:'space object', items:SPACE,
+   aliases:{themoon:'Moon',luna:'Moon',thesun:'Sun',northstar:'Polaris',dogstar:'Sirius',halley:"Halley's Comet",halleys:"Halley's Comet",halleyscomet:"Halley's Comet",bigdipper:'Big Dipper',ursamajor:'Big Dipper',sevensisters:'Pleiades',andromeda:'Andromeda Galaxy',iss:'International Space Station',spacestation:'International Space Station',hubble:'Hubble Space Telescope',webb:'James Webb Space Telescope',jwst:'James Webb Space Telescope',voyager:'Voyager 1',northernlights:'Aurora',auroraborealis:'Aurora',shootingstar:'Meteor shower',meteors:'Meteor shower',eclipse:'Solar eclipse',scorpio:'Scorpius',rover:'Mars rover',marsrover:'Mars rover',curiosity:'Mars rover',perseverance:'Mars rover'},
+   attrs:[
+     {k:'Type',f:'type',rel:pairs([['Planet','Dwarf planet'],['Moon','Dwarf planet'],['Asteroid','Dwarf planet'],['Asteroid','Comet'],['Star','Star cluster'],['Constellation','Star cluster'],['Galaxy','Nebula'],['Nebula','Star cluster'],['Region','Asteroid'],['Phenomenon','Comet']])},
+     {k:'How far',f:'far',ord:SPFAR},
+     {k:'Orbits',f:'orbits',rel:pairs([['Jupiter','Saturn'],['Saturn','Neptune'],['Earth','Mars'],['Sun','Milky Way']])},
+     {k:'Size',f:'size',ord:SPSIZE},
+     {k:'Seen by eye',f:'eye'},
+     {k:'Discovered',f:'found',num:{hit:(g,a)=>g===a||(g!=null&&a!=null&&Math.abs(g-a)<=5), near:(g,a)=>g!=null&&a!=null&&Math.abs(g-a)<=60, fmt:fmtFound}},
+   ]},
+ chemical:{ tab:'Body chemical', noun:'body chemical', items:CHEMS,
+   aliases:{epinephrine:'Adrenaline',endorphin:'Endorphins',estrogens:'Estrogen',hgh:'Growth hormone',humangrowthhormone:'Growth hormone',thyroxine:'Thyroid hormone',hydrochloricacid:'Stomach acid',hcl:'Stomach acid',antibody:'Antibodies',lactate:'Lactic acid',vitd:'Vitamin D',spit:'Saliva',cortisone:'Cortisol'},
+   attrs:[
+     {k:'Type',f:'type',rel:pairs([['Hormone','Neurotransmitter'],['Enzyme','Protein'],['Fluid','Enzyme'],['Waste','Byproduct'],['Vitamin','Hormone'],['Fat','Vitamin'],['Immune chemical','Protein'],['Molecule','Byproduct']])},
+     {k:'Made in',f:'made',rel:pairs([['Brain','Nerves'],['Pancreas','Gut'],['Stomach','Gut'],['Liver','Gut'],['Mouth','Stomach'],['Adrenal glands','Sex glands'],['Adrenal glands','Thyroid'],['Immune cells','Bone marrow'],['Skin','Fat'],['Liver','Muscles']])},
+     {k:'Main job',f:'job',rel:pairs([['Mood','Reward'],['Mood','Calm'],['Stress','Fight or flight'],['Blood sugar','Hunger'],['Hunger','Digestion'],['Growth','Structure'],['Energy','Growth'],['Sleep','Calm'],['Bonding','Mood'],['Immune','Allergy'],['Reproduction','Growth'],['Pain relief','Mood'],['Structure','Bones'],['Digestion','Waste removal'],['Oxygen','Energy'],['Movement','Energy']])},
+     {k:'Goes up with',f:'trigger',rel:pairs([['Stress','Danger'],['Food','Fasting'],['Exercise','Rewards'],['Touch','Rewards'],['Darkness','Sleep'],['Allergens','Infection'],['Puberty','Pregnancy'],['Movement','Exercise'],['Rest','Sleep'],['Cold','Altitude']])},
+     {k:'Feel-good',f:'happy'},
+     {k:'Discovered',f:'found',num:{hit:(g,a)=>g===a||(g!=null&&a!=null&&Math.abs(g-a)<=5), near:(g,a)=>g!=null&&a!=null&&Math.abs(g-a)<=30, fmt:fmtFound}},
+   ]},
+ seasoning:{ tab:'Seasoning', noun:'seasoning', items:SEASONINGS,
+   aliases:{pepper:'Black pepper',peppercorn:'Black pepper',peppercorns:'Black pepper',clove:'Cloves',anise:'Star anise',fennel:'Fennel seed',mustard:'Mustard seed',coriander:'Cilantro',bayleaves:'Bay leaf',bay:'Bay leaf',chive:'Chives',curry:'Curry powder',pumpkinpiespice:'Pumpkin spice',juniper:'Juniper berries',poppy:'Poppy seeds',poppyseed:'Poppy seeds',szechuanpepper:'Sichuan peppercorn',sichuanpepper:'Sichuan peppercorn',szechuanpeppercorn:'Sichuan peppercorn',cayennepepper:'Cayenne',chili:'Cayenne',redpepper:'Cayenne',peppermint:'Mint',spearmint:'Mint',cardamon:'Cardamom'},
+   attrs:[
+     {k:'Plant part',f:'part',rel:pairs([['Seed','Fruit'],['Root','Bulb'],['Leaf','Flower']])},
+     {k:'Color',f:'color',rel:pairs([['Red','Brown'],['Yellow','Tan'],['Tan','Brown'],['Brown','Black'],['Tan','White'],['Purple','Red'],['Gray','Black'],['Gray','White'],['Green','Yellow']])},
+     {k:'Flavor',f:'flavor',rel:pairs([['Warm','Sweet'],['Spicy','Pungent'],['Spicy','Numbing'],['Fresh','Citrus'],['Fresh','Licorice'],['Earthy','Bitter'],['Earthy','Nutty'],['Floral','Sweet'],['Mild','Sweet'],['Warm','Earthy']])},
+     {k:'From',f:'home',rel:pairs([['Europe','Middle East'],['Middle East','Asia'],['Middle East','Africa'],['Africa','Europe']])},
+     {k:'In desserts',f:'sweet'},
+     {k:'Usually used',f:'form',rel:(a,b)=>a==='Both'||b==='Both'},
+   ]},
+ legend:{ tab:'Myth & legend', noun:'legend', items:LEGENDS,
+   aliases:{heracles:'Hercules',mermaids:'Mermaid',merman:'Mermaid',sasquatch:'Bigfoot',nessie:'Loch Ness Monster',lochness:'Loch Ness Monster',abominablesnowman:'Yeti',griffon:'Griffin',gryphon:'Griffin',fairies:'Fairy',faerie:'Fairy',genies:'Genie',djinn:'Genie',jinn:'Genie',arthur:'King Arthur',kingarthur:'King Arthur',re:'Ra',minotaurs:'Minotaur',centaurs:'Centaur',sirens:'Siren',dragons:'Dragon',unicorns:'Unicorn',vampires:'Vampire',werewolves:'Werewolf',valkyries:'Valkyrie',cyclopes:'Cyclops'},
+   attrs:[
+     {k:'From',f:'origin',rel:(a,b)=>a==='Global'||b==='Global'||pairs([['Celtic','European'],['Norse','European'],['Greek','European'],['Japanese','Asian'],['North American','Latin American'],['Middle Eastern','Egyptian']])(a,b)},
+     {k:'Type',f:'type',rel:pairs([['Monster','Creature'],['Creature','Cryptid'],['Spirit','God'],['Hero','God'],['Monster','Cryptid']])},
+     {k:'Looks',f:'form',rel:pairs([['Human','Half-human'],['Half-human','Animal'],['Animal','Dragon'],['Human','Giant'],['Ghost','Human']])},
+     {k:'Good or evil',f:'side',rel:pairs([['Tricky','Neutral'],['Tricky','Evil'],['Good','Neutral']])},
+     {k:'Lives',f:'home',rel:(a,b)=>a==='Anywhere'||b==='Anywhere'||pairs([['Sea','Water'],['Cave','Underworld'],['Cave','Mountains'],['Forest','Land'],['Castle','Land'],['Desert','Land'],['Sky','Mountains']])(a,b)},
+     {k:'Power',f:'power',rel:(a,b)=>!!PFAM[a]&&PFAM[a]===PFAM[b]},
+   ]},
+});
+
 /* ================= COURSES (one per day) ================= */
 const COURSES = [
  {date:'2026-12-04', holes:[
@@ -1813,6 +1986,12 @@ const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease={out:t=>1-Math.pow(1-t,3),in:t=>t*t*t,io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,lin:t=>t};
 const wait=ms=>new Promise(res=>setTimeout(res,ms));
 const CAT_ICON={"animal": "<path d=\"M8 12c-2 0-3.5 1.6-3.5 3.6S6 19 8.5 19c1.4 0 2.2-.8 3.5-.8s2.1.8 3.5.8c2.5 0 4-1.4 4-3.4S18 12 16 12c-1.6 0-2.4 1.4-4 1.4S9.6 12 8 12z\"/><circle cx=\"6\" cy=\"8\" r=\"1.8\"/><circle cx=\"10\" cy=\"5.5\" r=\"1.8\"/><circle cx=\"14\" cy=\"5.5\" r=\"1.8\"/><circle cx=\"18\" cy=\"8\" r=\"1.8\"/>", "body": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/><path d=\"M5.5 12h3l1.5-2.5 2 5 1.5-2.5h5\"/>", "sport": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M4.5 9.5c3 1 5 3.5 5.5 10M19.5 14.5c-3-1-5-3.5-5.5-10\"/>", "food": "<path d=\"M12 7c-1-2.5-3-3-4-3M12 7c4-2 8 1 7 6-.7 3.5-3.5 7-7 7s-6.3-3.5-7-7c-1-5 3-8 7-6z\"/>", "dish": "<path d=\"M3.5 11h17a8.5 8.5 0 0 1-17 0z\"/><path d=\"M8 4c0 2 1.5 2 1.5 4M12 3.5c0 2 1.5 2 1.5 4M16 4c0 2 1.5 2 1.5 4\"/>", "country": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M4 12h16M12 4c2.5 2.2 3.5 5 3.5 8s-1 5.8-3.5 8c-2.5-2.2-3.5-5-3.5-8s1-5.8 3.5-8z\"/>", "state": "<path d=\"M12 21s6-5.6 6-11a6 6 0 0 0-12 0c0 5.4 6 11 6 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.2\"/>", "exercise": "<path d=\"M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10\"/>", "vehicle": "<circle cx=\"7\" cy=\"17\" r=\"2.5\"/><circle cx=\"17\" cy=\"17\" r=\"2.5\"/><path d=\"M4.5 17H3v-4l2.5-5h9l3.5 5H21v4h-1.5M9.5 17h5M5.5 13h12\"/>", "instrument": "<path d=\"M9 18V6l10-2v12\"/><circle cx=\"7\" cy=\"18\" r=\"2.5\"/><circle cx=\"17\" cy=\"16\" r=\"2.5\"/>", "holiday": "<path d=\"M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.6 1-5.6-4.1-4 5.7-.8z\"/>", "invention": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "element": "<circle cx=\"12\" cy=\"12\" r=\"1.6\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.6\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.6\" transform=\"rotate(60 12 12)\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.6\" transform=\"rotate(120 12 12)\"/>", "landmark": "<path d=\"M12 3l1.5 4h-3zM10.5 7h3l2 14h-7zM9 13h6M7.5 21h9\"/>", "dog": "<path d=\"M6 12.5a2 2 0 1 1 1.5-3.3L9 10.5h6l1.5-1.3A2 2 0 1 1 18 12.5a2 2 0 1 1-1.5 3.3L15 14.5H9l-1.5 1.3A2 2 0 1 1 6 12.5z\"/>"};
+Object.assign(CAT_ICON,{
+ city:'<path d="M3 21h18M5 21V10h4v11M9 21V4h7v17M16 21v-8h4v8M11.5 8h2M11.5 12h2M11.5 16h2"/>',
+ space:'<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)"/>',
+ chemical:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9"/>',
+ seasoning:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l8-8"/>',
+ legend:'<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8zM18 15l.9 2.1 2.1.9-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/>'});
 const catIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${CAT_ICON[k]||CAT_ICON.invention}</svg>`;
 const lieOf=(r,g)=>{const c=closenessNum(r,g); return c>=.6?['green','On the green']:c>=.3?['fairway','Fairway']:['rough','Rough'];};
 const closenessNum=(r,g)=>r.attrs.map(a=>evalAttr(a,g,r.ans).st).reduce((t,st)=>t+(st==='hit'?1:st==='near'?.5:0),0)/r.attrs.length;

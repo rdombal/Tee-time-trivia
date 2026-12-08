@@ -332,16 +332,26 @@ header{align-items:center;flex-wrap:nowrap}
 .crowd{margin:0 20px 16px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
 .crowd[hidden]{display:none}
 .cr-wait{color:#a9bfb0}
-.cr-head{display:flex;flex-direction:column;gap:2px}
+.cr-head{display:flex;flex-direction:column;gap:4px}
 .cr-head small{color:#a9bfb0;font-size:.85rem}
-.cr-row{display:flex;flex-direction:column;gap:6px}
-.cr-top{display:flex;justify-content:space-between;gap:8px;font-size:.92rem}
-.cr-top span{color:#a9bfb0}
-.cr-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--tile)}
+.cr-legend{display:flex;gap:12px;font-size:.78rem;color:#a9bfb0}
+.cr-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.cr-legend .u{background:var(--under,#ff6b5e)} .cr-legend .e{background:#8fa497} .cr-legend .o{background:#5b8fd8}
+.cr-rank{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;background:var(--tile)}
+.cr-rank .big{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2rem;line-height:1;color:var(--ink);white-space:nowrap}
+.cr-rank span{color:#a9bfb0;font-size:.88rem;line-height:1.35}
+.cr-rank span b{color:var(--ink);font-weight:600}
+.cr-row{display:flex;flex-direction:column;gap:7px}
+.cr-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.92rem}
+.cr-top span{color:#a9bfb0;font-size:.85rem;white-space:nowrap}
+.cr-top span b{color:var(--ink);font-weight:600}
+.cr-bar{position:relative;display:flex;height:10px;border-radius:99px;background:var(--tile)}
 .cr-bar i{display:block;height:100%}
+.cr-bar i:first-of-type{border-radius:99px 0 0 99px} .cr-bar i:last-of-type{border-radius:0 99px 99px 0}
 .cr-bar .u{background:var(--under,#ff6b5e)} .cr-bar .e{background:#8fa497} .cr-bar .o{background:#5b8fd8}
-.cr-key{display:flex;gap:10px;flex-wrap:wrap;font-size:.78rem;color:#a9bfb0}
-.cr-key .you{margin-left:auto;color:var(--ink);font-weight:600}
+.cr-bar .me{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #10201a}
+.cr-foot{font-size:.82rem;color:#a9bfb0;border-top:1px solid var(--line);padding-top:10px}
+.cr-foot b{color:var(--ink);font-weight:600}
 #ts-box:empty{display:none}
 </style>
 </head><body>
@@ -1823,25 +1833,62 @@ async function dayStats(){
   const r=await fetch(SB.url+'/rest/v1/rpc/day_stats',{method:'POST',headers:sbHead(),body:JSON.stringify({d:COURSE_DATE})});
   if(!r.ok) throw new Error('stats '+r.status+' '+(await r.text()).slice(0,160)); return r.json();
 }
+async function dayTotals(){
+  const r=await fetch(SB.url+'/rest/v1/rpc/day_totals',{method:'POST',headers:sbHead(),body:JSON.stringify({d:COURSE_DATE})});
+  if(!r.ok) throw new Error('totals '+r.status+' '+(await r.text()).slice(0,160)); return r.json();
+}
+const signed=(x,dp)=>{ const v=dp?Math.round(x*10)/10:Math.round(x); return v===0?'E':v<0?'−'+(-v):'+'+v; };
+const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 let crowdFor=null;
 async function fillCrowd(){
   const box=$('#crowd'); if(!box) return;
   const myDate=COURSE_DATE; crowdFor=myDate;
   const dbg=/[?&]debug/.test(location.search), errs=[];
   try{ await sendRound(); }catch(e){ errs.push('send: '+(e&&e.message||e)); }
-  let st; try{ st=await dayStats(); }catch(e){ st=null; errs.push('stats: '+(e&&e.message||e)); }
+  let st, tt=null;
+  try{ st=await dayStats(); }catch(e){ st=null; errs.push('stats: '+(e&&e.message||e)); }
+  try{ tt=await dayTotals(); }catch(e){ tt=null; errs.push('totals: '+(e&&e.message||e)); }
   if(crowdFor!==myDate || !document.body.contains(box)) return;
-  if(dbg){ box.hidden=false; box.insertAdjacentHTML('afterbegin',`<small class="cr-wait">Debug · today ${esc(ymd(new Date()))} · course ${esc(myDate)} · sent ${esc(String(localStorage.getItem('ttt:sent:'+myDate)))} · rows ${st?st.length:'none'}${errs.length?' · '+esc(errs.join(' | ')):''}</small>`); if(!st||!st.length) return; }
+  if(dbg){ box.hidden=false; box.insertAdjacentHTML('afterbegin',`<small class="cr-wait">Debug · today ${esc(ymd(new Date()))} · course ${esc(myDate)} · sent ${esc(String(localStorage.getItem('ttt:sent:'+myDate)))} · rows ${st?st.length:'none'} · totals ${tt?tt.length:'none'}${errs.length?' · '+esc(errs.join(' | ')):''}</small>`); if(!st||!st.length) return; }
   if(!st || !st.length){ box.hidden=true; return; }
   const players=Math.max(...st.map(x=>+x.players));
+  const capped=r=>Math.min(r.s.score,r.par+3);
+  const mine=ROUNDS.reduce((a,r)=>a+capped(r)-r.par,0);
+  // Placement: only when this round was counted today and the totals function answers
+  let rankHtml='';
+  let sent=false; try{ sent=!!localStorage.getItem('ttt:sent:'+myDate); }catch(e){}
+  let fieldAvg=st.reduce((a,x)=>a+(+x.avg_strokes)-(+x.par),0);
+  if(tt && tt.length){
+    const N=tt.reduce((a,x)=>a+(+x.players),0);
+    fieldAvg=tt.reduce((a,x)=>a+(+x.to_par)*(+x.players),0)/N;
+    if(sent && tt.some(x=>+x.to_par===mine)){
+      const better=tt.filter(x=>+x.to_par<mine).reduce((a,x)=>a+(+x.players),0);
+      const tied=(+tt.find(x=>+x.to_par===mine).players)>1;
+      const beat=tt.filter(x=>+x.to_par>mine).reduce((a,x)=>a+(+x.players),0);
+      const place=(tied?'T':'')+ordinal(better+1);
+      const pct=Math.max(1,Math.ceil(100*(better+1)/N/5)*5);
+      const big= N===1?'1st' : (N>=5 && pct<=50 && better>0) ? `Top ${pct}%` : place;
+      const line= N===1 ? `You're the first one in today.<br>Check back tonight.`
+        : `You beat <b>${beat} of ${N-1}</b> other player${N-1===1?'':'s'} today.<br>Field average: ${signed(fieldAvg,1)}`;
+      rankHtml=`<div class="cr-rank"><div class="big">${big}</div><span>${line}</span></div>`;
+    }
+  }
   const rows=ROUNDS.map(r=>{ const x=st.find(y=>+y.hole===r.hole); if(!x) return '';
-    const n=+x.players, pc=v=>Math.round(100*(+v)/n), u=pc(x.under_par), a=pc(x.at_par), o=Math.max(0,100-u-a);
-    const me=r.s.won?r.s.score-r.par:null;
-    return `<div class="cr-row"><div class="cr-top"><b>${esc(r.tab)}</b><span>Avg ${(+x.avg_strokes).toFixed(1)} on a par ${r.par}</span></div>
-      <div class="cr-bar" role="img" aria-label="${u}% under par, ${a}% at par, ${o}% over par"><i class="u" style="width:${u}%"></i><i class="e" style="width:${a}%"></i><i class="o" style="width:${o}%"></i></div>
-      <div class="cr-key"><span>${u}% under</span><span>${a}% par</span><span>${o}% over</span>${me===null?'':`<span class="you">You: ${me===0?'par':me<0?`${-me} under`:`${me} over`}</span>`}</div></div>`; }).join('');
+    const n=+x.players, pc=v=>100*(+v)/n, u=pc(x.under_par), a=pc(x.at_par), o=Math.max(0,100-u-a);
+    const d=capped(r)-r.par;
+    // Your tick sits in the part of the bar you landed in; picked up sits near the far end
+    let pos= !r.s.won ? u+a+o*0.88 : d<0 ? u*Math.max(0.12,0.62+0.25*d) : d===0 ? u+a/2 : u+a+o*Math.min(0.75,0.25+0.2*(d-1));
+    pos=Math.min(98,Math.max(2,pos));
+    const you=!r.s.won?'picked up':d===0?'par':d<0?`${-d} under`:`${d} over`;
+    return `<div class="cr-row"><div class="cr-top"><b>${esc(r.tab)}</b><span>Field avg <b>${(+x.avg_strokes).toFixed(1)}</b> · par ${r.par}</span></div>
+      <div class="cr-bar" role="img" aria-label="${Math.round(u)}% of players under par, ${Math.round(a)}% at par, ${Math.round(o)}% over par. You: ${you}">${[['u',u],['e',a],['o',o]].filter(z=>z[1]>0).map(z=>`<i class="${z[0]}" style="width:${z[1]}%"></i>`).join('')}<span class="me" style="left:${pos}%"></span></div></div>`; }).join('');
+  const aces=st.reduce((a,x)=>a+(+x.holes_in_one||0),0);
+  let tough=null; for(const r of ROUNDS){ const x=st.find(y=>+y.hole===r.hole); if(!x) continue; const v=(+x.avg_strokes)-r.par; if(!tough||v>tough.v) tough={v,name:r.tab}; }
   box.hidden=false;
-  box.innerHTML=`<div class="cr-head"><b>How everyone did today</b><small>${players===1?"You're the first one in":`${players} players`}</small></div>${rows}`;
+  box.innerHTML=`<div class="cr-head"><b>How everyone did today</b><small>${players===1?'1 player so far':`${players} players so far`}${rankHtml?'':` · Field average ${signed(fieldAvg,1)}`}</small>
+      <div class="cr-legend" aria-hidden="true"><span><i class="u"></i>Under par</span><span><i class="e"></i>Par</span><span><i class="o"></i>Over par</span><span><i style="background:#fff"></i>You</span></div></div>
+    ${rankHtml}${rows}
+    <div class="cr-foot">Aces today: <b>${aces}</b>${tough&&players>1?` · Toughest hole: <b>${esc(tough.name)}</b>`:''}</div>`;
 }
 
 function renderSummary(){

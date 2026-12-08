@@ -328,6 +328,21 @@ header{align-items:center;flex-wrap:nowrap}
 .help-btn{width:44px;height:44px}
 .btn.small{min-height:44px}
 .cc-done summary{min-height:32px}
+
+.crowd{margin:0 20px 16px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.crowd[hidden]{display:none}
+.cr-wait{color:#a9bfb0}
+.cr-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cr-head small{color:#a9bfb0;font-size:.85rem}
+.cr-row{display:flex;flex-direction:column;gap:6px}
+.cr-top{display:flex;justify-content:space-between;gap:8px;font-size:.92rem}
+.cr-top span{color:#a9bfb0}
+.cr-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--tile)}
+.cr-bar i{display:block;height:100%}
+.cr-bar .u{background:var(--under,#ff6b5e)} .cr-bar .e{background:#8fa497} .cr-bar .o{background:#5b8fd8}
+.cr-key{display:flex;gap:10px;flex-wrap:wrap;font-size:.78rem;color:#a9bfb0}
+.cr-key .you{margin-left:auto;color:var(--ink);font-weight:600}
+#ts-box:empty{display:none}
 </style>
 </head><body>
 
@@ -1766,6 +1781,67 @@ function recap(){
     return `<b>Final round done.</b> You finished the week ${wt}${w.newBest?', your best week yet':''}.`; }
   return `<b>${head}</b> ${story}`;
 }
+
+/* ================= Anonymous daily stats (Supabase) =================
+   Sends only: date, hole, par, strokes, picked up. A random anonymous ID keeps one score per hole per player.
+   Bot check: Cloudflare Turnstile, loaded only when a finished round is first sent. */
+const SB={url:'https://ikzxhswvhyqpsjqufzne.supabase.co', key:'sb_publishable_lQv6HeSfzit24-gxzdmLzw_qiRMSe5M', site:'0x4AAAAAAGmEXhpw2eNff-eC'};
+const sbHead=tok=>Object.assign({'apikey':SB.key,'Content-Type':'application/json'}, tok?{'Authorization':'Bearer '+tok}:{});
+const loadSess=()=>{ try{ return JSON.parse(localStorage.getItem('ttt:sb')||'null'); }catch(e){ return null; } };
+const saveSess=j=>{ const s={a:j.access_token,r:j.refresh_token,x:Date.now()+((j.expires_in||3600)-60)*1000}; try{ localStorage.setItem('ttt:sb',JSON.stringify(s)); }catch(e){} return s; };
+let tsLoading=null;
+function captchaToken(){
+  return new Promise((res,rej)=>{
+    const go=()=>{ let box=document.getElementById('ts-box'); if(!box){ box=document.createElement('div'); box.id='ts-box'; (document.getElementById('crowd')||document.body).appendChild(box); }
+      try{ window.turnstile.render(box,{sitekey:SB.site, appearance:'interaction-only', callback:res,
+        'error-callback':()=>rej(new Error('captcha')), 'timeout-callback':()=>rej(new Error('captcha'))}); }catch(e){ rej(e); } };
+    if(window.turnstile) return go();
+    if(!tsLoading) tsLoading=new Promise((ok,bad)=>{ const s=document.createElement('script'); s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async=true; s.onload=ok; s.onerror=bad; document.head.appendChild(s); });
+    tsLoading.then(go,rej);
+  });
+}
+async function sbSession(){
+  const s=loadSess();
+  if(s && s.a && s.x>Date.now()) return s;
+  if(s && s.r){ const r=await fetch(SB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:sbHead(),body:JSON.stringify({refresh_token:s.r})}); if(r.ok) return saveSess(await r.json()); }
+  const token=await captchaToken();
+  const r=await fetch(SB.url+'/auth/v1/signup',{method:'POST',headers:sbHead(),body:JSON.stringify({data:{},gotrue_meta_security:{captcha_token:token}})});
+  if(!r.ok) throw new Error('signup '+r.status);
+  return saveSess(await r.json());
+}
+async function sendRound(){
+  const key='ttt:sent:'+COURSE_DATE;
+  try{ if(localStorage.getItem(key)) return; }catch(e){}
+  if(COURSE_DATE!==ymd(new Date())) return;            // only today's real course counts
+  const s=await sbSession();
+  const rows=ROUNDS.map(r=>({course_date:COURSE_DATE, hole:r.hole, par:r.par, strokes:Math.min(r.s.score,r.par+3), picked_up:!r.s.won}));
+  const res=await fetch(SB.url+'/rest/v1/rounds',{method:'POST',headers:Object.assign(sbHead(s.a),{'Prefer':'return=minimal'}),body:JSON.stringify(rows)});
+  if(!res.ok && res.status!==409) throw new Error('insert '+res.status);
+  try{ localStorage.setItem(key,'1'); }catch(e){}
+}
+async function dayStats(){
+  const r=await fetch(SB.url+'/rest/v1/rpc/day_stats',{method:'POST',headers:sbHead(),body:JSON.stringify({d:COURSE_DATE})});
+  if(!r.ok) throw new Error('stats '+r.status); return r.json();
+}
+let crowdFor=null;
+async function fillCrowd(){
+  const box=$('#crowd'); if(!box) return;
+  const myDate=COURSE_DATE; crowdFor=myDate;
+  try{ await sendRound(); }catch(e){}
+  let st; try{ st=await dayStats(); }catch(e){ st=null; }
+  if(crowdFor!==myDate || !document.body.contains(box)) return;
+  if(!st || !st.length){ box.hidden=true; return; }
+  const players=Math.max(...st.map(x=>+x.players));
+  const rows=ROUNDS.map(r=>{ const x=st.find(y=>+y.hole===r.hole); if(!x) return '';
+    const n=+x.players, pc=v=>Math.round(100*(+v)/n), u=pc(x.under_par), a=pc(x.at_par), o=Math.max(0,100-u-a);
+    const me=r.s.won?r.s.score-r.par:null;
+    return `<div class="cr-row"><div class="cr-top"><b>${esc(r.tab)}</b><span>Avg ${(+x.avg_strokes).toFixed(1)} on a par ${r.par}</span></div>
+      <div class="cr-bar" role="img" aria-label="${u}% under par, ${a}% at par, ${o}% over par"><i class="u" style="width:${u}%"></i><i class="e" style="width:${a}%"></i><i class="o" style="width:${o}%"></i></div>
+      <div class="cr-key"><span>${u}% under</span><span>${a}% par</span><span>${o}% over</span>${me===null?'':`<span class="you">You: ${me===0?'par':me<0?`${-me} under`:`${me} over`}</span>`}</div></div>`; }).join('');
+  box.hidden=false;
+  box.innerHTML=`<div class="cr-head"><b>How everyone did today</b><small>${players===1?"You're the first one in":`${players} players`}</small></div>${rows}`;
+}
+
 function renderSummary(){
   const box=$('#summary');
   if(!ROUNDS.every(r=>r.s.done)){ box.hidden=true; return; }
@@ -1791,6 +1867,7 @@ function renderSummary(){
     <div class="card-total"><span class="lbl">Total</span><span class="par">${par}</span><span class="tot">${tot}</span></div>
     <p class="card-verdict">${verdict}</p>
     ${weekBox()}
+    <div class="crowd" id="crowd" aria-live="polite"><small class="cr-wait">Checking how everyone did…</small></div>
     <div class="send"><small>Copies as</small><div class="bubble" id="share-text">${esc(text)}</div>
       <button class="btn" id="copy" type="button">Share your round</button></div>
   </div>`;
@@ -1802,6 +1879,7 @@ function renderSummary(){
       navigator.share({text}).catch(err=>{ if(err&&err.name!=='AbortError') copy(); });
     } else copy();
   };
+  fillCrowd();
 }
 
 window.addEventListener('hashchange', ()=>{ mulliganUsed=false; start(); });

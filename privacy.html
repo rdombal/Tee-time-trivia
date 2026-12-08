@@ -26,13 +26,14 @@ ul{padding-left:20px}
 </style>
 </head><body><nav class="wrap" aria-label="Site"><a class="back" href="/">← Back to the game</a></nav><main>
 <h1>Privacy Policy</h1>
-<p class="meta">Updated December 7, 2026</p>
+<p class="meta">Updated December 8, 2026</p>
 <div class="summary"><strong>The short version</strong>
 <ul>
 <li>No accounts, names, emails or passwords</li>
 <li>No ads, no tracking cookies and no analytics</li>
 <li>Your game progress stays in your own browser</li>
-<li>We don't sell or share personal information, because we don't collect it</li>
+<li>When you finish a round, your scores are saved anonymously so everyone can see how the day went</li>
+<li>We don't sell or share personal information</li>
 </ul></div>
 
 <h2>Who we are</h2>
@@ -44,26 +45,37 @@ ul{padding-left:20px}
 <li><b>Your round for each day</b>: your guesses, strokes and score, so you can refresh without losing your place and a finished round can't be replayed that day.</li>
 <li><b>Your score to par for each day you play</b>, which powers the weekly score and your best week.</li>
 <li><b>Whether you've seen the How to play screen</b>, so it only pops up once.</li>
+<li><b>A random anonymous ID</b>, created the first time you finish a round, so your daily scores count once.</li>
 </ul>
-<p>All of this stays on your device. It is not sent to us, and we can't see it. You can delete it at any time by clearing this site's data in your browser settings.</p>
+<p>These stay on your device and we can't see them. The only thing that leaves your device is the anonymous score summary described below. You can delete it at any time by clearing this site's data in your browser settings.</p>
 <h2>Sharing your round</h2>
 <p>When you tap Share your round, the game opens your phone's share menu or copies a short summary of your score. Nothing is sent anywhere unless you choose to send it, and the summary doesn't include the day's answers or anything about you.</p>
 
+<h2>Anonymous daily scores</h2>
+<p>When you finish the day's course, the game saves your result so it can show "How everyone did today." For each hole it saves only:</p>
+<ul>
+<li>The date and hole number</li>
+<li>The hole's par and your number of strokes</li>
+<li>Whether you picked up</li>
+</ul>
+<p>To keep each player to one score per hole, your browser gets a random anonymous ID the first time it sends a score. That ID isn't tied to your name, email, phone number or any account, and we have no way to connect it to you. It's stored in your browser along with your progress.</p>
+<p>Scores are stored with Supabase, our database provider, and are only ever shown as totals for the day, like how many players were under par. Nobody, including other players, can see an individual player's scores. We use the totals to show daily results and to tune how hard the clues are.</p>
+<h2>Bot protection</h2>
+<p>To keep fake scores out, the first time your browser sends a score the game runs a Cloudflare Turnstile check. It usually runs invisibly. Cloudflare may process technical information such as your IP address and browser details to tell people from bots, under Cloudflare's privacy policy. The check only loads after you finish a round.</p>
 <h2>What we collect</h2>
-<p>We do not collect or store any personal information about you on our servers. The game has no sign-in, and it does not ask for your name, email address, location or any other personal details.</p>
-
+<p>Apart from the anonymous daily scores described above, we do not collect or store any information about you. The game has no sign-in, and it does not ask for your name, email address, location or any other personal details.</p>
 <h2>Hosting</h2>
 <p>The site is hosted by Vercel. Like any web host, Vercel processes basic technical information, such as your IP address and browser type, to deliver pages to you and protect the site from abuse. This is handled under <a href="https://vercel.com/legal/privacy-policy">Vercel's privacy policy</a>. We do not use this information to track or identify you.</p>
 
 <h2>Third parties</h2>
-<p>The site does not load ads, analytics tools, social media trackers or outside fonts. Everything the game needs is served from this site.</p>
+<p>The site does not load ads, analytics tools, social media trackers or outside fonts. The only outside services it uses are Supabase, to store the anonymous daily scores, and Cloudflare Turnstile, to block bots when a score is sent.</p>
 
 <h2>Children</h2>
 <p>Tee Time Trivia is a general audience game and is not directed at children under 13. We don't knowingly collect personal information from anyone, including children.</p>
 
 <h2>Your choices</h2>
-<p>Because we don't hold personal information about you, there is nothing for us to access, correct or delete. Your saved progress lives only in your browser, and you control it. If you have a question or concern, email <a href="mailto:teetimetrivia@gmail.com">teetimetrivia@gmail.com</a>.</p>
+<p>Because the scores we store are anonymous, we can't look up, correct or delete one person's results. Your saved progress and your anonymous ID live in your browser, and you can remove them at any time by clearing this site's data. If you have a question or concern, email <a href="mailto:teetimetrivia@gmail.com">teetimetrivia@gmail.com</a>.</p>
 
 <h2>Changes to this policy</h2>
-<p>If we change what the game collects, for example by adding anonymous score statistics, we will update this page and the date at the top before the change takes effect.</p>
+<p>If we change what the game collects, we will update this page and the date at the top before the change takes effect.</p>
 </main></body></html>

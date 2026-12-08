@@ -334,9 +334,6 @@ header{align-items:center;flex-wrap:nowrap}
 .cr-wait{color:#a9bfb0}
 .cr-head{display:flex;flex-direction:column;gap:4px}
 .cr-head small{color:#a9bfb0;font-size:.85rem}
-.cr-legend{display:flex;gap:12px;font-size:.78rem;color:#a9bfb0}
-.cr-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
-.cr-legend .u{background:var(--under,#ff6b5e)} .cr-legend .e{background:#8fa497} .cr-legend .o{background:#5b8fd8}
 .cr-sum{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:10px;background:var(--tile)}
 .cr-sum .big{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.75rem;line-height:1;color:#f2c94c;text-align:center;white-space:nowrap}
 .cr-sum .big small{display:block;font-family:Figtree,sans-serif;font-weight:600;font-size:.75rem;color:#a9bfb0;margin-top:4px}
@@ -1909,8 +1906,7 @@ async function fillCrowd(){
   let tough=null; for(const r of ROUNDS){ const x=st.find(y=>+y.hole===r.hole); if(!x) continue; const v=(+x.avg_strokes)-r.par; if(!tough||v>tough.v) tough={v,name:r.tab}; }
   box.hidden=false;
   const dayLbl=isToday?'today':'on '+new Date(myDate+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-  box.innerHTML=`<div class="cr-head"><b>How everyone did ${dayLbl}</b><small>${players===1?'1 player':`${players.toLocaleString('en-US')} players`}${isToday?' so far':''} · Field average ${signed(fieldAvg,1)}</small>
-      <div class="cr-legend" aria-hidden="true"><span><i class="u"></i>Under par</span><span><i class="e"></i>Par</span><span><i class="o"></i>Over par</span><span><i style="background:#fff"></i>You</span></div></div>
+  box.innerHTML=`<div class="cr-head"><b>How everyone did ${dayLbl}</b><small>${players===1?'1 player':`${players.toLocaleString('en-US')} players`}${isToday?' so far':''} · Field average ${signed(fieldAvg,1)}</small></div>
     ${lbHtml}${rows}
     <div class="cr-foot">Aces${isToday?' today':''}: <b>${aces}</b>${tough&&players>1?` · Toughest hole: <b>${esc(tough.name)}</b>`:''}</div>`;
 }

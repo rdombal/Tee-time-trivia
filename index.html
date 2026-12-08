@@ -1324,6 +1324,151 @@ Object.assign(CATS,{
    ]},
 });
 
+/* ================= MORE NEW CATEGORIES: movie, drink, event, team ================= */
+const RATING=['G','PG','PG-13','R'];
+const MOVIES=[
+ ['Titanic',1997,'Romance',2,'No','Yes','No'],['The Godfather',1972,'Drama',3,'No','Yes','Yes'],['Star Wars',1977,'Sci-fi',1,'No','No','Yes'],
+ ['Jaws',1975,'Thriller',1,'No','No','Yes'],['E.T. the Extra-Terrestrial',1982,'Sci-fi',1,'No','No','No'],['Back to the Future',1985,'Sci-fi',1,'No','No','Yes'],
+ ['Jurassic Park',1993,'Adventure',2,'No','No','Yes'],['Forrest Gump',1994,'Drama',2,'No','Yes','No'],['The Lion King',1994,'Family',0,'Yes','No','Yes'],
+ ['Toy Story',1995,'Family',0,'Yes','No','Yes'],['Home Alone',1990,'Comedy',1,'No','No','Yes'],['The Wizard of Oz',1939,'Musical',0,'No','No','No'],
+ ['Rocky',1976,'Drama',1,'No','Yes','Yes'],['Top Gun',1986,'Action',1,'No','No','Yes'],['The Matrix',1999,'Sci-fi',3,'No','No','Yes'],
+ ['Shrek',2001,'Comedy',1,'Yes','No','Yes'],['Finding Nemo',2003,'Family',0,'Yes','No','Yes'],['Frozen',2013,'Musical',1,'Yes','No','Yes'],
+ ['The Dark Knight',2008,'Action',2,'No','No','Yes'],['Avatar',2009,'Sci-fi',2,'No','No','Yes'],['Avengers: Endgame',2019,'Action',2,'No','No','Yes'],
+ ["Harry Potter and the Sorcerer's Stone",2001,'Fantasy',1,'No','No','Yes'],['The Lord of the Rings: The Return of the King',2003,'Fantasy',2,'No','Yes','Yes'],
+ ['Ghostbusters',1984,'Comedy',1,'No','No','Yes'],['Grease',1978,'Musical',1,'No','No','Yes'],['The Sound of Music',1965,'Musical',0,'No','Yes','No'],
+ ['Raiders of the Lost Ark',1981,'Adventure',1,'No','No','Yes'],['Pulp Fiction',1994,'Thriller',3,'No','No','No'],['Gladiator',2000,'Action',3,'No','Yes','Yes'],
+ ['The Silence of the Lambs',1991,'Thriller',3,'No','Yes','Yes'],["Schindler's List",1993,'Drama',3,'No','Yes','No'],['Inception',2010,'Sci-fi',2,'No','No','No'],
+ ['Mean Girls',2004,'Comedy',2,'No','No','Yes'],["Ferris Bueller's Day Off",1986,'Comedy',2,'No','No','No'],['The Breakfast Club',1985,'Comedy',3,'No','No','No'],
+ ['Spirited Away',2001,'Fantasy',1,'Yes','No','No'],['Up',2009,'Family',1,'Yes','No','No'],['Inside Out',2015,'Family',1,'Yes','No','Yes'],
+ ['Coco',2017,'Family',1,'Yes','No','No'],['Moana',2016,'Musical',1,'Yes','No','Yes'],['Oppenheimer',2023,'Drama',3,'No','Yes','No'],
+ ['Everything Everywhere All at Once',2022,'Sci-fi',3,'No','Yes','No'],['Parasite',2019,'Thriller',3,'No','Yes','No'],['The Shawshank Redemption',1994,'Drama',3,'No','No','No'],
+ ['La La Land',2016,'Musical',2,'No','No','No'],['Mission: Impossible',1996,'Action',2,'No','No','Yes'],['The Exorcist',1973,'Horror',3,'No','No','Yes'],
+ ['Halloween',1978,'Horror',3,'No','No','Yes'],['Get Out',2017,'Horror',3,'No','No','No'],['A Quiet Place',2018,'Horror',2,'No','No','Yes'],
+ ['Elf',2003,'Comedy',1,'No','No','No'],['Black Panther',2018,'Action',2,'No','No','Yes'],['Happy Gilmore',1996,'Comedy',2,'No','No','Yes'],
+ ['Caddyshack',1980,'Comedy',3,'No','No','Yes'],['Pirates of the Caribbean: The Curse of the Black Pearl',2003,'Adventure',2,'No','No','Yes'],
+ ['WALL-E',2008,'Family',0,'Yes','No','No'],['Beauty and the Beast',1991,'Musical',0,'Yes','No','No'],['Aladdin',1992,'Musical',0,'Yes','No','Yes'],
+ ['The Little Mermaid',1989,'Musical',0,'Yes','No','Yes'],['Snow White and the Seven Dwarfs',1937,'Musical',0,'Yes','No','No'],
+].map(([name,year,genre,rating,anim,best,series])=>({name,year,genre,rating,anim,best,series}));
+
+const DRINKS=[
+ ['Espresso','Hot','Yes','Coffee','Europe','No','No'],['Cappuccino','Hot','Yes','Coffee','Europe','No','No'],['Latte','Hot','Yes','Coffee','Europe','No','No'],
+ ['Americano','Hot','Yes','Coffee','Europe','No','No'],['Cold brew','Cold','Yes','Coffee','Americas','No','No'],['Iced coffee','Cold','Yes','Coffee','Americas','No','No'],
+ ['Mocha','Hot','Yes','Coffee','Americas','Yes','No'],['Frappé','Cold','Yes','Coffee','Europe','Yes','No'],['Turkish coffee','Hot','Yes','Coffee','Middle East','No','No'],
+ ['Green tea','Hot','Yes','Tea','Asia','No','No'],['Black tea','Hot','Yes','Tea','Asia','No','No'],['Chai','Hot','Yes','Tea','Asia','Yes','No'],
+ ['Matcha','Hot','Yes','Tea','Asia','No','No'],['Bubble tea','Cold','Yes','Tea','Asia','Yes','No'],['Iced tea','Cold','Yes','Tea','Americas','Yes','No'],
+ ['Chamomile tea','Hot','No','Plant','Europe','No','No'],['Yerba mate','Hot','Yes','Plant','Americas','No','No'],['Kombucha','Cold','Yes','Tea','Asia','No','Yes'],
+ ['Hot chocolate','Hot','No','Chocolate','Americas','Yes','No'],['Chocolate milk','Cold','No','Milk','Americas','Yes','No'],['Milkshake','Cold','No','Milk','Americas','Yes','No'],
+ ['Smoothie','Cold','No','Fruit','Americas','Yes','No'],['Lemonade','Cold','No','Fruit','Europe','Yes','No'],['Orange juice','Cold','No','Fruit','Americas','Yes','No'],
+ ['Apple cider','Either','No','Fruit','Americas','Yes','No'],['Coconut water','Cold','No','Fruit','Asia','No','No'],['Cola','Cold','Yes','Soda','Americas','Yes','Yes'],
+ ['Root beer','Cold','No','Soda','Americas','Yes','Yes'],['Ginger ale','Cold','No','Soda','Americas','Yes','Yes'],['Sparkling water','Cold','No','Water','Europe','No','Yes'],
+ ['Tonic water','Cold','No','Water','Europe','No','Yes'],['Lassi','Cold','No','Yogurt','Asia','Yes','No'],['Horchata','Cold','No','Plant','Americas','Yes','No'],
+ ['Eggnog','Cold','No','Milk','Europe','Yes','No'],['Sports drink','Cold','No','Water','Americas','Yes','No'],['Energy drink','Cold','Yes','Soda','Asia','Yes','Yes'],
+ ['Almond milk','Cold','No','Plant','Middle East','No','No'],['Oat milk','Cold','No','Plant','Europe','No','No'],['Agua fresca','Cold','No','Fruit','Americas','Yes','No'],
+ ['Golden milk','Hot','No','Milk','Asia','Yes','No'],['Tomato juice','Cold','No','Fruit','Americas','No','No'],['Hot cider','Hot','No','Fruit','Europe','Yes','No'],
+].map(([name,temp,caf,base,home,sweet,fizzy])=>({name,temp,caf,base,home,sweet,fizzy}));
+
+const ELEN=['A day','Days','Weeks or months','Years','Decades or more'];
+const EVENTS=[
+ ['Moon landing',1969,'Space','Space',1,'No','Yes'],['Fall of the Berlin Wall',1989,'Europe','Political',0,'No','No'],
+ ['French Revolution',1789,'Europe','Revolution',3,'Yes','No'],['American Revolution',1775,'North America','Revolution',3,'Yes','Yes'],
+ ['American Civil War',1861,'North America','War',3,'Yes','Yes'],['World War I',1914,'Europe','War',3,'Yes','Yes'],
+ ['World War II',1939,'Europe','War',3,'Yes','Yes'],['Attack on Pearl Harbor',1941,'North America','War',0,'Yes','Yes'],
+ ['D-Day',1944,'Europe','War',0,'Yes','Yes'],['Declaration of Independence',1776,'North America','Political',0,'No','Yes'],
+ ['Magna Carta',1215,'Europe','Political',0,'No','No'],['Columbus reaches the Americas',1492,'North America','Exploration',2,'No','No'],
+ ['Sinking of the Titanic',1912,'At sea','Disaster',0,'No','No'],['Great Chicago Fire',1871,'North America','Disaster',1,'No','Yes'],
+ ['San Francisco earthquake',1906,'North America','Disaster',0,'No','Yes'],['Black Death',1347,'Europe','Disaster',3,'No','No'],
+ ['Fall of the Western Roman Empire',476,'Europe','Political',0,'Yes','No'],['Battle of Hastings',1066,'Europe','War',0,'Yes','No'],
+ ['California Gold Rush',1848,'North America','Discovery',3,'No','Yes'],["Wright brothers' first flight",1903,'North America','Invention',0,'No','Yes'],
+ ['Lewis and Clark Expedition',1804,'North America','Exploration',3,'No','Yes'],['Louisiana Purchase',1803,'North America','Political',0,'No','Yes'],
+ ['Boston Tea Party',1773,'North America','Protest',0,'No','Yes'],['Great Depression',1929,'North America','Economic',3,'No','Yes'],
+ ['Chernobyl disaster',1986,'Europe','Disaster',0,'No','No'],['Hurricane Katrina',2005,'North America','Disaster',1,'No','Yes'],
+ ['19th Amendment',1920,'North America','Political',0,'No','Yes'],['Civil Rights Act',1964,'North America','Political',0,'No','Yes'],
+ ['March on Washington',1963,'North America','Protest',0,'No','Yes'],['Discovery of penicillin',1928,'Europe','Discovery',0,'No','No'],
+ ['First modern Olympics',1896,'Europe','Sports',1,'No','Yes'],['Collapse of the Soviet Union',1991,'Europe','Political',2,'No','No'],
+ ['Renaissance',1400,'Europe','Cultural',4,'No','No'],['Industrial Revolution',1760,'Europe','Economic',4,'No','No'],
+ ['Panama Canal opens',1914,'North America','Construction',0,'No','Yes'],['Transcontinental railroad',1869,'North America','Construction',0,'No','Yes'],
+ ['Cold War',1947,'Global','War',4,'No','Yes'],['Apollo 13',1970,'Space','Space',1,'No','Yes'],['Sputnik launch',1957,'Space','Space',0,'No','No'],
+ ['Eruption of Mount Vesuvius',79,'Europe','Disaster',0,'No','No'],['1918 flu pandemic',1918,'Global','Disaster',3,'No','Yes'],
+ ['Battle of Gettysburg',1863,'North America','War',1,'Yes','Yes'],['Fall of Constantinople',1453,'Europe','War',2,'Yes','No'],
+ ['Battle of Waterloo',1815,'Europe','War',0,'Yes','No'],['Emancipation Proclamation',1863,'North America','Political',0,'No','Yes'],
+ ['Woodstock',1969,'North America','Cultural',1,'No','Yes'],['Suez Canal opens',1869,'Africa','Construction',0,'No','No'],
+ ['Korean War',1950,'Asia','War',3,'Yes','Yes'],['Vietnam War',1955,'Asia','War',4,'Yes','Yes'],['Boxer Rebellion',1899,'Asia','Revolution',3,'Yes','Yes'],
+ ['End of apartheid',1994,'Africa','Political',0,'No','No'],["Discovery of King Tut's tomb",1922,'Africa','Discovery',0,'No','No'],
+ ['Indian Ocean tsunami',2004,'Asia','Disaster',0,'No','No'],
+].map(([name,year,where,type,len,fight,us])=>({name,year,where,type,len,fight,us}));
+
+const TEAMS=[
+ ['Green Bay Packers','NFL','Midwest',1919,'Green','Person'],['Dallas Cowboys','NFL','Southwest',1960,'Blue','Person'],
+ ['New England Patriots','NFL','Northeast',1960,'Blue','Person'],['Pittsburgh Steelers','NFL','Northeast',1933,'Black','Person'],
+ ['Kansas City Chiefs','NFL','Midwest',1960,'Red','Person'],['San Francisco 49ers','NFL','West',1946,'Red','Person'],
+ ['Chicago Bears','NFL','Midwest',1920,'Blue','Animal'],['Philadelphia Eagles','NFL','Northeast',1933,'Green','Animal'],
+ ['Miami Dolphins','NFL','Southeast',1966,'Teal','Animal'],['Denver Broncos','NFL','West',1960,'Orange','Animal'],
+ ['Las Vegas Raiders','NFL','West',1960,'Black','Person'],['Seattle Seahawks','NFL','West',1976,'Blue','Animal'],
+ ['Buffalo Bills','NFL','Northeast',1960,'Blue','Person'],['Baltimore Ravens','NFL','Northeast',1996,'Purple','Animal'],
+ ['Los Angeles Lakers','NBA','West',1947,'Purple','Other'],['Boston Celtics','NBA','Northeast',1946,'Green','Person'],
+ ['Chicago Bulls','NBA','Midwest',1966,'Red','Animal'],['Golden State Warriors','NBA','West',1946,'Blue','Person'],
+ ['Miami Heat','NBA','Southeast',1988,'Red','Weather'],['New York Knicks','NBA','Northeast',1946,'Blue','Person'],
+ ['San Antonio Spurs','NBA','Southwest',1967,'Black','Object'],['Houston Rockets','NBA','Southwest',1967,'Red','Object'],
+ ['Toronto Raptors','NBA','Canada',1995,'Red','Animal'],['Denver Nuggets','NBA','West',1967,'Blue','Object'],
+ ['Phoenix Suns','NBA','Southwest',1968,'Orange','Weather'],['Dallas Mavericks','NBA','Southwest',1980,'Blue','Person'],
+ ['Milwaukee Bucks','NBA','Midwest',1968,'Green','Animal'],
+ ['New York Yankees','MLB','Northeast',1901,'Blue','Person'],['Boston Red Sox','MLB','Northeast',1901,'Red','Object'],
+ ['Los Angeles Dodgers','MLB','West',1883,'Blue','Person'],['Chicago Cubs','MLB','Midwest',1876,'Blue','Animal'],
+ ['St. Louis Cardinals','MLB','Midwest',1882,'Red','Animal'],['San Francisco Giants','MLB','West',1883,'Orange','Person'],
+ ['Atlanta Braves','MLB','Southeast',1871,'Blue','Person'],['Houston Astros','MLB','Southwest',1962,'Orange','Person'],
+ ['Seattle Mariners','MLB','West',1977,'Blue','Person'],['Toronto Blue Jays','MLB','Canada',1977,'Blue','Animal'],
+ ['Baltimore Orioles','MLB','Northeast',1901,'Orange','Animal'],['Detroit Tigers','MLB','Midwest',1901,'Blue','Animal'],
+ ['Philadelphia Phillies','MLB','Northeast',1883,'Red','Person'],['Texas Rangers','MLB','Southwest',1961,'Blue','Person'],
+ ['Montreal Canadiens','NHL','Canada',1909,'Red','Person'],['Toronto Maple Leafs','NHL','Canada',1917,'Blue','Other'],
+ ['Detroit Red Wings','NHL','Midwest',1926,'Red','Object'],['Boston Bruins','NHL','Northeast',1924,'Black','Animal'],
+ ['Chicago Blackhawks','NHL','Midwest',1926,'Red','Person'],['New York Rangers','NHL','Northeast',1926,'Blue','Person'],
+ ['Pittsburgh Penguins','NHL','Northeast',1967,'Black','Animal'],['Edmonton Oilers','NHL','Canada',1972,'Blue','Person'],
+ ['Tampa Bay Lightning','NHL','Southeast',1992,'Blue','Weather'],['Vegas Golden Knights','NHL','West',2017,'Gold','Person'],
+ ['Philadelphia Flyers','NHL','Northeast',1967,'Orange','Person'],['Seattle Kraken','NHL','West',2021,'Blue','Other'],
+].map(([name,league,region,year,color,mascot])=>({name,league,region,year,color,mascot}));
+
+Object.assign(CATS,{
+ movie:{ tab:'Movie', noun:'movie', items:MOVIES,
+   aliases:{et:'E.T. the Extra-Terrestrial',lotr:'The Lord of the Rings: The Return of the King',returnoftheking:'The Lord of the Rings: The Return of the King',lordoftherings:'The Lord of the Rings: The Return of the King',harrypotter:"Harry Potter and the Sorcerer's Stone",sorcerersstone:"Harry Potter and the Sorcerer's Stone",philosophersstone:"Harry Potter and the Sorcerer's Stone",endgame:'Avengers: Endgame',avengers:'Avengers: Endgame',pirates:'Pirates of the Caribbean: The Curse of the Black Pearl',piratesofthecaribbean:'Pirates of the Caribbean: The Curse of the Black Pearl',darkknight:'The Dark Knight',godfather:'The Godfather',shawshank:'The Shawshank Redemption',lionking:'The Lion King',nemo:'Finding Nemo',walle:'WALL-E',littlemermaid:'The Little Mermaid',snowwhite:'Snow White and the Seven Dwarfs',raiders:'Raiders of the Lost Ark',indianajones:'Raiders of the Lost Ark',missionimpossible:'Mission: Impossible',eeaao:'Everything Everywhere All at Once',bttf:'Back to the Future',silenceofthelambs:'The Silence of the Lambs',breakfastclub:'The Breakfast Club',ferrisbueller:"Ferris Bueller's Day Off",quietplace:'A Quiet Place',wizardofoz:'The Wizard of Oz',soundofmusic:'The Sound of Music',matrix:'The Matrix',exorcist:'The Exorcist'},
+   attrs:[
+     {k:'Released',f:'year',num:{hit:(g,a)=>Math.abs(g-a)<=1, near:(g,a)=>Math.abs(g-a)<=5, fmt:String}},
+     {k:'Genre',f:'genre',rel:pairs([['Action','Adventure'],['Action','Sci-fi'],['Adventure','Fantasy'],['Sci-fi','Fantasy'],['Drama','Romance'],['Comedy','Family'],['Musical','Family'],['Horror','Thriller'],['Drama','Thriller']])},
+     {k:'Rated',f:'rating',ord:RATING},
+     {k:'Animated',f:'anim'},
+     {k:'Best Picture',f:'best'},
+     {k:'Has sequels',f:'series'},
+   ]},
+ drink:{ tab:'Drink', noun:'drink', items:DRINKS,
+   aliases:{boba:'Bubble tea',pearlmilktea:'Bubble tea',soda:'Cola',pop:'Cola',coke:'Cola',seltzer:'Sparkling water',clubsoda:'Sparkling water',oj:'Orange juice',cocoa:'Hot chocolate',shake:'Milkshake',mate:'Yerba mate',cider:'Apple cider',turmericlatte:'Golden milk',frappe:'Frappé',chaitea:'Chai',chailatte:'Chai',mangolassi:'Lassi'},
+   attrs:[
+     {k:'Served',f:'temp',rel:(a,b)=>a==='Either'||b==='Either'},
+     {k:'Caffeine',f:'caf'},
+     {k:'Made from',f:'base',rel:pairs([['Coffee','Tea'],['Tea','Plant'],['Milk','Yogurt'],['Milk','Chocolate'],['Milk','Plant'],['Soda','Water'],['Fruit','Plant']])},
+     {k:'From',f:'home',rel:pairs([['Europe','Middle East'],['Middle East','Asia'],['Europe','Americas']])},
+     {k:'Sweet',f:'sweet'},
+     {k:'Fizzy',f:'fizzy'},
+   ]},
+ event:{ tab:'History', noun:'historical event', items:EVENTS,
+   aliases:{moonlanding:'Moon landing',apollo11:'Moon landing',berlinwall:'Fall of the Berlin Wall',civilwar:'American Civil War',ww1:'World War I',wwi:'World War I',worldwar1:'World War I',ww2:'World War II',wwii:'World War II',worldwar2:'World War II',pearlharbor:'Attack on Pearl Harbor',dday:'D-Day',titanic:'Sinking of the Titanic',goldrush:'California Gold Rush',firstflight:"Wright brothers' first flight",wrightbrothers:"Wright brothers' first flight",lewisandclark:'Lewis and Clark Expedition',teaparty:'Boston Tea Party',chernobyl:'Chernobyl disaster',katrina:'Hurricane Katrina',suffrage:'19th Amendment',womenssuffrage:'19th Amendment',penicillin:'Discovery of penicillin',olympics:'First modern Olympics',fallofrome:'Fall of the Western Roman Empire',sovietunion:'Collapse of the Soviet Union',ussr:'Collapse of the Soviet Union',panamacanal:'Panama Canal opens',railroad:'Transcontinental railroad',vesuvius:'Eruption of Mount Vesuvius',pompeii:'Eruption of Mount Vesuvius',spanishflu:'1918 flu pandemic',gettysburg:'Battle of Gettysburg',waterloo:'Battle of Waterloo',suezcanal:'Suez Canal opens',vietnam:'Vietnam War',korea:'Korean War',apartheid:'End of apartheid',kingtut:"Discovery of King Tut's tomb",tutankhamun:"Discovery of King Tut's tomb",tsunami:'Indian Ocean tsunami',sputnik:'Sputnik launch',columbus:'Columbus reaches the Americas',plague:'Black Death',hastings:'Battle of Hastings',constantinople:'Fall of Constantinople',declaration:'Declaration of Independence'},
+   attrs:[
+     {k:'Year',f:'year',num:{hit:(g,a)=>Math.abs(g-a)<=2, near:(g,a)=>Math.abs(g-a)<=25, fmt:fmtYear}},
+     {k:'Where',f:'where',rel:(a,b)=>a==='Global'||b==='Global'||pairs([...CONT,['Space','At sea']])(a,b)},
+     {k:'Type',f:'type',rel:pairs([['War','Revolution'],['Revolution','Protest'],['Political','Protest'],['Discovery','Exploration'],['Invention','Discovery'],['Space','Exploration'],['Economic','Political'],['Construction','Invention'],['Cultural','Sports'],['Disaster','War']])},
+     {k:'Lasted',f:'len',ord:ELEN},
+     {k:'Fighting',f:'fight'},
+     {k:'US involved',f:'us'},
+   ]},
+ team:{ tab:'Sports team', noun:'sports team', items:TEAMS,
+   aliases:{pack:'Green Bay Packers',pats:'New England Patriots',niners:'San Francisco 49ers',fortyniners:'San Francisco 49ers',habs:'Montreal Canadiens',leafs:'Toronto Maple Leafs',bolts:'Tampa Bay Lightning',dubs:'Golden State Warriors',mavs:'Dallas Mavericks',sox:'Boston Red Sox',jays:'Toronto Blue Jays',os:'Baltimore Orioles',phils:'Philadelphia Phillies',knights:'Vegas Golden Knights',goldenknights:'Vegas Golden Knights',hawks:'Chicago Blackhawks',pens:'Pittsburgh Penguins',fins:'Miami Dolphins'},
+   attrs:[
+     {k:'League',f:'league',rel:pairs([['NFL','NBA'],['NBA','NHL'],['NHL','MLB'],['MLB','NFL']])},
+     {k:'Region',f:'region',rel:pairs([['Northeast','Southeast'],['Northeast','Midwest'],['Southeast','Midwest'],['Southeast','Southwest'],['Midwest','West'],['Southwest','West'],['Northeast','Canada'],['Midwest','Canada']])},
+     {k:'Franchise began',f:'year',num:{hit:(g,a)=>Math.abs(g-a)<=2, near:(g,a)=>Math.abs(g-a)<=15, fmt:String}},
+     {k:'Main color',f:'color',rel:pairs([['Blue','Teal'],['Green','Teal'],['Red','Orange'],['Orange','Gold'],['Black','Purple'],['Red','Purple']])},
+     {k:'Named after',f:'mascot',rel:pairs([['Weather','Other'],['Object','Other'],['Animal','Other']])},
+   ]},
+});
+
 /* ================= COURSES (one per day) ================= */
 const COURSES = [
  {date:'2026-12-04', holes:[
@@ -1992,6 +2137,11 @@ Object.assign(CAT_ICON,{
  chemical:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9"/>',
  seasoning:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l8-8"/>',
  legend:'<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8zM18 15l.9 2.1 2.1.9-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/>'});
+Object.assign(CAT_ICON,{
+ movie:'<path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 9l1.5-4.5 14 2.6L19 9M8 5.2 9.5 8.6M13 6.1l1.5 3"/>',
+ drink:'<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 4c0 1.2 1 1.2 1 2.4M12 4c0 1.2 1 1.2 1 2.4"/>',
+ event:'<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',
+ team:'<path d="M5 3v18M5 4l14 4-14 5"/>'});
 const catIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${CAT_ICON[k]||CAT_ICON.invention}</svg>`;
 const lieOf=(r,g)=>{const c=closenessNum(r,g); return c>=.6?['green','On the green']:c>=.3?['fairway','Fairway']:['rough','Rough'];};
 const closenessNum=(r,g)=>r.attrs.map(a=>evalAttr(a,g,r.ans).st).reduce((t,st)=>t+(st==='hit'?1:st==='near'?.5:0),0)/r.attrs.length;

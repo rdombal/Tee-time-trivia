@@ -1794,9 +1794,9 @@ function captchaToken(){
   return new Promise((res,rej)=>{
     const go=()=>{ let box=document.getElementById('ts-box'); if(!box){ box=document.createElement('div'); box.id='ts-box'; (document.getElementById('crowd')||document.body).appendChild(box); }
       try{ window.turnstile.render(box,{sitekey:SB.site, appearance:'interaction-only', callback:res,
-        'error-callback':()=>rej(new Error('captcha')), 'timeout-callback':()=>rej(new Error('captcha'))}); }catch(e){ rej(e); } };
+        'error-callback':c=>rej(new Error('turnstile error '+c)), 'timeout-callback':()=>rej(new Error('turnstile timeout'))}); }catch(e){ rej(e); } };
     if(window.turnstile) return go();
-    if(!tsLoading) tsLoading=new Promise((ok,bad)=>{ const s=document.createElement('script'); s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async=true; s.onload=ok; s.onerror=bad; document.head.appendChild(s); });
+    if(!tsLoading) tsLoading=new Promise((ok,bad)=>{ const s=document.createElement('script'); s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async=true; s.onload=ok; s.onerror=()=>bad(new Error('turnstile script blocked')); document.head.appendChild(s); });
     tsLoading.then(go,rej);
   });
 }
@@ -1806,7 +1806,7 @@ async function sbSession(){
   if(s && s.r){ const r=await fetch(SB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:sbHead(),body:JSON.stringify({refresh_token:s.r})}); if(r.ok) return saveSess(await r.json()); }
   const token=await captchaToken();
   const r=await fetch(SB.url+'/auth/v1/signup',{method:'POST',headers:sbHead(),body:JSON.stringify({data:{},gotrue_meta_security:{captcha_token:token}})});
-  if(!r.ok) throw new Error('signup '+r.status);
+  if(!r.ok) throw new Error('signup '+r.status+' '+(await r.text()).slice(0,160));
   return saveSess(await r.json());
 }
 async function sendRound(){
@@ -1816,20 +1816,22 @@ async function sendRound(){
   const s=await sbSession();
   const rows=ROUNDS.map(r=>({course_date:COURSE_DATE, hole:r.hole, par:r.par, strokes:Math.min(r.s.score,r.par+3), picked_up:!r.s.won}));
   const res=await fetch(SB.url+'/rest/v1/rounds',{method:'POST',headers:Object.assign(sbHead(s.a),{'Prefer':'return=minimal'}),body:JSON.stringify(rows)});
-  if(!res.ok && res.status!==409) throw new Error('insert '+res.status);
+  if(!res.ok && res.status!==409) throw new Error('insert '+res.status+' '+(await res.text()).slice(0,160));
   try{ localStorage.setItem(key,'1'); }catch(e){}
 }
 async function dayStats(){
   const r=await fetch(SB.url+'/rest/v1/rpc/day_stats',{method:'POST',headers:sbHead(),body:JSON.stringify({d:COURSE_DATE})});
-  if(!r.ok) throw new Error('stats '+r.status); return r.json();
+  if(!r.ok) throw new Error('stats '+r.status+' '+(await r.text()).slice(0,160)); return r.json();
 }
 let crowdFor=null;
 async function fillCrowd(){
   const box=$('#crowd'); if(!box) return;
   const myDate=COURSE_DATE; crowdFor=myDate;
-  try{ await sendRound(); }catch(e){}
-  let st; try{ st=await dayStats(); }catch(e){ st=null; }
+  const dbg=/[?&]debug/.test(location.search), errs=[];
+  try{ await sendRound(); }catch(e){ errs.push('send: '+(e&&e.message||e)); }
+  let st; try{ st=await dayStats(); }catch(e){ st=null; errs.push('stats: '+(e&&e.message||e)); }
   if(crowdFor!==myDate || !document.body.contains(box)) return;
+  if(dbg){ box.hidden=false; box.insertAdjacentHTML('afterbegin',`<small class="cr-wait">Debug · today ${esc(ymd(new Date()))} · course ${esc(myDate)} · sent ${esc(String(localStorage.getItem('ttt:sent:'+myDate)))} · rows ${st?st.length:'none'}${errs.length?' · '+esc(errs.join(' | ')):''}</small>`); if(!st||!st.length) return; }
   if(!st || !st.length){ box.hidden=true; return; }
   const players=Math.max(...st.map(x=>+x.players));
   const rows=ROUNDS.map(r=>{ const x=st.find(y=>+y.hole===r.hole); if(!x) return '';

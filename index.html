@@ -1885,10 +1885,12 @@ async function fillCrowd(){
   const aces=st.reduce((a,x)=>a+(+x.holes_in_one||0),0);
   let tough=null; for(const r of ROUNDS){ const x=st.find(y=>+y.hole===r.hole); if(!x) continue; const v=(+x.avg_strokes)-r.par; if(!tough||v>tough.v) tough={v,name:r.tab}; }
   box.hidden=false;
-  box.innerHTML=`<div class="cr-head"><b>How everyone did today</b><small>${players===1?'1 player so far':`${players} players so far`}${rankHtml?'':` · Field average ${signed(fieldAvg,1)}`}</small>
+  const isToday=myDate===ymd(new Date());
+  const dayLbl=isToday?'today':'on '+new Date(myDate+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  box.innerHTML=`<div class="cr-head"><b>How everyone did ${dayLbl}</b><small>${players===1?'1 player':`${players} players`}${isToday?' so far':''}${rankHtml?'':` · Field average ${signed(fieldAvg,1)}`}</small>
       <div class="cr-legend" aria-hidden="true"><span><i class="u"></i>Under par</span><span><i class="e"></i>Par</span><span><i class="o"></i>Over par</span><span><i style="background:#fff"></i>You</span></div></div>
     ${rankHtml}${rows}
-    <div class="cr-foot">Aces today: <b>${aces}</b>${tough&&players>1?` · Toughest hole: <b>${esc(tough.name)}</b>`:''}</div>`;
+    <div class="cr-foot">Aces${isToday?' today':''}: <b>${aces}</b>${tough&&players>1?` · Toughest hole: <b>${esc(tough.name)}</b>`:''}</div>`;
 }
 
 function renderSummary(){

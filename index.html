@@ -87,6 +87,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .sugg button:hover{background:var(--tile)}
 .sugg button[aria-selected="true"]{background:#2a4a33;box-shadow:inset 3px 0 0 #f2c94c}
 .sugg button:active{background:#2f5539}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.howto-sub{font-size:1rem;margin:16px 0 4px}
+.howto-cond{margin:0 0 6px;color:#a9bfb0;font-size:.92rem}
+.howto-conds{margin:0 0 12px;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.cond-line{font-size:.82rem;color:#a9bfb0;text-align:center;margin:8px 0 0}
+.cond-line b{color:var(--ink);font-weight:600}
+.cchip{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;color:#cfe0d3;background:#1f3326;border:1px solid #29402f;border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.cchip small{font-weight:400;color:#a9bfb0;font-size:.78rem}
+.cc-faded{font-size:.8rem;color:#a9bfb0;margin:8px 0 0}
+.cc-blind{color:#a9bfb0;font-size:1.05rem;line-height:1.4;margin:6px 0 0}
+.fogword{filter:blur(5px);opacity:.8;user-select:none;-webkit-user-select:none}
+.sugg .scat{color:#a9bfb0;font-size:.75rem;margin-left:8px}
 .guess-wrap .pick-ok{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600;color:#bfe5c8;pointer-events:none}
 .guess-wrap .pick-ok svg{width:16px;height:16px;stroke:#5fb47a;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .guess-form input.picked{border-color:#5fb47a;background:#1c3324;padding-right:84px;font-weight:600}
@@ -382,6 +394,7 @@ header{align-items:center;flex-wrap:nowrap}
     <button class="help-btn" id="helpBtn" type="button" aria-label="How to play">?</button></div>
   </header>
   <div class="tabs" role="tablist" id="tabs"></div>
+  <p class="cond-line" id="condline" hidden></p>
   <section class="panel" id="panel"></section>
   <dialog class="howto" id="howto" aria-labelledby="howtoTitle">
     <h2 id="howtoTitle">How to play</h2>
@@ -392,6 +405,13 @@ header{align-items:center;flex-wrap:nowrap}
       <li><b>Stuck?</b> Your caddie will give you a hint for one stroke, or you can pick up.</li>
     </ol>
     <p class="howto-note">Three holes a day. Under par posts in red.</p>
+    <h3 class="howto-sub">Course conditions</h3>
+    <p class="howto-cond">Some days, one hole plays under special conditions. It's marked under the hole tabs.</p>
+    <ul class="howto-conds">
+      <li><b>🌫️ Fog.</b> The category stays hidden until your first miss. Every answer from every category is on the list.</li>
+      <li><b>🌙 Night golf.</b> Only your newest clue stays lit. Earlier clues fade, so remember what you've read.</li>
+      <li><b>🏌️ Blind tee shot.</b> Your first swing comes with no clue, just the category.</li>
+    </ul>
     <form method="dialog"><button class="btn" type="submit">Tee off</button></form>
   </dialog>
   <div id="summary" hidden></div>
@@ -1922,7 +1942,7 @@ function courseFor(key){
 const NO_MULL_FROM='2026-12-10'; // mulligans retired from this course on (past saves still count)
 let ROUNDS=[], cur=0, mulliganUsed=false, COURSE_DATE='', restoring=false;
 const saveKey=()=>'ttt:'+COURSE_DATE+':'+fnv(ROUNDS.map(r=>r.answer).join('|')).toString(36);
-function save(){ if(restoring) return; try{ localStorage.setItem(saveKey(), JSON.stringify({mull:mulliganUsed, rounds:ROUNDS.map(r=>({log:r.s.log.map(e=>e.t==='c'?'c':e.g.name), mullIdx:r.s.mullIdx, done:r.s.done, won:r.s.won}))})); }catch(e){} }
+function save(){ if(restoring) return; try{ localStorage.setItem(saveKey(), JSON.stringify({mull:mulliganUsed, rounds:ROUNDS.map(r=>({log:r.s.log.map(e=>e.t==='c'?'c':(inCat(r,e.g)?e.g.name:{n:e.g.name,c:e.g._cat})), mullIdx:r.s.mullIdx, done:r.s.done, won:r.s.won}))})); }catch(e){} }
 function loadSave(){ try{ return JSON.parse(localStorage.getItem(saveKey())||'null'); }catch(e){ return null; } }
 async function restore(saved){
   if(!saved||!Array.isArray(saved.rounds)) return;
@@ -1932,7 +1952,7 @@ async function restore(saved){
     r.view.instant=true;
     for(const e of (sv.log||[])){
       if(e==='c'){ s.caddie++; s.log.push({t:'c'}); continue; }
-      const g=r.items.find(x=>x.name===e); if(!g) continue;
+      const g=typeof e==='object'?allItems().find(x=>x.name===e.n&&x._cat===e.c):r.items.find(x=>x.name===e); if(!g) continue;
       const shot=planShot(r,g); await r.view.shoot(shot.to,shot.lie);
       s.guesses.push(g); s.log.push({t:'g',g}); if(g!==r.ans) r.view.addMark(s.guesses.filter(x=>x!==r.ans).length, lieOf(r,g)[0]);
       if(s.guesses.length-1===sv.mullIdx){ s.mullIdx=sv.mullIdx; await r.view.rewind(); }
@@ -1954,6 +1974,8 @@ function start(){
     r.ans=c.items.find(x=>x.name===h.answer); r.hole=i+1; r.cap=r.par+3;
     r.s={guesses:[],log:[],caddie:0,mullIdx:-1,done:false,won:false,score:null,msg:'',mc:'msg'}; r.view=makeView(r); return r; });
   COURSE_DATE=course.date; cur=0;
+  { const ch=ROUNDS.filter(r=>r.cond&&COND[r.cond]); const el=$('#condline');
+    if(el){ el.hidden=!ch.length; el.innerHTML=ch.length?"Today's conditions: "+ch.map(r=>`${COND[r.cond].icon} <b>${COND[r.cond].name}</b> on hole ${r.hole}`).join(' · '):''; } }
   restore(loadSave()).then(render);
 }
 
@@ -1968,10 +1990,27 @@ const esc = t => String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 const norm = x => x.toLowerCase().replace(/[^a-z]/g,'');
 function findItem(r, raw){
+  if(raw && typeof raw==='object') return raw;
   const k=norm(raw); if(!k) return null;
+  if(fogged(r)){ const own=findItem({...r,cond:null}, raw); if(own) return own; allItems(); if(ALL_ALIAS[k]) return ALL_ALIAS[k];
+    return ALL_ITEMS.find(i=>{const n=norm(i.name); return n===k || n===k+'s' || n+'s'===k || n===k.replace(/es$/,'');})||null; }
   if(r.aliases[k]) return r.items.find(i=>i.name===r.aliases[k]);
   return r.items.find(i=>{const n=norm(i.name); return n===k || n===k+'s' || n+'s'===k || n===k.replace(/es$/,'');});
 }
+const COND={
+  fog:{icon:'🌫️',name:'Fog',chip:'category shows after your first miss'},
+  night:{icon:'🌙',name:'Night golf',chip:'only your newest clue is lit'},
+  blind:{icon:'🏌️',name:'Blind tee shot',chip:'first swing, no clue'},
+};
+const fogged=r=> r.cond==='fog' && !r.s.done && wrongs(r)===0;
+const shownCount=r=> r.s.done ? r.clues.length : Math.min(r.clues.length, wrongs(r)+(r.cond==='blind'?0:1));
+let ALL_ITEMS=null, ALL_ALIAS=null;
+function allItems(){ if(ALL_ITEMS) return ALL_ITEMS; ALL_ITEMS=[]; ALL_ALIAS={};
+  for(const [k,c] of Object.entries(CATS)){ c.items.forEach(it=>{ if(!it._cat) Object.defineProperty(it,'_cat',{value:c.tab}); ALL_ITEMS.push(it); });
+    for(const [a,n] of Object.entries(c.aliases||{})){ const it=c.items.find(i=>i.name===n); if(it&&!ALL_ALIAS[a]) ALL_ALIAS[a]=it; } }
+  return ALL_ITEMS; }
+const poolOf=r=> fogged(r) ? allItems() : r.items;
+const inCat=(r,g)=> r.items.includes(g);
 function evalAttr(a, g, ans){
   const gv=g[a.f], av=ans[a.f];
   if(a.num && (gv==null || av==null)) return {st: gv===av?'hit':'miss', v:a.num.fmt(gv)};
@@ -1980,10 +2019,12 @@ function evalAttr(a, g, ans){
   return {st: gv===av?'hit':(a.rel&&a.rel(gv,av))?'near':'miss', v:gv};
 }
 
+const tabLabel=r=> fogged(r) ? `<span class="fogword" aria-hidden="true">Category</span><span class="sr-only">Hole ${r.hole}, category hidden by fog</span>` : (r.cond&&!r.s.done?`${COND[r.cond].icon} `:'')+r.tab;
+const tabText=r=> fogged(r) ? `Hole ${r.hole}` : r.tab;
 function renderTabs(){
   $('#tabs').innerHTML = ROUNDS.map((r,i)=>{
     const s=r.s, dd=s.done?s.score-r.par:0; const status = s.done ? (s.won?(()=>{const pm=pencilSvg(s.score,r.par); return `<span class="tmark"><span class="pencil xs ${pm.cls}">${pm.svg}<span>${s.score}</span></span><span class="${dd<0?'u':dd>0?'o':''}">${holeName(s.score,r.par)}</span></span>`;})():'<span>Picked up</span>') : `Hole ${r.hole} · Par ${r.par}`;
-    return `<button class="tab" role="tab" aria-selected="${i===cur}" data-i="${i}">${r.tab}<small>${status}</small></button>`;
+    return `<button class="tab" role="tab" aria-selected="${i===cur}" data-i="${i}">${tabLabel(r)}<small>${status}</small></button>`;
   }).join('');
   $('#tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render();});
 }
@@ -1991,7 +2032,7 @@ function renderTabs(){
 function render(){
   renderTabs();
   const r=ROUNDS[cur], s=r.s, st=strokes(s);
-  const nClues = s.done?r.clues.length:Math.min(r.clues.length, 1 + wrongs(r));
+  const nClues = shownCount(r);
   const pips=[...Array(r.cap)].map((_,i)=>`<span class="pip${i<st?(i>=r.par?' over':''):' off'}${i===r.par-1?' parline':''}"></span>`).join('');
   const last = s.guesses[s.guesses.length-1];
   const canMull = COURSE_DATE < NO_MULL_FROM && !s.done && !mulliganUsed && last && last!==r.ans && s.mullIdx<0;
@@ -2000,10 +2041,15 @@ function render(){
   const shots = misses.map((g,i)=>{ const [cls,txt]=lieOf(r,g); const mull=s.guesses.indexOf(g)===s.mullIdx;
     return `<span class="shot ${cls}${mull?' mull':''}"><span class="num">${i+1}</span>${esc(g.name)}<span class="lie-t">${mull?'Mulligan':txt}</span></span>`; }).join('');
   const shown=r.clues.slice(0,nClues), nowIdx=s.done?-1:shown.length-1;
-  const clueCard = `<div class="cluecard" aria-live="polite">
-      ${s.done?`<details class="cc-done"><summary><span>${s.won?`Holed on clue ${Math.min(r.clues.length,1+wrongs(r))}`:'Picked up'}</span><span class="of">See all ${r.clues.length} clues</span></summary><ol class="cc-prev">${shown.map((c,i)=>`<li><span class="n">${i+1}</span><span>${esc(c)}</span></li>`).join('')}</ol></details>`
-      :`<div class="cc-head"><span class="squig red">Clue ${shown.length}<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8C30 3 55 10 85 6S140 3 168 7 190 6 198 5"/></svg></span><span class="of">${shown.length===r.clues.length?'Last clue':`of ${r.clues.length}`}</span></div><p class="cc-now">${esc(shown[nowIdx])}</p>
-      ${shown.length>1?`<ol class="cc-prev">${shown.slice(0,-1).map((c,i)=>`<li><span class="n">${i+1}</span><span>${esc(c)}</span></li>`).join('')}</ol>`:''}`}
+  const chip = r.cond&&!s.done ? `<div class="cchip">${COND[r.cond].icon} ${COND[r.cond].name} <small>· ${r.cond==='fog'&&!fogged(r)?'fog lifted':COND[r.cond].chip}</small></div>` : '';
+  const sq=t=>`<span class="squig red">${t}<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8C30 3 55 10 85 6S140 3 168 7 190 6 198 5"/></svg></span>`;
+  const prevList = (s.done||r.cond!=='night') && shown.length>1 ? `<ol class="cc-prev">${shown.slice(0,-1).map((c,i)=>`<li><span class="n">${i+1}</span><span>${esc(c)}</span></li>`).join('')}</ol>` : '';
+  const faded = !s.done && r.cond==='night' && shown.length>1 ? `<p class="cc-faded">${shown.length-1} earlier clue${shown.length-1===1?' has':'s have'} faded</p>` : '';
+  const live = !s.done && shown.length===0
+    ? `<div class="cc-head">${sq('Tee shot')}<span class="of">Category: ${esc(r.tab)}</span></div><p class="cc-blind">No clue on this one. Take your best guess. Your first clue appears after this swing.</p>`
+    : `<div class="cc-head">${sq('Clue '+shown.length)}<span class="of">${shown.length===r.clues.length?'Last clue':`of ${r.clues.length}`}</span></div><p class="cc-now">${esc(shown[shown.length-1])}</p>${faded}${prevList}`;
+  const clueCard = `<div class="cluecard" aria-live="polite">${chip}
+      ${s.done?`<details class="cc-done"><summary><span>${s.won?(r.cond==='blind'&&wrongs(r)===0?'Holed on the blind tee shot':`Holed on clue ${Math.min(r.clues.length,wrongs(r)+(r.cond==='blind'?0:1))}`):'Picked up'}</span><span class="of">See all ${r.clues.length} clues</span></summary><ol class="cc-prev">${shown.map((c,i)=>`<li><span class="n">${i+1}</span><span>${esc(c)}</span></li>`).join('')}</ol></details>`:live}
       ${s.caddie?`<div class="cc-tip">Caddie: ${esc(caddieHint(r))} <span class="tag">+1</span></div>`:''}
     </div>`;
   const next = ROUNDS.findIndex(x=>!x.s.done);
@@ -2016,9 +2062,9 @@ function render(){
     <div id="holeSlot"></div>
     ${shots?`<div class="shots" aria-label="Your shots">${shots}</div>`:''}
     ${s.done?'':`<form class="guess-form" id="gf" autocomplete="off">
-      <div class="guess-wrap"><input id="guess" placeholder="Start typing ${/^[aeiou]/i.test(r.noun)?'an':'a'} ${r.noun}" aria-label="Your guess" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sugg"><ul class="sugg" id="sugg" role="listbox" hidden></ul></div>
+      <div class="guess-wrap"><input id="guess" placeholder="${fogged(r)?'Start typing anything':`Start typing ${/^[aeiou]/i.test(r.noun)?'an':'a'} ${r.noun}`}" aria-label="Your guess" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sugg"><ul class="sugg" id="sugg" role="listbox" hidden></ul></div>
       <button class="btn" type="submit">Swing <span class="snum">· ${st+1}</span></button></form>
-      <p class="hint">Type 3 letters to see matching ${r.noun==='body part'?'body parts':r.noun.endsWith('y')?r.noun.slice(0,-1)+'ies':r.noun+'s'}</p>
+      <p class="hint">${fogged(r)?'Fog is in. Every category is on the list':`Type 3 letters to see matching ${r.noun==='body part'?'body parts':r.noun.endsWith('y')?r.noun.slice(0,-1)+'ies':r.noun+'s'}`}</p>
       <div class="row">
         <button class="btn ghost small" id="caddie" type="button" ${canCaddie?'':'disabled'}>Caddie hint +1</button>
         ${canMull?`<button class="btn ghost small" id="mull" type="button" title="One per day">Mulligan</button>`:''}
@@ -2031,12 +2077,12 @@ function render(){
         <p class="fc-why">${esc(r.explain)}</p>
         <div class="fc-fact"><span class="fc-chip">Fun fact</span><p>${esc(String(r.fact).replace(/^Fun fact:\s*/i,'').replace(/^./,c=>c.toUpperCase()))}</p></div>
       </div>
-      ${next>=0?`<div class="row"><button class="btn" id="next" type="button">Next hole: ${ROUNDS[next].tab} →</button></div>`:''}`:''}`;
+      ${next>=0?`<div class="row"><button class="btn" id="next" type="button">Next hole: ${esc(tabText(ROUNDS[next]))} →</button></div>`:''}`:''}`;
   if(!s.done){
     const inp=$('#guess'), list=$('#sugg'), swingBtn=$('#gf .btn'); let opts=[], act=-1;
     const finePtr=matchMedia('(pointer:fine)').matches;
-    const unpick=()=>{ inp.classList.remove('picked'); swingBtn.classList.remove('ready'); $('#pickOk')?.remove(); };
-    const pick=o=>{ inp.value=o.name; list.hidden=true; list.innerHTML=''; inp.setAttribute('aria-expanded','false'); document.body.classList.remove('typing');
+    const unpick=()=>{ inp._pick=null; inp.classList.remove('picked'); swingBtn.classList.remove('ready'); $('#pickOk')?.remove(); };
+    const pick=o=>{ inp.value=o.name; inp._pick=o; list.hidden=true; list.innerHTML=''; inp.setAttribute('aria-expanded','false'); document.body.classList.remove('typing');
       inp.classList.add('picked'); if(!$('#pickOk')) inp.insertAdjacentHTML('afterend','<span class="pick-ok" id="pickOk" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Picked</span>');
       if(s.msg){ s.msg=''; s.mc='msg'; $('#msg').textContent=''; }
       swingBtn.classList.remove('ready'); void swingBtn.offsetWidth; swingBtn.classList.add('ready'); inp.blur(); };
@@ -2044,19 +2090,20 @@ function render(){
       const q=norm(inp.value); opts=[]; act=-1;
       const used=new Set(s.guesses);
       const draw=(items,head)=>{ opts=items;
-        list.innerHTML = head + items.map((o,i)=>`<li><button type="button" role="option" data-i="${i}" aria-selected="${i===act}" ${used.has(o)?'disabled':''}><span>${hl(o.name)}</span>${used.has(o)?'<small>Guessed</small>':''}</button></li>`).join('');
+        list.innerHTML = head + items.map((o,i)=>`<li><button type="button" role="option" data-i="${i}" aria-selected="${i===act}" ${used.has(o)?'disabled':''}><span>${hl(o.name)}${fogged(r)?`<span class="scat">${esc(o._cat||'')}</span>`:''}</span>${used.has(o)?'<small>Guessed</small>':''}</button></li>`).join('');
         list.hidden=false; inp.setAttribute('aria-expanded','true'); document.body.classList.add('typing');
         list.querySelectorAll('button').forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>{ if(!b.disabled) pick(opts[+b.dataset.i]); }; }); };
       const hl=name=>{ const t=inp.value.trim(); if(!t) return esc(name); const i=name.toLowerCase().indexOf(t.toLowerCase()); return i<0?esc(name):esc(name.slice(0,i))+'<mark>'+esc(name.slice(i,i+t.length))+'</mark>'+esc(name.slice(i+t.length)); };
       if(q.length<3){ list.hidden=true; list.innerHTML=''; inp.setAttribute('aria-expanded','false'); document.body.classList.remove('typing'); return; }
       const starts=[], has=[];
-      r.items.forEach(it=>{ const n=norm(it.name); const w=it.name.toLowerCase().split(/[\s-]+/).map(norm);
+      poolOf(r).forEach(it=>{ const n=norm(it.name); const w=it.name.toLowerCase().split(/[\s-]+/).map(norm);
         if(n.startsWith(q)||w.some(x=>x.startsWith(q))) starts.push(it); else if(n.includes(q)) has.push(it); });
-      Object.entries(r.aliases).forEach(([k,v])=>{ if(k.startsWith(q)){ const it=r.items.find(i=>i.name===v); if(it&&!starts.includes(it)&&!has.includes(it)) starts.push(it);} });
+      if(fogged(r)){ allItems(); Object.entries(ALL_ALIAS).forEach(([k,it])=>{ if(k.startsWith(q)&&!starts.includes(it)&&!has.includes(it)) starts.push(it); }); }
+      else Object.entries(r.aliases).forEach(([k,v])=>{ if(k.startsWith(q)){ const it=r.items.find(i=>i.name===v); if(it&&!starts.includes(it)&&!has.includes(it)) starts.push(it);} });
       starts.sort((a,b)=>(norm(a.name).startsWith(q)?0:1)-(norm(b.name).startsWith(q)?0:1));
       const found=[...starts,...has].slice(0,8);
       act=finePtr?found.findIndex(o=>!used.has(o)):-1;
-      draw(found, found.length?'':`<li class="none">No ${r.noun} on the list matches that</li>`);
+      draw(found, found.length?'':`<li class="none">${fogged(r)?'Nothing on the list matches that':`No ${r.noun} on the list matches that`}</li>`);
     };
     const move=dir=>{ if(!opts.length) return; if(act<0) act=-1+(dir<0?opts.length+1:0); let i=act; do{ i=(i+dir+opts.length)%opts.length; }while(s.guesses.includes(opts[i])&&i!==act); act=i;
       list.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===act)); list.querySelectorAll('button')[act]?.scrollIntoView({block:'nearest'}); };
@@ -2065,9 +2112,9 @@ function render(){
     inp.onclick=()=>{ if(inp.classList.contains('picked')){ inp.select(); return; } if(list.hidden) show(); };
     inp.onkeydown=e=>{ if(e.key==='ArrowDown'){e.preventDefault();move(1);} else if(e.key==='ArrowUp'){e.preventDefault();move(-1);} else if(e.key==='Escape'){list.hidden=true;} };
     $('#gf').onsubmit=e=>{ e.preventDefault(); const hi=!list.hidden&&act>=0?opts[act]:null;
-      if(!hi && !findItem(r,inp.value)){ const live=opts.filter(o=>!s.guesses.includes(o)); if(!list.hidden && live.length===1) return guess(live[0].name);
+      if(!hi && !findItem(r,inp.value)){ const live=opts.filter(o=>!s.guesses.includes(o)); if(!list.hidden && live.length===1) return guess(live[0]);
         if(!list.hidden && live.length>1){ s.mc='msg'; s.msg='Tap an answer in the list to pick it. No stroke added'; $('#msg').className='msg'; $('#msg').textContent=s.msg; return; } }
-      guess(hi?hi.name:inp.value); };
+      guess(hi||(inp._pick&&inp._pick.name===inp.value?inp._pick:inp.value)); };
 
     $('#giveup').onclick=()=>{ if(busy) return; finish(false); r.view.pickUp(); };
     $('#caddie').onclick=()=>{ if(!canCaddie||busy) return; r.view.caddie(); s.caddie++; s.log.push({t:'c'}); s.mc='msg'; s.msg=''; render(); };
@@ -2116,7 +2163,7 @@ function caddieLine(r){
   if(!lastE) return pick('tee',0);
   if(lastE.t==='c') return pick('hint',st);
   if(s.mullIdx>=0 && s.guesses.length-1===s.mullIdx) return pick('mull',st);
-  const nc=1+wrongs(r), L=r.clues.length;
+  const nc=shownCount(r), L=r.clues.length;
   if(nc===L) return pick('last',st);
   if(nc>L) return pick(s.caddie?'noclues':'noclues_hint',st);
   if(st>=r.par) return pick('overpar',st);
@@ -2146,7 +2193,7 @@ Object.assign(CAT_ICON,{
  team:'<path d="M5 3v18M5 4l14 4-14 5"/>'});
 const catIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${CAT_ICON[k]||CAT_ICON.invention}</svg>`;
 const lieOf=(r,g)=>{const c=closenessNum(r,g); return c>=.6?['green','On the green']:c>=.3?['fairway','Fairway']:['rough','Rough'];};
-const closenessNum=(r,g)=>r.attrs.map(a=>evalAttr(a,g,r.ans).st).reduce((t,st)=>t+(st==='hit'?1:st==='near'?.5:0),0)/r.attrs.length;
+const closenessNum=(r,g)=>!inCat(r,g)?0:r.attrs.map(a=>evalAttr(a,g,r.ans).st).reduce((t,st)=>t+(st==='hit'?1:st==='near'?.5:0),0)/r.attrs.length;
 
 function makeView(r){
   const L=holeLength(r), lay=seeded(fnv(r.answer+'layout'));
@@ -2288,7 +2335,7 @@ function planShot(r,g){
 let busy=false;
 
 function guess(raw){
-  const r=ROUNDS[cur], s=r.s; if(s.done||!raw.trim()) return;
+  const r=ROUNDS[cur], s=r.s; if(s.done||!raw||(typeof raw==='string'&&!raw.trim())) return;
   const g=findItem(r,raw);
   if(!g){ s.mc='msg bad'; s.msg=`That one isn't on the list. Keep typing to see suggestions`; render(); return; }
   if(s.guesses.includes(g)){ s.mc='msg'; s.msg='Already guessed, no stroke added'; render(); return; }
@@ -2335,7 +2382,7 @@ function celebrate(n=40){
   document.body.appendChild(box); setTimeout(()=>box.remove(),3200);
 }
 
-const closeness=(r,g)=>{ const v=r.attrs.map(a=>evalAttr(a,g,r.ans).st).reduce((t,st)=>t+(st==='hit'?1:st==='near'?.5:0),0)/r.attrs.length; return v>=.6?'h':v>=.3?'w':''; };
+const closeness=(r,g)=>{ if(!inCat(r,g)) return ''; const v=r.attrs.map(a=>evalAttr(a,g,r.ans).st).reduce((t,st)=>t+(st==='hit'?1:st==='near'?.5:0),0)/r.attrs.length; return v>=.6?'h':v>=.3?'w':''; };
 function strokesOf(r){
   const s=r.s, out=[];
   s.log.forEach(e=>{

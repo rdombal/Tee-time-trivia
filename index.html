@@ -1906,7 +1906,8 @@ function addMoreAnswers(date){
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function pickCourse(){
   const m = /^#d(\d{4})(\d{2})(\d{2})$/.exec(location.hash);
-  return courseFor(m ? `${m[1]}-${m[2]}-${m[3]}` : ymd(new Date()));
+  const today=ymd(new Date()), key=m?`${m[1]}-${m[2]}-${m[3]}`:today;
+  return courseFor(key>today?today:key); // future dates open today's course
 }
 function courseFor(key){
   let c = COURSES.find(x=>x.date===key);

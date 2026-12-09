@@ -1918,6 +1918,7 @@ function courseFor(key){
   return c;
 }
 
+const NO_MULL_FROM='2026-12-10'; // mulligans retired from this course on (past saves still count)
 let ROUNDS=[], cur=0, mulliganUsed=false, COURSE_DATE='', restoring=false;
 const saveKey=()=>'ttt:'+COURSE_DATE+':'+fnv(ROUNDS.map(r=>r.answer).join('|')).toString(36);
 function save(){ if(restoring) return; try{ localStorage.setItem(saveKey(), JSON.stringify({mull:mulliganUsed, rounds:ROUNDS.map(r=>({log:r.s.log.map(e=>e.t==='c'?'c':e.g.name), mullIdx:r.s.mullIdx, done:r.s.done, won:r.s.won}))})); }catch(e){} }
@@ -1992,7 +1993,7 @@ function render(){
   const nClues = s.done?r.clues.length:Math.min(r.clues.length, 1 + wrongs(r));
   const pips=[...Array(r.cap)].map((_,i)=>`<span class="pip${i<st?(i>=r.par?' over':''):' off'}${i===r.par-1?' parline':''}"></span>`).join('');
   const last = s.guesses[s.guesses.length-1];
-  const canMull = !s.done && !mulliganUsed && last && last!==r.ans && s.mullIdx<0;
+  const canMull = COURSE_DATE < NO_MULL_FROM && !s.done && !mulliganUsed && last && last!==r.ans && s.mullIdx<0;
   const canCaddie = !s.done && s.caddie===0 && st < r.cap-1;
   const misses = s.guesses.filter(g=>g!==r.ans);
   const shots = misses.map((g,i)=>{ const [cls,txt]=lieOf(r,g); const mull=s.guesses.indexOf(g)===s.mullIdx;

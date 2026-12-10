@@ -427,15 +427,25 @@ header #statsBtn,header #helpBtn{width:40px;height:40px}
 .cr-foot{font-size:.82rem;color:#a9bfb0;border-top:1px solid var(--line);padding-top:10px}
 .cr-foot b{color:var(--ink);font-weight:600}
 #ts-box:empty{display:none}
+
+/* header: wordmark + buttons on one row, date line under */
+header{flex-wrap:wrap!important;align-items:center;row-gap:6px;column-gap:12px}
+header .wordmark{font-size:clamp(1.55rem,7.4vw,2rem)!important;gap:8px;min-width:0}
+header .hdr-right{gap:8px;flex:none}
+header #statsBtn,header #helpBtn{width:42px;height:42px}
+header .date{order:3;flex:0 0 100%;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:0;font-size:.9rem;line-height:1.2;white-space:normal}
+header #coursepar{font-size:.9rem;opacity:.85}
+header #coursepar::before{content:" · ";white-space:pre}
 </style>
 </head><body>
 
 <main class="wrap">
   <header>
     <h1 class="wordmark"><svg class="wm-flag" viewBox="0 0 20 30" aria-hidden="true"><line x1="3" y1="2" x2="3" y2="28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 3l13 4.5L4 12z" fill="var(--flag)"/></svg>Tee Time Trivia</h1>
-    <div class="hdr-right"><div class="date"><span id="date"></span><span id="coursepar"></span></div>
+    <div class="hdr-right">
     <button class="help-btn" id="statsBtn" type="button" aria-label="Your stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V13M12 20V5M18 20v-9"/></svg></button>
     <button class="help-btn" id="helpBtn" type="button" aria-label="How to play">?</button></div>
+    <div class="date"><span id="date"></span><span id="coursepar"></span></div>
   </header>
   <div class="tabs" role="tablist" id="tabs"></div>
   <p class="cond-line" id="condline" hidden></p>

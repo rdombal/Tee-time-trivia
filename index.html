@@ -1983,6 +1983,7 @@ function addMoreAnswers(date){
 
 /* ================= Pick today's course ================= */
 const ARCHIVE_FROM='2026-12-04'; // first course; the past-courses list starts here
+const courseNo=k=>{ const [y,m,d]=k.split('-').map(Number), [y0,m0,d0]=ARCHIVE_FROM.split('-').map(Number); return Math.round((Date.UTC(y,m-1,d)-Date.UTC(y0,m0-1,d0))/864e5)+1; }; // Dec 4 = #1
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function pickCourse(){
   const m = /^#d(\d{4})(\d{2})(\d{2})$/.exec(location.hash);
@@ -2029,7 +2030,7 @@ function start(){
   addMoreAnswers(course.date);
   const [y,mo,d]=course.date.split('-').map(Number), day=new Date(y,mo-1,d);
   $('#date').textContent = day.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-  $('#coursepar').textContent = `Par ${course.holes.reduce((a,h)=>a+h.par,0)}`;
+  $('#coursepar').textContent = `Course #${courseNo(course.date)} · Par ${course.holes.reduce((a,h)=>a+h.par,0)}`;
   ROUNDS = course.holes.map((h,i)=>{ const c=CATS[h.cat]; const r={...c,...h};
     r.ans=c.items.find(x=>x.name===h.answer); r.hole=i+1; r.cap=r.par+3;
     r.s={guesses:[],log:[],caddie:0,mullIdx:-1,done:false,won:false,score:null,msg:'',mc:'msg'}; r.view=makeView(r); return r; });
@@ -2507,7 +2508,7 @@ function openArchive(){
     const right = p ? `<span class="s ${p.v<0?'under':''}">${toParTxt(p.v)}<small>${p.live?'Played live':'Played'}</small></span>`
       : sv&&Array.isArray(sv.rounds)&&sv.rounds.length&&sv.rounds.every(x=>x.done) ? `<span class="play">View card</span>`
       : `<span class="play">${sv?'Resume':'Play'} →</span>`;
-    items.push(`<li><a href="#d${k.replace(/-/g,'')}"><span><span class="d">${esc(dayLabel(k))}</span><span class="c">${esc(cats)} · par ${par}</span></span>${right}</a></li>`);
+    items.push(`<li><a href="#d${k.replace(/-/g,'')}"><span><span class="d">#${courseNo(k)} · ${esc(dayLabel(k))}</span><span class="c">${esc(cats)} · par ${par}</span></span>${right}</a></li>`);
   }
   $('#archList').innerHTML=items.length?items.join(''):'<li class="arch-empty">No past courses yet. Check back tomorrow.</li>';
   $('#archive').showModal();

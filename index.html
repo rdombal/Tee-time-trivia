@@ -437,6 +437,22 @@ header #statsBtn,header #helpBtn{width:42px;height:42px}
 header .date{order:3;flex:0 0 100%;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:0;font-size:.9rem;line-height:1.2;white-space:normal}
 header #coursepar{font-size:.9rem;opacity:.85}
 header #coursepar::before{content:" · ";white-space:pre}
+/* Home Screen move */
+.a2hs{margin-top:14px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--tile);display:flex;flex-direction:column;gap:10px}
+.a2hs b{display:block;font-family:var(--display);font-weight:600;font-size:1.15rem}
+.a2hs span{color:var(--muted);font-size:.92rem}
+.a2hs-btns{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:8px 2px;color:var(--muted);font:500 .9rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.import-bar{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--tile);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.import-bar span{color:var(--muted);font-size:.92rem}
+.mv-steps{margin:0 0 14px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.mv-code{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:var(--tile);margin:0 0 6px}
+.mv-code .btn{width:auto;flex:none;margin:0}
+.mv-code b{white-space:nowrap;font-family:var(--display);font-weight:600;font-size:1.6rem;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.mv-msg{color:var(--muted);font-size:.88rem;margin:0 0 14px;min-height:1.2em}
+.mv-input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 1.3rem var(--display);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+.mv-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.st-move{margin:4px 0 12px;text-align:center}
 </style>
 </head><body>
 
@@ -448,6 +464,8 @@ header #coursepar::before{content:" · ";white-space:pre}
     <button class="help-btn" id="helpBtn" type="button" aria-label="How to play">?</button></div>
     <div class="date"><span id="date"></span><span id="coursepar"></span></div>
   </header>
+  <div class="import-bar" id="importBar" hidden><div><b>Played in Safari before?</b><br><span>Bring your stats and streak over to this app.</span></div>
+    <div class="a2hs-btns"><button class="btn small" type="button" id="importPaste">Paste my code</button><button class="linkbtn" type="button" id="importNo">No thanks</button></div></div>
   <div class="tabs" role="tablist" id="tabs"></div>
   <p class="cond-line" id="condline" hidden></p>
   <p class="arch-banner" id="archbanner" hidden></p>
@@ -479,7 +497,29 @@ header #coursepar::before{content:" · ";white-space:pre}
   <dialog class="howto" id="stats" aria-labelledby="statsTitle">
     <h2 id="statsTitle">Your stats</h2>
     <div id="statsBody"></div>
+    <p class="st-move" id="moveLink" hidden><button class="linkbtn" type="button"></button></p>
     <form method="dialog"><button class="btn" type="submit">Close</button></form>
+  </dialog>
+  <dialog class="howto" id="moveDlg" aria-labelledby="moveTitle">
+    <h2 id="moveTitle">Add to your Home Screen</h2>
+    <p class="howto-note" style="margin-top:0">On iPhone, the Home Screen app keeps its own stats. This code brings yours along.</p>
+    <div class="mv-code"><b id="mvCode">····-····</b><button class="btn small ghost" type="button" id="mvCopy">Copy</button></div>
+    <p class="mv-msg" id="mvMsg" aria-live="polite">Getting your code…</p>
+    <ol class="mv-steps">
+      <li>Tap <b>Share</b> in Safari (on newer iPhones it's under the <b>•••</b> button).</li>
+      <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+      <li>Open the new icon and tap <b>Paste my code</b>.</li>
+    </ol>
+    <p class="howto-note">The code works once and lasts 30 minutes.</p>
+    <form method="dialog"><button class="btn" type="submit">Got it</button></form>
+  </dialog>
+  <dialog class="howto" id="importDlg" aria-labelledby="importTitle">
+    <h2 id="importTitle">Bring your stats over</h2>
+    <p class="howto-note" style="margin-top:0">In Safari, open tee-time-trivia.vercel.app, tap the stats button, then <b>Add to your Home Screen</b> to get a code. Enter it here.</p>
+    <input class="mv-input" id="imCode" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" maxlength="12" aria-label="Transfer code">
+    <div class="mv-row"><button class="btn" type="button" id="imGo">Bring them over</button><button class="btn ghost" type="button" id="imPaste">Paste</button></div>
+    <p class="mv-msg" id="imMsg" aria-live="polite"></p>
+    <form method="dialog"><button class="btn ghost" type="submit">Close</button></form>
   </dialog>
   <div id="summary" hidden></div>
   <section class="past-sec" aria-label="Past courses"><button class="past-btn" type="button" data-arch>
@@ -2978,6 +3018,7 @@ function renderSummary(){
     <div class="crowd" id="crowd" aria-live="polite"><small class="cr-wait">Checking how everyone did…</small></div>
     <div class="send"><small>Copies as</small><div class="bubble" id="share-text">${esc(text)}</div>
       <button class="btn" id="copy" type="button">Share your round</button></div>
+    ${a2hsCardHtml()}
   </div>`;
   $('#copy').onclick=()=>{
     const b=$('#copy');
@@ -2997,9 +3038,85 @@ document.addEventListener('click', e=>{
   else if(a.matches('[data-today]')){ e.preventDefault(); if(location.hash) location.hash=''; else start(); }
   else $('#archive').close();
 });
+/* ================= Move to Home Screen =================
+   iPhone Home Screen apps get their own storage, separate from Safari's. Safari makes a one-time code
+   (30 min) holding the ttt: keys; the Home Screen app claims it. The anonymous sign-in is not moved
+   (both copies refreshing one session would break it); sent flags come along so no day is sent twice. */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const lsGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+const MOVE_SKIP=/^ttt:(sb|a2hs)/;
+function tttData(){ const o={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('ttt:')&&!MOVE_SKIP.test(k)) o[k]=localStorage.getItem(k); } }catch(e){} return o; }
+const hasProgress=()=>Object.keys(tttData()).some(k=>/^ttt:(hist|arch|\d{4}-)/.test(k));
+const daysPlayed=()=>new Set([...Object.keys(loadHist()),...Object.keys(loadArch())]).size;
+const fmtCode=c=>c.slice(0,4)+'-'+c.slice(4);
+const findCode=t=>{ const m=/\b([A-Za-z0-9]{4})-?([A-Za-z0-9]{4})\b/.exec(t||''); return m?(m[1]+m[2]).toUpperCase():null; };
+function a2hsCardHtml(){
+  if(!IOS||STANDALONE||FIELD||daysPlayed()<2||+(lsGet('ttt:a2hsSnooze')||0)>Date.now()) return '';
+  return `<div class="a2hs" id="a2hsCard"><div><b>Playing daily?</b><span>Add Tee Time Trivia to your Home Screen. Your stats and streak come with you.</span></div>
+    <div class="a2hs-btns"><button class="btn small" type="button" data-a2hs>Add to Home Screen</button><button class="linkbtn" type="button" data-a2hs-later>Not now</button></div></div>`;
+}
+async function makeCode(){
+  const s=await sbSession();
+  const r=await fetch(SB.url+'/rest/v1/rpc/create_transfer',{method:'POST',headers:sbHead(s.a),body:JSON.stringify({p:tttData()})});
+  if(!r.ok) throw new Error('transfer '+r.status);
+  return fmtCode(await r.json());
+}
+function openMove(){
+  const d=$('#moveDlg'), code=$('#mvCode'), msg=$('#mvMsg'), cp=$('#mvCopy');
+  code.textContent='····-····'; msg.textContent='Getting your code…'; cp.disabled=true; cp.textContent='Copy';
+  if($('#stats').open) $('#stats').close();
+  d.showModal();
+  const p=makeCode();
+  // Copy inside the tap so Safari allows it; the text arrives when the code does
+  let copied=Promise.reject(); copied.catch(()=>{});
+  try{ if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+    copied=navigator.clipboard.write([new ClipboardItem({'text/plain':p.then(c=>new Blob([c],{type:'text/plain'}))})]); copied.catch(()=>{}); } }catch(e){}
+  p.then(c=>{ code.textContent=c; cp.disabled=false;
+      cp.onclick=()=>{ try{ navigator.clipboard.writeText(c).then(()=>{ cp.textContent='Copied'; msg.textContent='Copied. Now add the shortcut.'; },()=>{ msg.textContent='Copy didn\'t work. You can type the code in instead.'; }); }catch(e){} };
+      copied.then(()=>{ cp.textContent='Copied'; msg.textContent='Copied. Now add the shortcut.'; },()=>{ msg.textContent='Tap Copy, then add the shortcut.'; }); },
+    ()=>{ msg.textContent="Couldn't make a code right now. Check your connection and try again."; });
+}
+async function claimCode(c){
+  const r=await fetch(SB.url+'/rest/v1/rpc/claim_transfer',{method:'POST',headers:sbHead(),body:JSON.stringify({c})});
+  if(!r.ok) throw new Error('claim '+r.status); return r.json();
+}
+async function importCode(raw,msg){
+  const c=findCode(raw);
+  if(!c){ msg.textContent='That doesn\'t look like a code. It should look like ABCD-EFGH.'; return false; }
+  msg.textContent='Bringing your stats over…';
+  let data; try{ data=await claimCode(c); }catch(e){ msg.textContent="Couldn't reach the server. Check your connection and try again."; return false; }
+  if(!data||typeof data!=='object'){ msg.textContent="That code didn't work. Codes work once and last 30 minutes, so grab a new one in Safari."; return false; }
+  for(const [k,v] of Object.entries(data)){
+    if(typeof k!=='string'||!k.startsWith('ttt:')||MOVE_SKIP.test(k)||typeof v!=='string') continue;
+    if(k===HIST_KEY||k===ARCH_KEY){ let a={},b={}; try{ a=JSON.parse(v)||{}; }catch(e){} try{ b=JSON.parse(lsGet(k)||'{}')||{}; }catch(e){} lsSet(k,JSON.stringify(Object.assign(a,b))); }
+    else if(lsGet(k)===null) lsSet(k,v);
+  }
+  lsSet('ttt:seenHelp','1'); lsSet('ttt:a2hsDone','1');
+  msg.textContent='Done. Loading your stats…'; setTimeout(()=>location.reload(),600); return true;
+}
+function openImport(){ if($('#stats').open) $('#stats').close(); $('#imMsg').textContent=''; $('#importDlg').showModal(); }
+async function pasteText(){ try{ return await navigator.clipboard.readText(); }catch(e){ return ''; } }
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-a2hs]')) openMove();
+  else if(e.target.closest('[data-a2hs-later]')){ lsSet('ttt:a2hsSnooze',String(Date.now()+7*864e5)); const c=$('#a2hsCard'); if(c) c.remove(); }
+});
+(()=>{
+  const ml=$('#moveLink'), b=ml.querySelector('button');
+  if(IOS&&!STANDALONE&&!FIELD){ b.textContent='Add to your Home Screen'; b.onclick=openMove; ml.hidden=false; }
+  else if(STANDALONE&&!FIELD){ b.textContent='Bring stats over from Safari'; b.onclick=openImport; ml.hidden=false; }
+  const bar=$('#importBar');
+  if(STANDALONE&&!FIELD&&!hasProgress()&&!lsGet('ttt:a2hsDone')&&!lsGet('ttt:a2hsNo')) bar.hidden=false;
+  $('#importNo').onclick=()=>{ lsSet('ttt:a2hsNo','1'); bar.hidden=true; };
+  $('#importPaste').onclick=async()=>{ const t=await pasteText(); if(findCode(t)){ openImport(); $('#imCode').value=findCode(t); importCode(t,$('#imMsg')); } else openImport(); };
+  $('#imPaste').onclick=async()=>{ const t=await pasteText(); if(findCode(t)) $('#imCode').value=fmtCode(findCode(t)); else $('#imMsg').textContent='Nothing to paste. Type the code in instead.'; };
+  $('#imGo').onclick=()=>importCode($('#imCode').value,$('#imMsg'));
+  $('#imCode').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); importCode($('#imCode').value,$('#imMsg')); } };
+})();
 $('#helpBtn').onclick=()=>$('#howto').showModal();
 $('#statsBtn').onclick=openStats;
-try{ if(!FIELD && !localStorage.getItem('ttt:seenHelp')){ $('#howto').showModal(); localStorage.setItem('ttt:seenHelp','1'); } }catch(e){}
+try{ if(!FIELD && !(STANDALONE&&!$('#importBar').hidden) && !localStorage.getItem('ttt:seenHelp')){ $('#howto').showModal(); localStorage.setItem('ttt:seenHelp','1'); } }catch(e){}
 start();
 }
 </script>

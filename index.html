@@ -453,7 +453,12 @@ header #coursepar::before{content:" · ";white-space:pre}
 .mv-msg{color:var(--muted);font-size:.88rem;margin:0 0 14px;min-height:1.2em}
 .mv-input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:600 1.3rem var(--display);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
 .mv-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.st-move{margin:6px 0 14px}
+.st-move{margin:6px 0 14px;text-align:center}
+.mv-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 10px;border-radius:999px;border:1px solid #2f5140;background:#10301f;color:#e9f0ea;cursor:pointer;transition:background-color .15s}
+.mv-pill:hover{background:#163a26}
+.mv-pill .ic{width:28px;height:28px;border-radius:50%;background:#163a26;display:grid;place-items:center;color:#f2c94c;flex:none}
+.mv-pill .ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mv-pill b{font-family:var(--display);font-weight:600;font-size:1rem}
 .st-move[hidden]{display:none}
 </style>
 </head><body>
@@ -499,7 +504,7 @@ header #coursepar::before{content:" · ";white-space:pre}
   <dialog class="howto" id="stats" aria-labelledby="statsTitle">
     <h2 id="statsTitle">Your stats</h2>
     <div id="statsBody"></div>
-    <div class="st-move" id="moveLink" hidden><button class="past-btn" type="button"><span class="ic" aria-hidden="true"></span><span><b></b><small></small></span><span class="go">→</span></button></div>
+    <div class="st-move" id="moveLink" hidden><button class="mv-pill" type="button"><span class="ic" aria-hidden="true"></span><b></b></button></div>
     <form method="dialog"><button class="btn" type="submit">Close</button></form>
   </dialog>
   <dialog class="howto" id="moveDlg" aria-labelledby="moveTitle">
@@ -3116,7 +3121,7 @@ document.addEventListener('click',e=>{
 });
 (()=>{
   const ml=$('#moveLink'), b=ml.querySelector('button');
-  const setMove=(icon,title,sub,fn)=>{ b.querySelector('.ic').innerHTML=`<svg viewBox="0 0 24 24">${icon}</svg>`; b.querySelector('b').textContent=title; b.querySelector('small').textContent=sub; b.onclick=fn; ml.hidden=false; };
+  const setMove=(icon,title,sub,fn)=>{ b.querySelector('.ic').innerHTML=`<svg viewBox="0 0 24 24">${icon}</svg>`; b.querySelector('b').textContent=title; b.setAttribute('aria-label',title+'. '+sub); b.onclick=fn; ml.hidden=false; };
   if(IOS&&!STANDALONE&&!FIELD) setMove('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>','Add to Home Screen','Get a code to bring your stats along',openMove);
   else if(STANDALONE&&!FIELD) setMove('<path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>','Bring stats over from Safari','Enter a code from Safari',openImport);
   const bar=$('#importBar');

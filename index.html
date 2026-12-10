@@ -535,7 +535,6 @@ header #coursepar::before{content:" · ";white-space:pre}
   <footer>A new course every day · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a><br><span class="fine">Trivia for fun. Health facts are general info, not medical advice. Not affiliated with any golf tour or organization.</span></footer>
 </main>
 
-<script src="/courses.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1607,7 +1606,21 @@ Object.assign(CATS,{
    ]},
 });
 
-/* COURSES (one per day) live in /courses.js */
+/* ================= COURSES (one per day) =================
+   Courses live in Supabase (private table admin.courses). get_courses() returns only today's and past
+   courses, so upcoming answers never reach the browser. The last good copy is kept for offline starts. */
+let COURSES=[];
+async function loadCourses(){
+  let cached=null; try{ cached=JSON.parse(localStorage.getItem('ttt:courses')||'null'); }catch(e){}
+  try{
+    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(SB.url+'/rest/v1/rpc/get_courses',{method:'POST',headers:{'apikey':SB.key,'Content-Type':'application/json'},body:'{}',signal:ctl.signal});
+    clearTimeout(t);
+    if(!r.ok) throw new Error('courses '+r.status);
+    const c=await r.json(); if(!Array.isArray(c)||!c.length) throw new Error('no courses');
+    COURSES=c; try{ localStorage.setItem('ttt:courses',JSON.stringify(c)); }catch(e){}
+  }catch(e){ if(Array.isArray(cached)&&cached.length) COURSES=cached; else throw e; }
+}
 
 /* ================= More answers (live from MORE_FROM onward) ================= */
 const MORE_FROM='2026-12-09';
@@ -2785,7 +2798,7 @@ document.addEventListener('click',e=>{
 $('#helpBtn').onclick=()=>$('#howto').showModal();
 $('#statsBtn').onclick=openStats;
 try{ if(!FIELD && !(STANDALONE&&!$('#importBar').hidden) && !localStorage.getItem('ttt:seenHelp')){ $('#howto').showModal(); localStorage.setItem('ttt:seenHelp','1'); } }catch(e){}
-start();
+loadCourses().then(start).catch(()=>{ $('main').insertAdjacentHTML('afterbegin','<p class="intro" role="alert" style="text-align:center;padding:24px 0">Couldn\'t load today\'s course. Check your connection and refresh.</p>'); });
 }
 </script>
 </body></html>

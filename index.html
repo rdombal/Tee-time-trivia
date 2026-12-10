@@ -323,6 +323,23 @@ body.field .past-sec{display:none}
 .past-btn b{display:block;font-family:var(--display);font-size:1.15rem;font-weight:600;line-height:1.2}
 .past-btn small{display:block;color:#a9bfb0;font-size:.85rem;margin-top:2px}
 .past-btn .go{margin-left:auto;color:#f2c94c;font-weight:600;font-size:.9rem;white-space:nowrap}
+header .wordmark,header .date{white-space:nowrap}
+header .hdr-right{gap:6px}
+header #statsBtn,header #helpBtn{width:40px;height:40px}
+@media (max-width:400px){header .wordmark{font-size:1.75rem!important;gap:6px}}
+@media (max-width:365px){header .wordmark{font-size:1.5rem!important} header #statsBtn,header #helpBtn{width:36px;height:36px}}
+.help-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;display:block;margin:auto}
+.st-hc{text-align:center;padding:4px 0 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.st-hc .lbl{font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5d6e62}
+.st-hc .big{font-family:var(--display);font-size:2.8rem;font-weight:600;line-height:1.05;margin:2px 0}
+.st-hc .big.under{color:#d21f2e} .st-hc .big.est{font-size:1.6rem;margin:8px 0 4px}
+.st-hc p{margin:0;font-size:.9rem;color:#5d6e62}
+.st-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.st-grid div{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.st-grid b{display:block;font-family:var(--display);font-size:1.45rem;font-weight:600;line-height:1.1}
+.st-grid b.under{color:#d21f2e}
+.st-grid small{display:block;font-size:.74rem;color:#5d6e62;margin-top:2px}
+.st-note{font-size:.8rem;color:#5d6e62;margin:0 0 14px;text-align:center}
 .arch-banner{font-size:.85rem;color:#a9bfb0;text-align:center;margin:8px 0 0}
 .arch-banner a{color:#f2c94c}
 .locked{background:var(--surface);color:var(--ink);border-radius:16px;padding:22px 20px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
@@ -417,6 +434,7 @@ body.field .past-sec{display:none}
   <header>
     <h1 class="wordmark"><svg class="wm-flag" viewBox="0 0 20 30" aria-hidden="true"><line x1="3" y1="2" x2="3" y2="28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 3l13 4.5L4 12z" fill="var(--flag)"/></svg>Tee Time Trivia</h1>
     <div class="hdr-right"><div class="date"><span id="date"></span><span id="coursepar"></span></div>
+    <button class="help-btn" id="statsBtn" type="button" aria-label="Your stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V13M12 20V5M18 20v-9"/></svg></button>
     <button class="help-btn" id="helpBtn" type="button" aria-label="How to play">?</button></div>
   </header>
   <div class="tabs" role="tablist" id="tabs"></div>
@@ -445,6 +463,11 @@ body.field .past-sec{display:none}
     <h2 id="archTitle">Past courses</h2>
     <p class="howto-note" style="margin-top:0">Missed a day? Play it here. Each course can be played once, and past courses don't count toward the daily leaderboard or your week.</p>
     <ul class="arch-list" id="archList"></ul>
+    <form method="dialog"><button class="btn" type="submit">Close</button></form>
+  </dialog>
+  <dialog class="howto" id="stats" aria-labelledby="statsTitle">
+    <h2 id="statsTitle">Your stats</h2>
+    <div id="statsBody"></div>
     <form method="dialog"><button class="btn" type="submit">Close</button></form>
   </dialog>
   <div id="summary" hidden></div>
@@ -2598,6 +2621,52 @@ async function dayTotals(){
   const r=await fetch(SB.url+'/rest/v1/rpc/day_totals',{method:'POST',headers:sbHead(),body:JSON.stringify({d:COURSE_DATE})});
   if(!r.ok) throw new Error('totals '+r.status+' '+(await r.text()).slice(0,160)); return r.json();
 }
+/* ================= Personal stats + handicap =================
+   Live daily rounds only (ttt:hist). Handicap compares each round with that day's field average,
+   using only finished days (before today), so it settles overnight. Best 40% of the last 20 rounds. */
+const HC_MIN=5, HC_LAST=20, HC_FIELD_MIN=3;
+async function fieldAvgs(days){
+  const r=await fetch(SB.url+'/rest/v1/rpc/field_avgs',{method:'POST',headers:sbHead(),body:JSON.stringify({days})});
+  if(!r.ok) throw new Error('field '+r.status); return r.json();
+}
+function streaks(days){ // days sorted ascending
+  let best=0, run=0, prev=null;
+  for(const k of days){ run = prev && addDays(prev,1)===k ? run+1 : 1; best=Math.max(best,run); prev=k; }
+  const today=ymd(new Date()), set=new Set(days); let cur=0, k=set.has(today)?today:addDays(today,-1);
+  while(set.has(k)){ cur++; k=addDays(k,-1); }
+  return {cur,best};
+}
+async function openStats(){
+  const box=$('#statsBody'), hist=loadHist(), today=ymd(new Date());
+  const days=Object.keys(hist).filter(k=>k<=today&&k>=ARCHIVE_FROM).sort();
+  $('#stats').showModal();
+  if(!days.length){ box.innerHTML='<p class="st-note" style="font-size:.95rem;margin:8px 0 18px">Play today\'s course to start your stats.</p>'; return; }
+  const vals=days.map(k=>hist[k]), n=days.length;
+  const avg=vals.reduce((a,b)=>a+b,0)/n, best=Math.min(...vals), under=vals.filter(v=>v<0).length, st=streaks(days);
+  const one=x=>{ const v=Math.round(x*10)/10; return v===0?'E':v<0?'\u2212'+(-v).toFixed(1):'+'+v.toFixed(1); };
+  const tile=(v,l,u)=>`<div><b class="${u?'under':''}">${v}</b><small>${l}</small></div>`;
+  const grid=`<div class="st-grid">${tile(n,'Rounds')}${tile(one(avg),'Avg vs par',avg<0)}${tile(toParTxt(best),'Best round',best<0)}
+    ${tile(under,'Under par')}${tile(st.cur,'Streak')}${tile(st.best,'Best streak')}</div>
+    <p class="st-note">Live daily rounds only. Past courses don't count.${hist[today]!==undefined?' Today\'s round counts toward your handicap tomorrow.':''}</p>`;
+  const hcBox=h=>`<div class="st-hc"><div class="lbl">Handicap</div>${h}</div>`;
+  box.innerHTML=hcBox('<p style="padding:14px 0">Working it out…</p>')+grid;
+  const settled=days.filter(k=>k<today).slice(-60);
+  let rows=null; try{ rows=settled.length?await fieldAvgs(settled):[]; }catch(e){ rows=null; }
+  if(!$('#stats').open) return;
+  let h;
+  if(rows===null) h='<p style="padding:14px 0">Couldn\'t load your handicap right now.</p>';
+  else {
+    const fa={}; rows.forEach(r=>{ if(+r.players>=HC_FIELD_MIN) fa[r.course_date]=+r.avg_to_par; });
+    const diffs=settled.filter(k=>k in fa).map(k=>hist[k]-fa[k]).slice(-HC_LAST);
+    if(diffs.length<HC_MIN) h=`<div class="big est">Establishing</div><p>${diffs.length} of ${HC_MIN} rounds. Your handicap appears after ${HC_MIN} finished days.</p>`;
+    else {
+      const k=Math.ceil(diffs.length*0.4), hc=[...diffs].sort((a,b)=>a-b).slice(0,k).reduce((a,b)=>a+b,0)/k, r1=Math.round(hc*10)/10;
+      const say= r1===0?'Right at the field average':`${Math.abs(r1).toFixed(1)} stroke${Math.abs(r1)===1?'':'s'} ${r1<0?'better':'worse'} than the field`;
+      h=`<div class="big ${r1<0?'under':''}">${one(hc)}</div><p>${say}</p><p style="font-size:.78rem;margin-top:4px">Best ${k} of your last ${diffs.length} rounds vs. the field</p>`;
+    }
+  }
+  box.querySelector('.st-hc').outerHTML=hcBox(h);
+}
 const signed=(x,dp)=>{ const v=dp?Math.round(x*10)/10:Math.round(x); return v===0?'E':v<0?'−'+(-v):'+'+v; };
 const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 let crowdFor=null;
@@ -2721,6 +2790,7 @@ document.addEventListener('click', e=>{
   else $('#archive').close();
 });
 $('#helpBtn').onclick=()=>$('#howto').showModal();
+$('#statsBtn').onclick=openStats;
 try{ if(!FIELD && !localStorage.getItem('ttt:seenHelp')){ $('#howto').showModal(); localStorage.setItem('ttt:seenHelp','1'); } }catch(e){}
 start();
 }

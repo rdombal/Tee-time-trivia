@@ -3043,7 +3043,7 @@ document.addEventListener('click', e=>{
    (30 min) holding the ttt: keys; the Home Screen app claims it. The anonymous sign-in is not moved
    (both copies refreshing one session would break it); sent flags come along so no day is sent twice. */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const STANDALONE=IOS?navigator.standalone===true:matchMedia('(display-mode: standalone)').matches; // on iPhone only trust Apple's flag
 const lsGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
 const lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
 const MOVE_SKIP=/^ttt:(sb|a2hs)/;
@@ -3051,7 +3051,7 @@ function tttData(){ const o={}; try{ for(let i=0;i<localStorage.length;i++){ con
 const hasProgress=()=>Object.keys(tttData()).some(k=>/^ttt:(hist|arch|\d{4}-)/.test(k));
 const daysPlayed=()=>new Set([...Object.keys(loadHist()),...Object.keys(loadArch())]).size;
 const fmtCode=c=>c.slice(0,4)+'-'+c.slice(4);
-const findCode=t=>{ const m=/\b([A-Za-z0-9]{4})-?([A-Za-z0-9]{4})\b/.exec(t||''); return m?(m[1]+m[2]).toUpperCase():null; };
+const findCode=t=>{ const m=/^([A-HJKMNP-Z2-9]{4})[-\s]?([A-HJKMNP-Z2-9]{4})$/.exec(String(t||'').trim().toUpperCase()); return m?m[1]+m[2]:null; }; // whole text must be the code
 function a2hsCardHtml(){
   if(!IOS||STANDALONE||FIELD||daysPlayed()<2||+(lsGet('ttt:a2hsSnooze')||0)>Date.now()) return '';
   return `<div class="a2hs" id="a2hsCard"><div><b>Playing daily?</b><span>Add Tee Time Trivia to your Home Screen. Your stats and streak come with you.</span></div>
@@ -3082,19 +3082,26 @@ async function claimCode(c){
   const r=await fetch(SB.url+'/rest/v1/rpc/claim_transfer',{method:'POST',headers:sbHead(),body:JSON.stringify({c})});
   if(!r.ok) throw new Error('claim '+r.status); return r.json();
 }
+let importing=false;
 async function importCode(raw,msg){
+  if(importing) return false;
   const c=findCode(raw);
-  if(!c){ msg.textContent='That doesn\'t look like a code. It should look like ABCD-EFGH.'; return false; }
-  msg.textContent='Bringing your stats over…';
-  let data; try{ data=await claimCode(c); }catch(e){ msg.textContent="Couldn't reach the server. Check your connection and try again."; return false; }
+  if(!c){ msg.textContent='That doesn\'t look like a code. It looks like ABCD-EF23, 8 letters and numbers.'; return false; }
+  msg.textContent='Bringing your stats over…'; importing=true; $('#imGo').disabled=true;
+  let data; try{ data=await claimCode(c); }catch(e){ data=undefined; } finally{ importing=false; $('#imGo').disabled=false; }
+  if(data===undefined){ msg.textContent="Couldn't reach the server. Check your connection and try again."; return false; }
   if(!data||typeof data!=='object'){ msg.textContent="That code didn't work. Codes work once and last 30 minutes, so grab a new one in Safari."; return false; }
+  let added=0, other=0;
   for(const [k,v] of Object.entries(data)){
     if(typeof k!=='string'||!k.startsWith('ttt:')||MOVE_SKIP.test(k)||typeof v!=='string') continue;
-    if(k===HIST_KEY||k===ARCH_KEY){ let a={},b={}; try{ a=JSON.parse(v)||{}; }catch(e){} try{ b=JSON.parse(lsGet(k)||'{}')||{}; }catch(e){} lsSet(k,JSON.stringify(Object.assign(a,b))); }
-    else if(lsGet(k)===null) lsSet(k,v);
+    if(k===HIST_KEY||k===ARCH_KEY){ let a={},b={}; try{ a=JSON.parse(v)||{}; }catch(e){} try{ b=JSON.parse(lsGet(k)||'{}')||{}; }catch(e){}
+      added+=Object.keys(a).filter(d=>!(d in b)).length; lsSet(k,JSON.stringify(Object.assign(a,b))); }
+    else if(lsGet(k)===null){ lsSet(k,v); if(/^ttt:\d{4}-/.test(k)) other++; }
   }
-  lsSet('ttt:seenHelp','1'); lsSet('ttt:a2hsDone','1');
-  msg.textContent='Done. Loading your stats…'; setTimeout(()=>location.reload(),600); return true;
+  lsSet('ttt:seenHelp','1'); lsSet('ttt:a2hsDone','1'); importing=true; $('#imGo').disabled=true; // a code works once: no second tap
+  if(!added&&!other){ msg.textContent='Code worked. This app already had everything from Safari, so nothing changed.'; return true; }
+  msg.textContent=added?`Brought over ${added} round${added===1?'':'s'}. Loading your stats…`:'Brought over your saved rounds. Loading…';
+  setTimeout(()=>location.reload(),1200); return true;
 }
 function openImport(){ if($('#stats').open) $('#stats').close(); $('#imMsg').textContent=''; $('#importDlg').showModal(); }
 async function pasteText(){ try{ return await navigator.clipboard.readText(); }catch(e){ return ''; } }
@@ -3109,8 +3116,9 @@ document.addEventListener('click',e=>{
   const bar=$('#importBar');
   if(STANDALONE&&!FIELD&&!hasProgress()&&!lsGet('ttt:a2hsDone')&&!lsGet('ttt:a2hsNo')) bar.hidden=false;
   $('#importNo').onclick=()=>{ lsSet('ttt:a2hsNo','1'); bar.hidden=true; };
-  $('#importPaste').onclick=async()=>{ const t=await pasteText(); if(findCode(t)){ openImport(); $('#imCode').value=findCode(t); importCode(t,$('#imMsg')); } else openImport(); };
-  $('#imPaste').onclick=async()=>{ const t=await pasteText(); if(findCode(t)) $('#imCode').value=fmtCode(findCode(t)); else $('#imMsg').textContent='Nothing to paste. Type the code in instead.'; };
+  $('#importPaste').onclick=async()=>{ const t=await pasteText(), c=findCode(t); openImport();
+    if(c){ $('#imCode').value=fmtCode(c); importCode(c,$('#imMsg')); } else $('#imMsg').textContent="Your clipboard doesn't have a code. Type it in above."; };
+  $('#imPaste').onclick=async()=>{ const t=await pasteText(), c=findCode(t); if(c) $('#imCode').value=fmtCode(c); else $('#imMsg').textContent="Your clipboard doesn't have a code. Type it in above."; };
   $('#imGo').onclick=()=>importCode($('#imCode').value,$('#imMsg'));
   $('#imCode').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); importCode($('#imCode').value,$('#imMsg')); } };
 })();

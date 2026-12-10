@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1a13">
+<title>Admin · Tee Time Trivia</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Figtree';font-weight:400;font-display:swap;src:url('/fonts/figtree-400.woff2') format('woff2')}
+@font-face{font-family:'Figtree';font-weight:600;font-display:swap;src:url('/fonts/figtree-600.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-display:swap;src:url('/fonts/barlow-condensed-500.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url('/fonts/barlow-condensed-600.woff2') format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url('/fonts/barlow-semi-condensed-600.woff2') format('woff2')}
+:root{
+  --bg:#0f1a13; --surface:#16261c; --surface2:#1b2e22; --ink:#e3ede4; --muted:#93a897; --line:#29402f; --grid:#22362a;
+  --accent:#5fb47a; --accent2:#2f6b43; --band:rgba(95,180,122,.10); --near:#cdb46a; --bad:#ec7b70; --good:#5fb47a;
+  --display:"Barlow Semi Condensed","Arial Narrow",ui-sans-serif,sans-serif;
+  --body:"Figtree",ui-sans-serif,system-ui,sans-serif;
+  --mono:"Barlow Condensed","Arial Narrow",ui-sans-serif,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);
+  padding:20px max(14px,env(safe-area-inset-right)) 48px max(14px,env(safe-area-inset-left))}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font:600 1.9rem/1 var(--display);margin:0}
+h2{font:600 1.2rem/1.2 var(--display);margin:0 0 2px;letter-spacing:.01em}
+.sub{color:var(--muted);font-size:.85rem;margin:0}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.hbtns{display:flex;gap:8px}
+button,select,input{font:600 .9rem var(--body);color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card > .sub{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile .k{color:var(--muted);font-size:.8rem}
+.tile .v{font:600 2rem/1.1 var(--mono);margin-top:2px}
+.tile .n{color:var(--muted);font-size:.8rem}
+.num{font-family:var(--mono);font-weight:600;font-size:1.05em}
+.under{color:var(--bad)} /* golf: red numbers are under par */
+.pill{display:inline-block;font-size:.75rem;font-weight:600;border-radius:999px;padding:1px 8px;border:1px solid var(--line);white-space:nowrap}
+.pill.ok{color:var(--good);border-color:rgba(95,180,122,.45)}
+.pill.easy{color:var(--near);border-color:rgba(205,180,106,.45)}
+.pill.hard{color:var(--bad);border-color:rgba(236,123,112,.45)}
+.pill.dim{color:var(--muted)}
+.warn{border-color:rgba(205,180,106,.5);background:linear-gradient(0deg,rgba(205,180,106,.06),rgba(205,180,106,.06)),var(--surface)}
+.warn b{color:var(--near)}
+
+/* Bar charts (HTML, one series unless a legend says otherwise) */
+.chart{position:relative;margin-top:20px;display:flex;align-items:flex-end;gap:4px;height:150px;border-bottom:1px solid var(--line);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 25%;background-position:0 -1px}
+.col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:default;position:relative}
+.col .seg{width:min(100%,34px);border-radius:4px 4px 0 0}
+.col .seg + .seg{border-radius:0;margin-top:0}
+.col .seg.top{border-radius:4px 4px 0 0;margin-bottom:2px}
+.seg.a{background:var(--accent)} .seg.b{background:var(--accent2)}
+.col .lab{position:absolute;bottom:100%;font:600 .8rem var(--mono);color:var(--ink);margin-bottom:2px}
+.xax{display:flex;gap:4px;margin-top:4px}
+.xax span{flex:1;min-width:0;text-align:center;font:500 .75rem var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:14px;font-size:.8rem;color:var(--muted);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* Field average vs par: bars up (over par) or down (under par) from a zero line, target band shaded */
+.vs{position:relative;height:170px;display:flex;gap:4px;border-top:1px solid var(--grid);border-bottom:1px solid var(--grid)}
+.vs .band{position:absolute;left:0;right:0;background:var(--band);border-top:1px solid rgba(95,180,122,.35);border-bottom:1px solid rgba(95,180,122,.35);pointer-events:none}
+.vs .zero{position:absolute;left:0;right:0;height:1px;background:var(--muted);opacity:.6;pointer-events:none}
+.vs .col{justify-content:flex-start}
+.vs .bar{position:absolute;left:50%;transform:translateX(-50%);width:min(100%,34px);background:var(--accent)}
+.vs .bar.up{border-radius:4px 4px 0 0}
+.vs .bar.down{border-radius:0 0 4px 4px}
+.vs .bar.out{background:var(--near)}
+.vs .lab{position:absolute;left:50%;transform:translateX(-50%);font:600 .8rem var(--mono);white-space:nowrap}
+.yax{display:flex;justify-content:space-between;font:500 .75rem var(--mono);color:var(--muted)}
+
+.tip{position:fixed;z-index:9;pointer-events:none;background:#0b140e;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.8rem;max-width:240px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{font:600 .75rem var(--body);color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+td.r,th.r{text-align:right}
+td.nw{white-space:nowrap}
+@media (max-width:560px){.hide-sm{display:none}}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--surface2)}
+tr.sel td{background:var(--surface2)}
+.scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+
+.holes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.hole{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.hole h3{margin:0;font:600 1rem var(--display)}
+.hole .meta{color:var(--muted);font-size:.8rem;margin:2px 0 8px}
+.hole .chart{height:90px}
+.hole .stats{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:8px}
+.hole .stats b{color:var(--ink);font-family:var(--mono);font-size:1rem}
+
+.sched{display:flex;flex-direction:column;gap:8px}
+.sday{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sday .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sday .top b{font:600 1rem var(--display)}
+.sday ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:.88rem}
+.sday li{display:flex;gap:8px}
+.sday li .p{font-family:var(--mono);color:var(--muted);flex:none;width:42px}
+.sday li .c{color:var(--muted)}
+.sday.today{border-color:var(--accent)}
+.sday.loop{opacity:.75;border-style:dashed}
+
+#login{max-width:380px;margin:12vh auto 0}
+#login form{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+#login input{font-weight:400;font-size:1rem;padding:10px 12px}
+#login button{background:var(--accent);color:#0b150e;border-color:var(--accent);padding:10px}
+.err{color:var(--bad);font-size:.85rem;min-height:1.2em;margin:0}
+.empty{color:var(--muted);font-size:.9rem;margin:0}
+details summary{cursor:pointer;color:var(--muted);font-size:.85rem;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="login" class="card" hidden>
+  <h1>Admin</h1>
+  <p class="sub">Tee Time Trivia</p>
+  <form id="loginForm">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+    <button type="submit">Open dashboard</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</section>
+
+<main id="app" hidden>
+<div class="wrap">
+  <header>
+    <div><h1>Tee Time Trivia admin</h1><p class="sub" id="updated"></p></div>
+    <div class="hbtns"><button id="refresh">Refresh</button><button id="lock">Lock</button></div>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card warn" id="loopWarn" hidden></div>
+
+  <section class="card">
+    <h2>Players per day</h2>
+    <p class="sub">Everyone who sent at least one hole, split into first-timers and people who had played before.</p>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Returning</span><span><i style="background:var(--accent2)"></i>New</span></div>
+    <div id="playersChart"></div>
+  </section>
+
+  <section class="card">
+    <h2>Field average vs par</h2>
+    <p class="sub">Average score of full rounds each day. Shaded band is the target, -1 to +1. Gold bars are outside it.</p>
+    <div id="vsChart"></div>
+  </section>
+
+  <section class="card">
+    <h2>Courses played</h2>
+    <p class="sub">Tap a day to see how each hole played.</p>
+    <div class="scroll"><table id="courseTable"></table></div>
+  </section>
+
+  <section class="card" id="dayDetail"></section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>How many days people play</h2>
+      <p class="sub">Players by number of different days they've played.</p>
+      <div id="loyaltyChart"></div>
+    </section>
+    <section class="card">
+      <h2>When people play</h2>
+      <p class="sub">Players by hour they sent their round, Eastern time, all days.</p>
+      <div id="hoursChart"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Schedule</h2>
+    <p class="sub" id="schedSub"></p>
+    <div class="sched" id="schedule"></div>
+  </section>
+
+  <section class="card">
+    <h2>Clue engine</h2>
+    <p class="sub">Not built yet. Once it's running, this is where its proposed courses, accuracy checks, and difficulty calls will show up for review.</p>
+  </section>
+</div>
+</main>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+{
+const SB={url:'https://ikzxhswvhyqpsjqufzne.supabase.co', key:'sb_publishable_lQv6HeSfzit24-gxzdmLzw_qiRMSe5M'};
+const ARCHIVE_FROM='2026-12-04', TARGET=[-1,1], PW_KEY='ttt:admin';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number); return ymd(new Date(y,m-1,d+n));};
+const courseNo=k=>{const [y,m,d]=k.split('-').map(Number),[a,b,c]=ARCHIVE_FROM.split('-').map(Number); return Math.round((Date.UTC(y,m-1,d)-Date.UTC(a,b-1,c))/864e5)+1;};
+const short=k=>{const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'});};
+const long=k=>{const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});};
+const toPar=v=>{ if(v==null||isNaN(v)) return '–'; const r=Math.round(v*100)/100; return r===0?'E':(r>0?'+':'')+r; };
+const toParSpan=v=>`<span class="num${v<0?' under':''}">${toPar(v)}</span>`;
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+let COURSES=[], LAST_SCHEDULED='';
+function courseFor(key){
+  const c=COURSES.find(x=>x.date===key); if(c) return {...c, looped:false};
+  const [y,mo,d]=key.split('-').map(Number), diff=Math.round((new Date(y,mo-1,d)-new Date(2026,11,4))/864e5);
+  return {...COURSES[((diff%COURSES.length)+COURSES.length)%COURSES.length], date:key, looped:true};
+}
+const coursePar=c=>c.holes.reduce((s,h)=>s+h.par,0);
+const COND={fog:'🌫️ Fog',night:'🌙 Night',blind:'🏌️ Blind tee shot'};
+function verdict(v,n){
+  if(v==null) return '<span class="pill dim">No rounds</span>';
+  if(n<5) return '<span class="pill dim">Too few</span>';
+  if(v<TARGET[0]) return '<span class="pill easy">Too easy</span>';
+  if(v>TARGET[1]) return '<span class="pill hard">Too hard</span>';
+  return '<span class="pill ok">On target</span>';
+}
+
+/* ---------- tooltip (hover on desktop, tap on phones) ---------- */
+const tip=$('#tip');
+function showTip(el,x,y){ tip.innerHTML=el.dataset.tip; tip.hidden=false;
+  const w=tip.offsetWidth, h=tip.offsetHeight; tip.style.left=Math.min(Math.max(8,x-w/2),innerWidth-w-8)+'px'; tip.style.top=Math.max(8,y-h-12)+'px'; }
+document.addEventListener('pointermove',e=>{ const el=e.target.closest('[data-tip]'); if(el && e.pointerType==='mouse') showTip(el,e.clientX,e.clientY); else if(e.pointerType==='mouse') tip.hidden=true; });
+document.addEventListener('click',e=>{ const el=e.target.closest('[data-tip]'); if(el){ const r=el.getBoundingClientRect(); showTip(el,r.left+r.width/2,r.top); } else tip.hidden=true; });
+addEventListener('scroll',()=>{ tip.hidden=true; },{passive:true});
+
+/* ---------- charts ---------- */
+// items: [{x, parts:[{v,cls}], tip, label}]
+function barChart(items,{height=150,labelEvery=1}={}){
+  if(!items.length) return '<p class="empty">No data yet.</p>';
+  const max=Math.max(1,...items.map(i=>i.parts.reduce((s,p)=>s+p.v,0)));
+  const cols=items.map(i=>{ const tot=i.parts.reduce((s,p)=>s+p.v,0);
+    const segs=i.parts.filter(p=>p.v>0).map((p,j,arr)=>`<div class="seg ${p.cls}${j===0&&arr.length>1?' top':''}" style="height:${(p.v/tot)*100}%"></div>`).join('');
+    return `<div class="col" data-tip="${esc(i.tip)}" role="img" aria-label="${esc(i.tip.replace(/<[^>]+>/g,' '))}"><div style="position:relative;width:100%;height:${(tot/max)*100}%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end">${i.label!=null?`<span class="lab">${esc(i.label)}</span>`:''}${segs}</div></div>`; }).join('');
+  const xs=items.map((i,j)=>`<span>${j%labelEvery===0?esc(i.x):''}</span>`).join('');
+  return `<div class="chart" style="height:${height}px">${cols}</div><div class="xax">${xs}</div>`;
+}
+function vsChart(days){
+  if(!days.length) return '<p class="empty">No rounds yet.</p>';
+  const lim=Math.max(3,Math.ceil(Math.max(...days.map(d=>Math.abs(+d.avg_to_par)))+0.6));
+  const H=170, y=v=>(lim-v)/(2*lim)*H;
+  const band=`<div class="band" style="top:${y(TARGET[1])}px;height:${y(TARGET[0])-y(TARGET[1])}px"></div><div class="zero" style="top:${y(0)}px"></div>`;
+  const cols=days.map(d=>{ const v=+d.avg_to_par, out=v<TARGET[0]||v>TARGET[1], top=Math.min(y(v),y(0)), h=Math.max(2,Math.abs(y(v)-y(0)));
+    const lab=v>=0?`top:${top-17}px`:`top:${top+h+1}px`;
+    return `<div class="col" data-tip="<b>#${courseNo(d.course_date)} · ${esc(long(d.course_date))}</b><br>Field avg ${toPar(v)} · ${d.players} full rounds">
+      <div class="bar ${v>=0?'up':'down'}${out?' out':''}" style="top:${top}px;height:${h}px"></div><span class="lab${v<0?' under':''}" style="${lab}">${toPar(v)}</span></div>`; }).join('');
+  const xs=days.map(d=>`<span>${esc(short(d.course_date))}</span>`).join('');
+  return `<div class="yax"><span>+${lim} harder</span></div><div class="vs">${band}${cols}</div><div class="xax">${xs}</div><div class="yax"><span>-${lim} easier</span></div>`;
+}
+
+/* ---------- data ---------- */
+let DATA=null, SEL=null;
+async function load(pw){
+  const r=await fetch(SB.url+'/rest/v1/rpc/admin_dashboard',{method:'POST',headers:{'apikey':SB.key,'Content-Type':'application/json'},body:JSON.stringify({pw})});
+  if(!r.ok) throw new Error('Server error '+r.status);
+  return r.json();
+}
+async function unlock(pw,quiet){
+  const err=$('#loginErr'); err.textContent='';
+  try{
+    const d=await load(pw);
+    if(d && d.error){ sessionStorage.removeItem(PW_KEY); showLogin();
+      err.textContent = quiet?'':(d.error==='locked'?'Too many wrong tries. Wait 15 minutes.':'Wrong password.'); return; }
+    sessionStorage.setItem(PW_KEY,pw); DATA=d; COURSES=d.courses||[]; LAST_SCHEDULED=COURSES.reduce((m,c)=>c.date>m?c.date:m,''); $('#login').hidden=true; $('#app').hidden=false; render();
+  }catch(e){ showLogin(); err.textContent='Could not reach the server. '+e.message; }
+}
+function showLogin(){ $('#app').hidden=true; $('#login').hidden=false; $('#pw').focus(); }
+$('#loginForm').addEventListener('submit',e=>{ e.preventDefault(); unlock($('#pw').value); });
+$('#lock').addEventListener('click',()=>{ sessionStorage.removeItem(PW_KEY); DATA=null; $('#pw').value=''; showLogin(); });
+$('#refresh').addEventListener('click',()=>{ const pw=sessionStorage.getItem(PW_KEY); if(pw) unlock(pw,true); });
+
+/* ---------- render ---------- */
+function render(){
+  const D=DATA, today=ymd(new Date()), days=D.days||[], holes=D.holes||[];
+  const byDay=Object.fromEntries(days.map(d=>[d.course_date,d]));
+  $('#updated').textContent='Updated '+new Date(D.generated_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+
+  // tiles
+  const t=byDay[today], last7=days.filter(d=>d.course_date>addDays(today,-7)&&d.course_date<today);
+  const avg7=last7.length?Math.round(last7.reduce((s,d)=>s+d.players_any,0)/last7.length):null;
+  const finished=days.filter(d=>d.course_date<today), backs=finished.reduce((s,d)=>s+d.back_next_day,0), backBase=finished.reduce((s,d)=>s+d.players_any,0);
+  const tc=courseFor(today);
+  $('#tiles').innerHTML=[
+    ['Total players',D.total_players,'since Dec 8'],
+    ['Playing today',t?t.players_any:0,`Course #${courseNo(today)} · par ${coursePar(tc)}`],
+    ['Today vs par',t?toParSpan(+t.avg_to_par):'–',t?`${t.players} full rounds · ${verdict(+t.avg_to_par,t.players).replace(/<[^>]+>/g,'')}`:'no full rounds yet'],
+    ['Avg players / day',avg7??'–','last 7 finished days'],
+    ['Came back next day',pct(backs,backBase),`${backs} of ${backBase} player-days`],
+    ['Returning players',pct(D.returning_players,D.total_players),`${D.returning_players} played 2+ days`],
+  ].map(([k,v,n])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join('');
+
+  // loop warning
+  const left=Math.round((new Date(LAST_SCHEDULED+'T00:00')-new Date(today+'T00:00'))/864e5);
+  const w=$('#loopWarn');
+  if(left<=10){ w.hidden=false; w.innerHTML= left>=0
+      ? `<b>${left} day${left===1?'':'s'} of courses left.</b> The last scheduled course is ${esc(long(LAST_SCHEDULED))} (#${courseNo(LAST_SCHEDULED)}). After that the schedule repeats old courses.`
+      : `<b>The schedule is repeating.</b> The last new course was ${esc(long(LAST_SCHEDULED))}. Players are seeing old courses again.`; }
+  else w.hidden=true;
+
+  // players per day
+  $('#playersChart').innerHTML=barChart(days.map(d=>({x:short(d.course_date),label:d.players_any,
+    parts:[{v:d.players_any-d.new_players,cls:'a'},{v:d.new_players,cls:'b'}],
+    tip:`<b>#${courseNo(d.course_date)} · ${long(d.course_date)}</b><br>${d.players_any} players: ${d.players_any-d.new_players} returning, ${d.new_players} new<br>${d.course_date<today?`${d.back_next_day} came back the next day (${pct(d.back_next_day,d.players_any)})`:'Next-day return shows tomorrow'}`})));
+
+  $('#vsChart').innerHTML=vsChart(days);
+
+  // course table
+  const rows=days.slice().reverse().map(d=>{ const c=courseFor(d.course_date), hs=holes.filter(h=>h.course_date===d.course_date);
+    const hardest=hs.reduce((m,h)=>(!m||(h.avg_strokes-h.par)>(m.avg_strokes-m.par))?h:m,null);
+    const hc=hardest&&c.holes[hardest.hole-1];
+    return `<tr class="click${SEL===d.course_date?' sel':''}" data-day="${d.course_date}">
+      <td class="nw"><span class="num">#${courseNo(d.course_date)}</span> ${esc(short(d.course_date))}</td>
+      <td class="r num">${coursePar(c)}</td><td class="r num">${d.players_any}</td><td class="r">${toParSpan(+d.avg_to_par)}</td>
+      <td class="r num">${d.course_date<today?pct(d.back_next_day,d.players_any):'–'}</td>
+      <td class="hide-sm">${hc?esc(hc.answer)+` <span class="sub">${toPar(hardest.avg_strokes-hardest.par)}</span>`:'–'}</td>
+      <td class="hide-sm">${verdict(+d.avg_to_par,d.players)}</td></tr>`; }).join('');
+  $('#courseTable').innerHTML=`<thead><tr><th>Course</th><th class="r">Par</th><th class="r">Players</th><th class="r">Avg</th><th class="r">Back next day</th><th class="hide-sm">Hardest hole</th><th class="hide-sm"></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="empty">No rounds yet.</td></tr>'}</tbody>`;
+  $('#courseTable').querySelectorAll('tr.click').forEach(tr=>tr.addEventListener('click',()=>{ SEL=tr.dataset.day; render(); $('#dayDetail').scrollIntoView({behavior:'smooth',block:'start'}); }));
+
+  if(!SEL||!byDay[SEL]) SEL=(t&&today)||(days.length?days[days.length-1].course_date:null);
+  renderDay(SEL,byDay,holes,today);
+
+  // loyalty
+  const dp=D.days_played||{}, maxN=Math.max(0,...Object.keys(dp).map(Number));
+  $('#loyaltyChart').innerHTML=barChart(Array.from({length:maxN},(_,i)=>i+1).map(n=>({x:n+(n===1?' day':' days'),label:dp[n]||0,parts:[{v:dp[n]||0,cls:'a'}],
+    tip:`${dp[n]||0} players have played on ${n} day${n===1?'':'s'}`})),{height:120});
+
+  // hours
+  const hrs=D.hours_et||{}, hl=h=>h===0?'12a':h<12?h+'a':h===12?'12p':(h-12)+'p';
+  $('#hoursChart').innerHTML=barChart(Array.from({length:24},(_,h)=>({x:hl(h),parts:[{v:hrs[h]||0,cls:'a'}],
+    tip:`${hl(h)} to ${hl((h+1)%24)} ET: ${hrs[h]||0} players`})),{height:120,labelEvery:6});
+
+  // schedule
+  const sched=[]; for(let k=today;k<=addDays(LAST_SCHEDULED>today?LAST_SCHEDULED:today,3);k=addDays(k,1)) sched.push(courseFor(k));
+  $('#schedSub').textContent=`Today through ${long(LAST_SCHEDULED)}, the last scheduled course, plus the next few repeat days.`;
+  const sdHtml=c=>`<div class="sday${c.date===today?' today':''}${c.looped?' loop':''}">
+    <div class="top"><b>#${courseNo(c.date)} · ${esc(long(c.date))}${c.date===today?' · today':''}</b><span class="sub">Par ${coursePar(c)}${c.looped?' · repeat of an old course':''}</span></div>
+    <ul>${c.holes.map((h,i)=>`<li><span class="p">${i+1} · P${h.par}</span><span>${esc(h.answer)} <span class="c">${esc(h.cat)} · ${h.clues.length} clues${h.cond?' · '+COND[h.cond]:''}</span></span></li>`).join('')}</ul></div>`;
+  $('#schedule').innerHTML=sched.slice(0,7).map(sdHtml).join('')+(sched.length>7?`<details><summary>Show ${sched.length-7} more days</summary><div class="sched" style="margin-top:8px">${sched.slice(7).map(sdHtml).join('')}</div></details>`:'');
+}
+
+function renderDay(k,byDay,holes,today){
+  const box=$('#dayDetail');
+  if(!k){ box.innerHTML='<h2>Day detail</h2><p class="empty">No rounds yet.</p>'; return; }
+  const d=byDay[k], c=courseFor(k), hs=holes.filter(h=>h.course_date===k);
+  const dist=d.dist||{}, keys=Object.keys(dist).map(Number), lo=Math.min(...keys), hi=Math.max(...keys);
+  const distItems=[]; for(let v=lo;v<=hi;v++) distItems.push({x:toPar(v),parts:[{v:dist[v]||0,cls:'a'}],label:dist[v]||null,tip:`${dist[v]||0} players shot ${toPar(v)}`});
+  box.innerHTML=`<h2>#${courseNo(k)} · ${esc(long(k))}${k===today?' · today':''}</h2>
+    <p class="sub">Par ${coursePar(c)} · ${d.players} full rounds · field avg ${toPar(+d.avg_to_par)}</p>
+    <div class="holes">${c.holes.map((h,i)=>{ const s=hs.find(x=>x.hole===i+1); if(!s) return '';
+      const so=s.solved_on||{}, maxClue=Math.max(h.clues.length+1,...Object.keys(so).map(Number));
+      const items=Array.from({length:maxClue},(_,j)=>j+1).map(n=>({x:n===h.par?n+'·P':String(n),parts:[{v:so[n]||0,cls:n<=h.par?'a':'b'}],
+        tip:`${so[n]||0} solved in ${n} stroke${n===1?'':'s'}${n<h.par?' (under par)':n===h.par?' (par)':''}`}));
+      if(s.picked_up) items.push({x:'PU',parts:[{v:s.picked_up,cls:'b'}],tip:`${s.picked_up} picked up`});
+      return `<div class="hole"><h3>Hole ${i+1} · ${esc(h.answer)}</h3>
+        <div class="meta">${esc(h.cat)} · par ${h.par} · ${h.clues.length} clues${h.cond?' · '+COND[h.cond]:''}</div>
+        ${barChart(items,{height:90})}
+        <div class="stats"><span>Avg <b>${s.avg_strokes}</b> (${toPar(s.avg_strokes-s.par)})</span><span>Players <b>${s.players}</b></span><span>Picked up <b>${s.picked_up}</b></span></div></div>`; }).join('')}</div>
+    <p class="sub" style="margin-top:10px">Bars are strokes to solve; darker green is over par, PU is picked up. A miss earns a new clue, so strokes ≈ clues seen (one fewer on a blind tee shot).</p>
+    <h2 style="margin-top:16px;font-size:1rem">Score spread</h2>
+    ${barChart(distItems,{height:110})}`;
+}
+
+/* ---------- start ---------- */
+const saved=sessionStorage.getItem(PW_KEY);
+if(saved) unlock(saved,true); else showLogin();
+}
+</script>
+</body>
+</html>

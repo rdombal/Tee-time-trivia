@@ -1976,7 +1976,7 @@ function start(){
   COURSE_DATE=course.date; cur=0;
   { const ch=ROUNDS.filter(r=>r.cond&&COND[r.cond]); const el=$('#condline');
     if(el){ el.hidden=!ch.length; el.innerHTML=ch.length?"Today's conditions: "+ch.map(r=>`${COND[r.cond].icon} <b>${COND[r.cond].name}</b> on hole ${r.hole}`).join(' · '):''; } }
-  restore(loadSave()).then(render);
+  restore(loadSave()).then(()=>{ if(FIELD) showField(); else render(); });
 }
 
 const NAMES={'-3':'Albatross','-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double bogey','3':'Triple bogey'};
@@ -2523,11 +2523,12 @@ async function dayTotals(){
 const signed=(x,dp)=>{ const v=dp?Math.round(x*10)/10:Math.round(x); return v===0?'E':v<0?'−'+(-v):'+'+v; };
 const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 let crowdFor=null;
+const FIELD=/[?&]field\b/.test(location.search);
 async function fillCrowd(){
   const box=$('#crowd'); if(!box) return;
   const myDate=COURSE_DATE; crowdFor=myDate;
   const dbg=/[?&]debug/.test(location.search), errs=[];
-  try{ await sendRound(); }catch(e){ errs.push('send: '+(e&&e.message||e)); }
+  if(!FIELD){ try{ await sendRound(); }catch(e){ errs.push('send: '+(e&&e.message||e)); } }
   let st, tt=null;
   try{ st=await dayStats(); }catch(e){ st=null; errs.push('stats: '+(e&&e.message||e)); }
   try{ tt=await dayTotals(); }catch(e){ tt=null; errs.push('totals: '+(e&&e.message||e)); }
@@ -2535,7 +2536,9 @@ async function fillCrowd(){
   if(dbg){ box.hidden=false; box.insertAdjacentHTML('afterbegin',`<small class="cr-wait">Debug · today ${esc(ymd(new Date()))} · course ${esc(myDate)} · sent ${esc(String(localStorage.getItem('ttt:sent:'+myDate)))} · rows ${st?st.length:'none'} · totals ${tt?tt.length:'none'}${errs.length?' · '+esc(errs.join(' | ')):''}</small>`); if(!st||!st.length) return; }
   if(!st || !st.length){ box.hidden=true; return; }
   const players=Math.max(...st.map(x=>+x.players));
-  const capped=r=>Math.min(r.s.score,r.par+3);
+  const played=ROUNDS.every(r=>r.s.done);
+  const capped=r=>Math.min(r.s.score??r.par,r.par+3);
+  const hl=r=> FIELD&&!r.s.done ? (fogged(r)?`Hole ${r.hole}`:`Hole ${r.hole} · ${r.tab}`) : r.tab;
   const isToday=myDate===ymd(new Date());
   const mine=ROUNDS.reduce((a,r)=>a+capped(r)-r.par,0);
   // Leaderboard: rows are scores, positions counted like golf (T4 = three players ahead)
@@ -2547,7 +2550,7 @@ async function fillCrowd(){
     const N=before; fieldAvg=groups.reduce((a,g)=>a+g.tp*g.n,0)/N;
     const posTxt=g=>(g.n>1?'T':'')+g.pos;
     const num=n=>n.toLocaleString('en-US');
-    const mi=(sent && isToday)?groups.findIndex(g=>g.tp===mine):-1;
+    const mi=(sent && isToday && played)?groups.findIndex(g=>g.tp===mine):-1;
     if(mi>=0){
       const g=groups[mi], beat=N-g.pos-(g.n-1), pct=Math.max(1,Math.ceil(100*g.pos/N));
       const lead=groups[0];
@@ -2571,11 +2574,11 @@ async function fillCrowd(){
     // Your tick sits in the part of the bar you landed in; picked up sits near the far end
     let pos= !r.s.won ? u+a+o*0.88 : d<0 ? u*Math.max(0.12,0.62+0.25*d) : d===0 ? u+a/2 : u+a+o*Math.min(0.75,0.25+0.2*(d-1));
     pos=Math.min(98,Math.max(2,pos));
-    const you=!r.s.won?'picked up':d===0?'par':d<0?`${-d} under`:`${d} over`;
-    return `<div class="cr-row"><div class="cr-top"><b>${esc(r.tab)}</b><span>Field avg <b>${(+x.avg_strokes).toFixed(1)}</b> · par ${r.par}</span></div>
-      <div class="cr-bar" role="img" aria-label="${Math.round(u)}% of players under par, ${Math.round(a)}% at par, ${Math.round(o)}% over par. You: ${you}">${[['u',u],['e',a],['o',o]].filter(z=>z[1]>0).map(z=>`<i class="${z[0]}" style="width:${z[1]}%"></i>`).join('')}<span class="me" style="left:${pos}%"></span></div></div>`; }).join('');
+    const showMe=r.s.done; const you=!showMe?'not played':!r.s.won?'picked up':d===0?'par':d<0?`${-d} under`:`${d} over`;
+    return `<div class="cr-row"><div class="cr-top"><b>${esc(hl(r))}</b><span>Field avg <b>${(+x.avg_strokes).toFixed(1)}</b> · par ${r.par}</span></div>
+      <div class="cr-bar" role="img" aria-label="${Math.round(u)}% of players under par, ${Math.round(a)}% at par, ${Math.round(o)}% over par${showMe?`. You: ${you}`:''}">${[['u',u],['e',a],['o',o]].filter(z=>z[1]>0).map(z=>`<i class="${z[0]}" style="width:${z[1]}%"></i>`).join('')}${showMe?`<span class="me" style="left:${pos}%"></span>`:''}</div></div>`; }).join('');
   const aces=st.reduce((a,x)=>a+(+x.holes_in_one||0),0);
-  let tough=null; for(const r of ROUNDS){ const x=st.find(y=>+y.hole===r.hole); if(!x) continue; const v=(+x.avg_strokes)-r.par; if(!tough||v>tough.v) tough={v,name:r.tab}; }
+  let tough=null; for(const r of ROUNDS){ const x=st.find(y=>+y.hole===r.hole); if(!x) continue; const v=(+x.avg_strokes)-r.par; if(!tough||v>tough.v) tough={v,name:hl(r)}; }
   box.hidden=false;
   const dayLbl=isToday?'today':'on '+new Date(myDate+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
   box.innerHTML=`<div class="cr-head"><b>How everyone did ${dayLbl}</b><small>${players===1?'1 player':`${players.toLocaleString('en-US')} players`}${isToday?' so far':''} · Field average ${signed(fieldAvg,1)}</small></div>
@@ -2583,6 +2586,13 @@ async function fillCrowd(){
     <div class="cr-foot">Aces${isToday?' today':''}: <b>${aces}</b>${tough&&players>1?` · Toughest hole: <b>${esc(tough.name)}</b>`:''}</div>`;
 }
 
+function showField(){
+  $('#tabs').style.display='none'; $('#condline').hidden=true;
+  $('#panel').innerHTML=`<div class="crowd" id="crowd" aria-live="polite"><small class="cr-wait">Checking how everyone did…</small></div>
+    <div class="row2" style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="btn ghost" type="button" id="fieldRefresh">Refresh</button><a class="btn ghost" href="./" id="fieldBack" style="text-decoration:none;display:inline-flex;align-items:center">Back to the game</a></div>`;
+  $('#fieldRefresh').onclick=()=>{ $('#crowd').innerHTML='<small class="cr-wait">Checking how everyone did…</small>'; fillCrowd(); };
+  fillCrowd();
+}
 function renderSummary(){
   const box=$('#summary');
   if(!ROUNDS.every(r=>r.s.done)){ box.hidden=true; return; }
@@ -2625,7 +2635,7 @@ function renderSummary(){
 
 window.addEventListener('hashchange', ()=>{ mulliganUsed=false; start(); });
 $('#helpBtn').onclick=()=>$('#howto').showModal();
-try{ if(!localStorage.getItem('ttt:seenHelp')){ $('#howto').showModal(); localStorage.setItem('ttt:seenHelp','1'); } }catch(e){}
+try{ if(!FIELD && !localStorage.getItem('ttt:seenHelp')){ $('#howto').showModal(); localStorage.setItem('ttt:seenHelp','1'); } }catch(e){}
 start();
 }
 </script>

@@ -443,6 +443,7 @@ header #coursepar::before{content:" · ";white-space:pre}
 .a2hs span{color:var(--muted);font-size:.92rem}
 .a2hs-btns{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .linkbtn{background:none;border:0;padding:8px 2px;color:var(--muted);font:500 .9rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.import-bar[hidden]{display:none}
 .import-bar{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--tile);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .import-bar span{color:var(--muted);font-size:.92rem}
 .mv-steps{margin:0 0 14px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
@@ -3048,7 +3049,9 @@ const lsGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } 
 const lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
 const MOVE_SKIP=/^ttt:(sb|a2hs)/;
 function tttData(){ const o={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('ttt:')&&!MOVE_SKIP.test(k)) o[k]=localStorage.getItem(k); } }catch(e){} return o; }
-const hasProgress=()=>Object.keys(tttData()).some(k=>/^ttt:(hist|arch|\d{4}-)/.test(k));
+// How far a saved card got: strokes logged plus holes finished. The game writes a blank card as soon as it opens.
+const saveProgress=v=>{ try{ const o=JSON.parse(v||'null'); return o&&Array.isArray(o.rounds)?o.rounds.reduce((a,r)=>a+((r&&r.log)||[]).length+(r&&r.done?10:0),0):0; }catch(e){ return 0; } };
+const hasProgress=()=>Object.entries(tttData()).some(([k,v])=>/^ttt:(hist|arch)$/.test(k)?v&&v!=='{}':/^ttt:\d{4}-/.test(k)&&saveProgress(v)>0);
 const daysPlayed=()=>new Set([...Object.keys(loadHist()),...Object.keys(loadArch())]).size;
 const fmtCode=c=>c.slice(0,4)+'-'+c.slice(4);
 const findCode=t=>{ const m=/^([A-HJKMNP-Z2-9]{4})[-\s]?([A-HJKMNP-Z2-9]{4})$/.exec(String(t||'').trim().toUpperCase()); return m?m[1]+m[2]:null; }; // whole text must be the code
@@ -3096,7 +3099,8 @@ async function importCode(raw,msg){
     if(typeof k!=='string'||!k.startsWith('ttt:')||MOVE_SKIP.test(k)||typeof v!=='string') continue;
     if(k===HIST_KEY||k===ARCH_KEY){ let a={},b={}; try{ a=JSON.parse(v)||{}; }catch(e){} try{ b=JSON.parse(lsGet(k)||'{}')||{}; }catch(e){}
       added+=Object.keys(a).filter(d=>!(d in b)).length; lsSet(k,JSON.stringify(Object.assign(a,b))); }
-    else if(lsGet(k)===null){ lsSet(k,v); if(/^ttt:\d{4}-/.test(k)) other++; }
+    else if(/^ttt:\d{4}-/.test(k)){ if(saveProgress(v)>saveProgress(lsGet(k))){ lsSet(k,v); other++; } } // keep whichever card got further
+    else if(lsGet(k)===null) lsSet(k,v);
   }
   lsSet('ttt:seenHelp','1'); lsSet('ttt:a2hsDone','1'); importing=true; $('#imGo').disabled=true; // a code works once: no second tap
   if(!added&&!other){ msg.textContent='Code worked. This app already had everything from Safari, so nothing changed.'; return true; }

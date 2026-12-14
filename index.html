@@ -483,7 +483,7 @@ header #coursepar::before{content:" · ";white-space:pre}
       <li><b>Every guess is a stroke.</b> Find today's answer in as few as you can.</li>
       <li><b>Miss, and the next clue appears.</b> Clues start tricky and get easier. The last one gives it away.</li>
       <li><b>Your ball shows how close you were:</b> <span class="lie-chip green">On the green</span> <span class="lie-chip fairway">Fairway</span> <span class="lie-chip rough">Rough</span></li>
-      <li><b>Stuck?</b> Your caddie will give you a hint for one stroke, or you can pick up.</li>
+      <li><b>Stuck?</b> You can pick up and move to the next hole.</li>
     </ol>
     <p class="howto-note">Three holes a day. Under par posts in red.</p>
     <h3 class="howto-sub">Course conditions</h3>
@@ -2019,7 +2019,6 @@ function render(){
   const pips=[...Array(r.cap)].map((_,i)=>`<span class="pip${i<st?(i>=r.par?' over':''):' off'}${i===r.par-1?' parline':''}"></span>`).join('');
   const last = s.guesses[s.guesses.length-1];
   const canMull = COURSE_DATE < NO_MULL_FROM && !s.done && !mulliganUsed && last && last!==r.ans && s.mullIdx<0;
-  const canCaddie = !s.done && s.caddie===0 && st < r.cap-1;
   const misses = s.guesses.filter(g=>g!==r.ans);
   const shots = misses.map((g,i)=>{ const [cls,txt]=lieOf(r,g); const mull=s.guesses.indexOf(g)===s.mullIdx;
     return `<span class="shot ${cls}${mull?' mull':''}"><span class="num">${i+1}</span>${esc(g.name)}<span class="lie-t">${mull?'Mulligan':txt}</span></span>`; }).join('');
@@ -2049,7 +2048,6 @@ function render(){
       <button class="btn" type="submit">Swing <span class="snum">· ${st+1}</span></button></form>
       <p class="hint">${fogged(r)?'Fog is in. Every category is on the list':`Type 3 letters to see matching ${r.noun==='body part'?'body parts':r.noun.endsWith('y')?r.noun.slice(0,-1)+'ies':r.noun+'s'}`}</p>
       <div class="row">
-        <button class="btn ghost small" id="caddie" type="button" ${canCaddie?'':'disabled'}>Caddie hint +1</button>
         ${canMull?`<button class="btn ghost small" id="mull" type="button" title="One per day">Mulligan</button>`:''}
         <button class="btn ghost small" id="giveup" type="button">Pick up</button>
       </div>`}
@@ -2100,7 +2098,6 @@ function render(){
       guess(hi||(inp._pick&&inp._pick.name===inp.value?inp._pick:inp.value)); };
 
     $('#giveup').onclick=()=>{ if(busy) return; finish(false); r.view.pickUp(); };
-    $('#caddie').onclick=()=>{ if(!canCaddie||busy) return; r.view.caddie(); s.caddie++; s.log.push({t:'c'}); s.mc='msg'; s.msg=''; render(); };
     if(canMull) $('#mull').onclick=()=>{ if(busy) return; r.view.rewind(); s.mullIdx=s.guesses.length-1; mulliganUsed=true; s.mc='msg'; s.msg=''; render(); };
   } else if(next>=0){ $('#next').onclick=()=>{cur=next;render();window.scrollTo({top:0,behavior:'smooth'});}; }
   $('#holeSlot').appendChild(r.view.el);
@@ -2148,7 +2145,7 @@ function caddieLine(r){
   if(s.mullIdx>=0 && s.guesses.length-1===s.mullIdx) return pick('mull',st);
   const nc=shownCount(r), L=r.clues.length;
   if(nc===L) return pick('last',st);
-  if(nc>L) return pick(s.caddie?'noclues':'noclues_hint',st);
+  if(nc>L) return pick('noclues',st);
   if(st>=r.par) return pick('overpar',st);
   if(/bunker/i.test(r.view.lie.textContent)) return pick('bunker',st);
   return pick(lieOf(r,lastE.g)[0],st);
